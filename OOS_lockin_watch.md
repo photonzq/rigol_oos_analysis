@@ -3311,8 +3311,9 @@ What the records show:
   §14.11), and the DDR item reprograms the FPGA's flash and ends with a forced power cycle (its §8). The vertical item
   measures, for each gain configuration of the front end, the real V/div and the offset-DAC code that centres the
   trace, in four passes whose bandwidth settings stand for four groups of bandwidth limits (its §2.1); every limit
-  then takes the zero of its group, and on a DHO924S after a self-calibration the zeros of the eight limits differ by
-  up to 0.04 div (dekajoule/oos issue #817, one unit). Besides, every
+  then takes the zero of its group. On a DHO924S after a self-calibration the zeros of the eight limits differ by up
+  to 0.04 div, while on a DHO802 the 5 MHz limit sits 0.62 div off from 1 V/div up, where full bandwidth and 20 MHz
+  are right (dekajoule/oos issue #817, one report each). Besides, every
   start runs an internal trim of the converter whose result is not stored (OOS `docs/protocols/cold-boot.md` §3.6); on
   a DHO804 it moves the cores' offsets by 2 to 6 steps from one start to the next, while within a start they agree to
   about 0.2 step (dekajoule `docs/fork/core-offset.md`, round 17). OOS has a self-calibration of its own, on the page
@@ -5752,3 +5753,18 @@ since 21:00 UTC on 5 December read):
   and every reader takes the selected set whole or falls back to the earlier files (#880, #883; Section 5.13). Auto
   set-up takes its levels from the records (#875), power-off and restart drain the storage before the card is closed
   (#882), and #879 and #881 fix tools.
+
+State of 2026-12-06, read at 18:10 UTC (every comment since 16:10 UTC and the new forum post read):
+- No new commit: dekajoule `main` stayed at `f6d9d4db`, `oos-mho` at `481e2696` (`mho-dev-70`) and
+  yottabytesolutions at `18d31638`; no new release.
+- #817: the DHO802's reporter finds the offset only with bandwidth limits other than full and 20 MHz, and from
+  1 V/div up: +0.62 V at 1 V/div and +1.24 V at 2 V/div with the 5 MHz limit, a constant 0.62 div that doubles in
+  volts with each range, against at most 0.04 div on the DHO924S of the morning's report (Section 5.13).
+- On an MHO98 (#491), `mho-dev-70` still reads frames that hold no square wave, with and without the opt-in ADC core
+  alignment; an MHO934 owner posted start-up reports with and without that alignment (#4), not yet answered.
+- Open issues and pull requests: 82. dekajoule/oos had 214 stars and 17 forks.
+- The forum: one new post in the OOS thread, by the maintainer (msg6420219, reply #238). The fork's work is mostly
+  merged into `main` and the last pieces are in final review; each piece was checked again on the way in and made more
+  robust (crashes and restarts, updates, storage, calibration), and everything that touches the hardware is tested on
+  a scope before it goes in. Contributions and feature requests will be opened once this groundwork is done. No
+  FPGA news. No new post in the hacking thread.
