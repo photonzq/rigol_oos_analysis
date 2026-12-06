@@ -396,7 +396,7 @@ such a generator leaks for the same reason, because its period is not a whole nu
 
 ![Figure 12](figures/flow/mn_3_6_a.png)
 
-*Figure 12. An external generator with long fits (Section 3.6): OOS steps the generator over SCPI on the front USB-A port, the device's input and output go to CH1 and CH2, and the records are fitted as a ratio. Neither instrument can take the other's reference, so the stimulus frequency in the scope's time base is off by the unknown ratio of the two clocks, and a fit of length $T$ at frequency $f$ needs it to within $0.1/(fT)$ for a loss below 0.14 dB, $10^{-6}$ at 1 MHz with $T$ = 0.1 s; the analysis has to estimate it from CH1, and a multisine from such a generator leaks. The stepped sweep itself is Figure 148. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 12. An external generator with long fits (Section 3.6): OOS steps the generator over SCPI on the front USB-A port, the device's input and output go to CH1 and CH2, and the records are fitted as a ratio. Neither instrument can take the other's reference, so the stimulus frequency in the scope's time base is off by the unknown ratio of the two clocks, and a fit of length $T$ at frequency $f$ needs it to within $0.1/(fT)$ for a loss below 0.14 dB, $10^{-6}$ at 1 MHz with $T$ = 0.1 s; the analysis has to estimate it from CH1, and a multisine from such a generator leaks. The stepped sweep itself is Figure 150. Script: `scripts_archive/flow_main_a.py`.*
 
 **The built-in generator is exact by construction.** The stock DDS runs on the 156.25 MHz clock that the LMX2582
 derives from the ADC's 1.25 GHz sample clock (Section 2.2), and its frequency is a phase increment with $2^{52}$
@@ -3092,23 +3092,24 @@ frequencies.
 
 *Figure 120. (a) The noise density measured on the user's unit at 1 mV/div and 1 V/div, digitized from its plot and shown as a running median over 11 pixel columns, which shortens the spectral lines; dashed, the white level that −49.2 dBFS per sample implies at 1 V/div (Eq. 33) and the 1 mV/div model of the MCA plan (3.16 nV/√Hz with a $1/f$ corner at 0.57 MHz). (b) The effective bits of a full-scale sine in a band from 0 to $B$, from the density with its lines removed (a running median over 41 columns), against the white model; squares, the boxcars of Section 5.14's table at 1 V/div, placed at $B = f_s/(2R)$; circles, the 100 MSa/s output (Section 5.13). Script: `scripts_archive/noise_density_figure.py`.*
 
-**Records on every range.** Why it matters: the digitized plot above covers two ranges of a unit whose model and
-input termination it does not record, while a lock-in, the high-resolution modes and the MCA plan each work on one
-range, and the noise below 10 MHz decides how far that range falls short of the white model. The user recorded the
-noise of a DHO914S on all thirteen ranges from 1 mV/div to 10 V/div: CH1 alone at 1.25 GSa/s, 50 Mpts (40 ms) per
-record, saved as the scope's `.bin` files with the scope on its USB-PD supply, and 1, 50 and 100 mV/div again with a
-power bank as the supply. The files record neither the input termination nor the bandwidth-limit setting. The
-densities come from the user's PSD viewer (`noise_psd.py`: Welch averaging with a Hann window and 50 % overlap, 1024
-points per octave, at least 16 and at most 2000 averages, from 1.79 kHz), which stops at the scope's 125 MHz
-bandwidth. The same estimator, run from 0.46 MHz to the Nyquist frequency, continues them to 625 MHz; where the two
-overlap, their band powers agree to within 0.09 dB from 1 to 10 MHz and 0.01 dB from 10 to 125 MHz
+**Records on every range.** Why it matters: the digitized plot above covers two ranges of a unit whose model and input
+termination it does not record, while a lock-in, the high-resolution modes and the MCA plan each work on one range,
+and the noise below 10 MHz decides how far that range falls short of the white model. The user recorded the noise of a
+DHO914S on all thirteen ranges from 1 mV/div to 10 V/div: CH1 alone at 1.25 GSa/s, 50 Mpts (40 ms) per record, saved
+as the scope's `.bin` files with the scope on its USB-PD supply, 1, 50 and 100 mV/div again with a power bank as the
+supply, 50 mV/div, 100 mV/div and 1 V/div with an alternative supply, and 50 mV/div and 1 V/div once more after the
+stock self-calibration. The files record neither the input termination nor the bandwidth-limit setting. The densities
+come from the user's PSD viewer (`noise_psd.py`: Welch averaging with a Hann window and 50 % overlap, 1024 points per
+octave, at least 16 and at most 2000 averages, from 1.79 kHz), which stops at the scope's 125 MHz bandwidth. The same
+estimator, run from 0.46 MHz to the Nyquist frequency, continues them to 625 MHz; where the two overlap, their band
+powers agree to within 0.09 dB from 1 to 10 MHz and 0.01 dB from 10 to 125 MHz
 (`scripts_archive/noise914_analysis.py`, results in `runs/noise914_dho914s/`). The density is quoted per full scale,
 $L_d = 10\log_{10}S - 20\log_{10}\big(8.74\,V_\text{div}/(2\sqrt2)\big)$ in dBFS/Hz, with a full-scale sine as 0 dBFS
 as in Eq. (49); on 1 V/div the reference is $8.74\ \text{V}/(2\sqrt2) = 3.090$ V rms. In the table, the noise per
-sample is the rms of the samples about their mean; "without lines" is the density integrated from 1.79 kHz to
-625 MHz with every point above three times a running median over 101 points replaced by that median; "at the input"
-is the density at 10 kHz in volts at the BNC; and the line widths are those of the MCA point below, from the
-trapezoid run over each record.
+sample is the rms of the samples about their mean; "without lines" is the density integrated from 1.79 kHz to 625 MHz
+with every point above three times a running median over 101 points replaced by that median; "at the input" is the
+density at 10 kHz in volts at the BNC; and the line widths are those of the MCA point below, from the trapezoid run
+over each record.
 
 | Range | Noise per sample | Without lines | $L_d$ at 10 kHz (dBFS/Hz) | $L_d$ at 1 MHz (dBFS/Hz) | At the input, 10 kHz | FWHM at 0.468 µs (keV) | at 1 µs | at 4.68 µs | at 25.6 µs |
 |---|---|---|---|---|---|---|---|---|---|
@@ -3143,7 +3144,13 @@ What the records show:
   on 10, 20 and 50 mV/div and on 1, 2 and 10 V/div, the −50 dBFS of the error budget; without the lines these ranges
   carry −51.0 to −54.2 dBFS. The other four ranges carry −46.3 dBFS on 100 mV/div, −48.4 dBFS on 200 mV/div,
   −47.5 dBFS on 500 mV/div and −48.5 dBFS on 5 V/div, because of the excess below 1 MHz that the point after next
-  explains. Any filter or shaper whose band ends well below 156 MHz removes the lines.
+  explains. Any filter or shaper whose band ends well below 156 MHz removes the lines. Under OOS they are smaller from
+  the start: since 14 November OOS matches the cores' offsets in software, learning the eight offsets per channel set,
+  channel and sample rate from Hann-weighted means of each frame's first 65,536 samples and taking them off every
+  sample in normal acquisition, though not off the min/max pairs of Peak or compression (`ui/src/board/dho/cores.rs`).
+  Its notes give up to ±90 of the 7,500 codes per division, about ±6 converter steps, on a DHO924S after the stored
+  calibration, the size of the ±4 to ±6 steps in these records; the cores' gains, about ±0.06 % apart, stay as they
+  are.
 - *Below 10 mV/div the input stage rules, with the corner that the MCA plan assumed.* On 1 mV/div the noise per
   sample is 42.0 µV rms, −37.3 dBFS. Fitted as $S = S_w(1 + f_c/f)$ with $S_w^{1/2} = 2.83$ nV/√Hz, its $1/f$ part
   gives $f_c$ = 0.51 to 0.69 MHz from 10 to 300 kHz, at 10 kHz for instance
@@ -3169,18 +3176,28 @@ What the records show:
   −131.2 dBFS/Hz on 20 and 50 mV/div rule that out. Whether it is the chip's own noise or its supply's, coupled in at
   that stage, is open; the records are of CH1, which a forum user found noisier at low frequencies than CH2
   (Section 6.2).
-- *A power bank adds low-frequency noise at the input* (Figure 123). On 1 and 50 mV/div the power bank adds the
-  same excess in volts at the BNC, 265 to 330 nV/√Hz from 3 to 10 kHz, 96 to 99 nV/√Hz at 30 kHz and 28 to 32
-  nV/√Hz at 100 kHz, so it enters ahead of path 0's gain, which differs by a factor of 50 between the two ranges.
-  From 1.8 to 100 kHz that is +20.8 dB on 1 mV/div and +12.9 dB on 50 mV/div, and the noise per sample on 1 mV/div
-  rises from 42.0 to 69.2 µV, from −37.3 to −33.0 dBFS; on 50 mV/div it stays at 497 against 510 µV. On 100 mV/div
-  the same 0.3 µV/√Hz would add $10\log_{10}\big(1 + (0.3/3.5)^{2}\big) = 0.03$ dB to the hump, and the two supplies
-  agree to 0.14 dB there. Above 10 MHz they agree to within 0.7 dB on all three ranges. Whether the excess is ripple
-  from the power bank's converter, or comes from the scope's ground floating differently against the bench without
-  the USB-PD supply, is not recorded. The comparison also speaks for the adapter: two supplies of different
-  construction give the same density wherever the bank adds nothing of its own, so noise coupled from the adapter
-  is probably not a dominant part of these records, unless both supplies happen to share the same ripple; a bench
-  supply on a modified USB-C cable would settle it (`Power_supply_noise_test_plan.md`).
+- *A power bank adds low-frequency noise at the input* (Figure 123). On 1 and 50 mV/div the power bank adds the same
+  excess in volts at the BNC, 265 to 330 nV/√Hz from 3 to 10 kHz, 96 to 99 nV/√Hz at 30 kHz and 28 to 32 nV/√Hz at
+  100 kHz, so it enters ahead of path 0's gain, which differs by a factor of 50 between the two ranges. From 1.8 to
+  100 kHz that is +20.8 dB on 1 mV/div and +12.9 dB on 50 mV/div, and the noise per sample on 1 mV/div rises from 42.0
+  to 69.2 µV, from −37.3 to −33.0 dBFS; on 50 mV/div it stays at 497 against 510 µV. On 100 mV/div the same 0.3 µV/√Hz
+  would add $10\log_{10}\big(1 + (0.3/3.5)^{2}\big) = 0.03$ dB to the hump, and the two supplies agree to 0.14 dB
+  there. Above 10 MHz they agree to within 0.7 dB on all three ranges. Whether the excess is ripple from the power
+  bank's converter, or comes from the scope's ground floating differently against the bench without the USB-PD supply,
+  is not recorded. The alternative supply, which the user recorded for this comparison on 50 mV/div, 100 mV/div and
+  1 V/div, gives the adapter's density where the power bank does not (band powers over 16 segments of 2.5 ms per
+  record, ± one standard error, `scripts_archive/noise914_supply_compare.py`). From 1.8 to 100 kHz it lies +0.39 ±
+  0.14 dB from the adapter on 50 mV/div, where the power bank adds +12.8 dB, and +0.04 ± 0.19 and +0.43 ± 0.24 dB on
+  100 mV/div and 1 V/div; at 10 kHz on 50 mV/div it gives 42.4 against 44.0 nV/√Hz. From 0.1 to 125 MHz it agrees with
+  the adapter to within 0.6 dB on all three ranges, differences that are significant within the records but of the
+  size by which the converter's own noise differs from one power-up to the next (on 50 mV/div the noisiest core
+  carries 1.62 times the median core's rms noise in the record with the alternative supply and 1.45 times with the
+  adapter). Above 125 MHz the band power follows the cores' lines, whose offsets every power-up moves anew (see the
+  point on the self-calibration below), so it differs by −0.38 to −1.24 dB, while the floor between the lines agrees
+  to within 0.5 dB. The adapter, the power bank and the alternative supply thus give the same density wherever the
+  power bank adds nothing of its own, so noise coupled from the adapter is probably not a dominant part of these
+  records, unless the supplies share the same ripple; a bench supply on a modified USB-C cable would settle it
+  (`Power_supply_noise_test_plan.md`).
 - *For the MCA, the quiet ranges meet the white model and the ranges with the hump do not* (Figures 124 and
   125). Through the MCA plan's plain trapezoid with a flat top of a quarter of the rise (its Eq. 6), for 3 MeV
   over 90 % of the range (its Eq. 4), the records give at a rise of 1 µs 0.39 keV on 20 mV/div and 0.29 keV on
@@ -3234,7 +3251,150 @@ What the records show:
   $1.61 \times (1 - 0.60^{2}) = 1.03$ and the rest $0.12 \times 1.83 = 0.22$, so the core's density near zero is
   $1.03/1.60^{2} + 0.22 = 0.62$ of the median core's. The ripple's troughs therefore fall near zero frequency and near
   multiples of $f_s/112 = 11.16$ MHz, shifted towards 10.9 MHz by the correlations between cores. Records taken under
-  OOS, which sets up the converter itself, would show whether the stock set-up causes it.
+  OOS, which sets up the converter itself, would show whether the stock set-up causes it. The stock self-calibration
+  already rearranges it (next point).
+
+- *After the stock self-calibration the cores' memory of 14 conversions is rearranged, and the ripple with it, while
+  the same core stays the noisiest* (Figures 127 and 128). The user recorded 50 mV/div and 1 V/div once
+  more after running the stock firmware's self-calibration. The noisiest core is still the one of all earlier records,
+  recognised by the offset pattern as before (the aligned patterns correlate by 0.87 and 0.93), and its noise above
+  3 MHz is still 1.40 and 1.17 times the median core's. Its correlation with its own conversion 14 earlier, however,
+  has fallen to −0.079 and −0.031, from −0.46 to −0.53 in every earlier record on these two ranges. On 50 mV/div three
+  more cores had correlated with their own conversion 14 earlier, by −0.21 to −0.33, −0.14 to −0.28 and −0.12 to
+  −0.15, and several pairs at 115 and 116 samples by −0.28 to −0.50. After the calibration these three cores lie
+  within ±0.04 and the pairs at 115 and 116 samples within ±0.20, while the core two slots after the noisiest one now
+  correlates with its own conversion 14 earlier by +0.38 (+0.23 on 1 V/div, against −0.02 to +0.06 before) and pairs
+  at 110 to 113 samples correlate by +0.22 to +0.32 (Figure 127c, d). The memory near 14 conversions has thus
+  changed place and sign. It shows in the record's own correlation $R(L)$, the mean over the eight cores of each
+  core's covariance with the sample $L$ earlier, divided by the mean variance: summed over the lags from 100 to 130,
+  with its smooth part removed (its running median over 17 lags, which the front end's residual low-frequency noise
+  leaves after the 3 MHz high-pass), it goes from −0.28 to −0.39 to +0.08 on 50 mV/div and from −0.20 and −0.30 to
+  +0.02 on 1 V/div (`scripts_archive/noise914_cal_warmup.py`). The density follows, since
+  $S(f) = S_0\big(1 + 2\sum_{L} R(L)\cos(2\pi f L/f_s)\big)$: a negative $R$ near 112 to 116 samples puts the peaks at
+  odd multiples of about 5.5 MHz, and a positive one at multiples of about 11 MHz, where they now sit
+  (Figure 127a, b). The ripple's rms from 3 to 600 MHz (the rms deviation of the log density from its running
+  median over 20 MHz, with the lines removed and smoothed over 1 MHz) halves, from 1.76 to 2.12 dB to 0.95 dB on
+  50 mV/div and from 1.33 and 1.66 dB to 0.64 dB on 1 V/div. The correlations account for it to within 20 %: by
+  Parseval's theorem the rms that the sharp part of $R$ implies, $(10/\ln 10)\sqrt{2\sum_{L=60}^{400} R(L)^{2}}$, is
+  1.75 to 2.52 dB before and 0.98 dB after on 50 mV/div, and 1.11 and 1.48 dB before and 0.70 dB after on 1 V/div. The
+  band power from 3 to 600 MHz without lines goes from −53.17 to −53.85 dBFS to −54.54 dBFS on 50 mV/div and from
+  −52.89 and −53.23 to −53.57 dBFS on 1 V/div, and the median core's noise falls by 0.3 to 0.6 dB.
+
+  The self-calibration is documented only through OOS's reverse engineering of the stock firmware (OOS
+  `docs/protocols/self-cal.md`, read 6 December 2026). It runs up to seven items in a fixed order, and an error stops
+  the later ones (its §1.2): the converter's data link (the sync delay, the lanes' eye scan and the core alignment,
+  the same steps that every start runs, nothing saved), the cores' gain and offset, the cores' sampling phase, the
+  front end's zero, the vertical scale tables, the external trigger input and the FPGA's DDR memory. The
+  gain-and-offset item matches the eight interleaved cores to each other without an external signal (its §4 and §14.3
+  to §14.6). With all eight cores on one channel at about 50 mV/div, the front end's own 16-bit offset DAC sets two DC
+  levels, and each core's span between them is measured. A 2-bit fine gain per core slot in the FPGA (register 0x1058)
+  raises the cores with the smaller spans by about 0.2, 0.4 to 0.8 or 1.2 %. The converter's own gain trim per core
+  (registers 0x15 + 8n, 7 bits of 1/2048, about 0.05 % each) is then iterated until every span lies within 32 codes,
+  about 0.07 %, of the reference, and the offset trim per core (registers 0x14 + 8n, 11 bits of one converter step)
+  until every core lies within ±1.5 steps of mid-scale. The results go to `cal_adc.hex`, which every start applies
+  again; typical stored trims are −16 to +15 gain steps, about ±0.75 %, and −74 to +52 offset steps (its §14.10). The
+  phase item trims the cores' sample-clock delays from an external sine and is of no use without one (its §5, §8 and
+  §14.11), and the DDR item reprograms the FPGA's flash and ends with a forced power cycle (its §8). The vertical item
+  measures, for each gain configuration of the front end, the real V/div and the offset-DAC code that centres the
+  trace, in four passes whose bandwidth settings stand for four groups of bandwidth limits (its §2.1); every limit
+  then takes the zero of its group, and on a DHO924S after a self-calibration the zeros of the eight limits differ by
+  up to 0.04 div (dekajoule/oos issue #817, one unit). Besides, every
+  start runs an internal trim of the converter whose result is not stored (OOS `docs/protocols/cold-boot.md` §3.6); on
+  a DHO804 it moves the cores' offsets by 2 to 6 steps from one start to the next, while within a start they agree to
+  about 0.2 step (dekajoule `docs/fork/core-offset.md`, round 17). OOS has a self-calibration of its own, on the page
+  System > Self-cal, since its first public version and in every release. Its vertical item is the default and has
+  been verified on a unit, with gains within −0.50 to +0.52 % of the factory table on input path 0 and +0.02 to
+  +0.12 % on the others (`self-cal.md` §13). The front end's zero is an option, off by default, because two of its
+  trims scatter by ±15 codes between runs. The core item is an option too, off by default, tested on a host model
+  only and not yet on a unit; it sets the FPGA's fine gains to zero and corrects by the converter's core gains alone
+  (its §15). OOS writes its results to a folder of its own, since 6 December as one complete set that a small record
+  selects, and never to the stock files, which the stock firmware keeps using (its §7.3). Which items the user's run
+  included, and whether the scope restarted at its end, the records do not show.
+
+  Whether the calibration made the change, rather than something else that differed between the records, needs the
+  scatter between ordinary records. Each record was cut into 16 consecutive segments of 2.5 ms, far longer than any
+  correlation of the noise (at most 400 samples, 0.32 µs), and every quantity was computed per segment (batch means,
+  `scripts_archive/noise914_cal_stats.py`). Within a record the values are tight, for instance −0.079 [−0.083, −0.075]
+  for the noisiest core's correlation after the calibration on 50 mV/div against −0.512 [−0.515, −0.509], −0.494
+  [−0.496, −0.492] and −0.464 [−0.468, −0.460] with the power bank, the alternative supply and the adapter (95 %
+  intervals). Between records they scatter more, so the eight records before the calibration, on 50 mV/div, 100 mV/div
+  and 1 V/div, estimate the spread between records by a one-way random-effects model with one mean per range:
+  $\sigma_b^{2} = s_w^{2} - \overline{\mathrm{SE}^{2}}$, with $s_w^{2}$ the variance of the record means about the
+  mean of their range, pooled over the ranges with $\sum_r (n_r - 1) = 5$ degrees of freedom, and
+  $\overline{\mathrm{SE}^{2}}$ the mean squared standard error within a record. A record after the calibration is set
+  against the prediction for a new ordinary record of its range,
+  $t = (y - \bar y_r)\big/\sqrt{\sigma_b^{2}(1 + 1/n_r) + \mathrm{SE}_y^{2} + \overline{\mathrm{SE}^{2}}/n_r}$, with 5
+  degrees of freedom. For the noisiest core's correlation at 14 conversions $\sigma_b = 0.0274$ and
+  $\overline{\mathrm{SE}^{2}} = 0.0013^{2}$, so on 50 mV/div
+  $t = (-0.0788 + 0.4902)\big/\sqrt{0.0274^{2}\times 4/3 + 0.0019^{2} + 0.0013^{2}/3} = +13.0$,
+  $p = 4.8\times10^{-5}$, and on 1 V/div $t = +14.1$, $p = 3.3\times10^{-5}$. The ripple's rms gives $t = -4.9$ and
+  $-3.9$ ($p$ = 0.005 and 0.011), the band power $t = -3.1$ and $-1.5$ ($p$ = 0.028 and 0.18), the median core's noise
+  $t = -3.1$ and $-1.2$ ($p$ = 0.028 and 0.28), and the noisiest core's noise relative to the median core, 1.40 and
+  1.17 against 1.45 to 1.62 and 1.35 to 1.36, $t = -1.6$ and $-2.5$ ($p$ = 0.16 and 0.052). For these ten tests
+  Bonferroni's threshold of 0.05/10 = 0.005 keeps the core's correlation on both ranges and the ripple on 50 mV/div.
+  The cores' noise itself has not changed beyond the scatter between records: the noisiest core's excess, and the
+  lower band power by 0.5 to 1.0 dB, stay within that scatter.
+
+  Temperature, or anything else that drifts with the time the scope has been on, is the other candidate, and the
+  records' clock is what tests it. The DHO800 and DHO900 keep no time across a power-off: unlike the DHO1000, which
+  holds a CR1220 cell beside its RK808-D, they carry no battery for the clock (EEVblog, "Rigol DHO800/900 Oscilloscope
+  Bug Reports + Firmware", gslick, msg5091412), and they set the time by themselves only when connected to a network
+  (same thread, msg5090827 and msg5091472). Their clock therefore starts from the same default at every power-up, and
+  these records read 18 January 2013 between 08:51:42 and 09:29:35. The power-bank and alternative-supply records
+  interleave on it within 14 to 19 s (50 mV/div at 08:51:42 and 08:51:56, 100 mV/div at 08:52:19 and 08:52:38),
+  although changing the supply means re-plugging the scope's only power input, and their files reached the computer
+  three and a half hours apart. Each reading is therefore the time since the last power-up plus a fixed default. If
+  the default is 08:50, the records before the calibration were saved 1.7 to 3.1 min (power bank, alternative supply)
+  and 9.1 to 11.0 min (adapter) after a power-up, and the records after it 38.2 and 39.6 min after one; an earlier
+  default adds the same time to all of them. The records before the calibration thus come from at least three
+  power-ups, each with its own internal trim, and the noisiest core's correlation was −0.46 to −0.53 on 50 mV/div and
+  1 V/div in all of them.
+
+  The warm-up test fits the eight records before the calibration by one intercept per range plus a term in the time
+  $t$ since power-up, either a linear drift or the response of a first-order thermal system,
+  $y = c_r + \beta\,\big(1 - e^{-t/\tau}\big)$ with $\tau$ from 2 to 160 min, for defaults of 08:50, 08:40 and 08:30,
+  by least squares with 4 degrees of freedom, and predicts each record after the calibration with its 95 % prediction
+  interval (`scripts_archive/noise914_cal_warmup.py`). For the noisiest core's correlation the fitted terms are
+  consistent with zero, the linear slope being −0.0019 ± 0.0029 per minute, and every model predicts −0.49 to −0.57 at
+  38 to 40 min (Figure 128a). The model most favourable to a warm-up, the linear drift, gives −0.556 [−0.846,
+  −0.266] on 50 mV/div and −0.566 [−0.847, −0.285] on 1 V/div, so the observed −0.079 and −0.031 lie outside,
+  $p$ = 0.010 and 0.006, and the 21 first-order models reject them more strongly, with $p$ from $5.1\times10^{-4}$ to
+  0.008 on 50 mV/div and from $2.5\times10^{-4}$ to 0.005 on 1 V/div. A thermal drift that moved the correlation from
+  −0.5 to −0.05 between the 11th and the 38th minute would have moved it measurably during the first 11 minutes, where
+  a first-order warm-up changes fastest, and no trend is seen there. The test assumes that each session started from a
+  similar thermal state, which the records do not show, and it cannot exclude a dependence that sets in only after the
+  first 11 minutes, or a change that happened once, between the last ordinary record and the calibration. For the
+  ripple, the band power and the cores' relative noise the same test is not decisive ($p$ = 0.19 to 1 for the most
+  favourable model), because their spread between records is larger (Figure 128b–d).
+
+  A change of the cores' sampling instants, their skew, cannot do this either. The self-calibration does not trim them
+  without an external sine, and a skew does not shape the converter's own noise. On these ranges the noise above a few
+  MHz is mostly made inside the cores (on 50 mV/div the input stage's 2.83 nV/√Hz lies 12 dB below the converter's
+  floor), and no sampling instant touches noise made after the sampling. The input noise that is sampled is
+  band-limited near 125 MHz, and a skew $\Delta t$ changes a sample by $\Delta t\,\dot v$, at most
+  $2\pi f\,\Delta t = 2\pi \times 125\ \text{MHz} \times 10\ \text{ps} = 7.9\times10^{-3}$ of that noise at the band
+  edge for a skew of 10 ps, −42 dB, white and without any memory of 14 conversions. Skew matters for signals with fast
+  slopes, where it puts images around multiples of 156.25 MHz.
+
+  So the records point to the calibration, with a residual doubt that a control can remove. Three earlier power-ups,
+  each with a fresh internal trim, kept the old structure, so a fresh start alone is an unlikely cause. The link
+  calibration and the internal trim run at every start too, and the front-end items act on all cores alike, so if the
+  calibration made the change, the per-core trims of the gain-and-offset item, in the converter and in the FPGA, are
+  the likely cause. They did change: the power of the cores' static offset pattern fell from −51.8 to −52.6 dBFS to
+  −54.6 dBFS on 50 mV/div and from −52.1 and −53.4 to −55.6 dBFS on 1 V/div ($t$ = −2.9 and −3.3, $p$ = 0.034 and
+  0.021, by the same model with the spread between records alone). Yet five of the eight cores still sit more than 1.5
+  steps from the mean, up to 4.1 steps, although the calibration stops at ±1.5 steps, and the noisiest core still has
+  the largest offset, +2.9 steps against +2.9 to +5.2 before. Either the scope started again after the calibration and
+  the internal trim moved the offsets once more, or the calibration's measurement does not see the offsets as the
+  acquisition does, as the OOS notes suspect for a DHO804 with one core about 11 steps high (`core-offset.md`, round
+  6). A trim that changes the sign and the place of a memory of 14 conversions suggests a correction loop inside the
+  converter whose residue depends on the cores' mismatch; with no data sheet for the RT8847IQ this stays a reading.
+  The control is one session with the input terminated: records on 50 mV/div and 1 V/div every 5 min for the first
+  40 min after a cold start without calibrating, which covers the 38 to 40 min of the records after the calibration;
+  then the self-calibration and records right after it; then a power cycle and records again, which shows whether the
+  change sits in the stored trims; and, under OOS, the `cal_adc.hex` of before the calibration, if a copy exists,
+  loaded from OOS's own folder `/oos/cal`, which OOS prefers to the stock copy (`self-cal.md` §14.10). The batch-means
+  statistics apply to each of these records as they stand.
 
 So the input path, not the range, sets how much of the low-frequency excess a signal meets. Within a path the excess
 is fixed in volts at the input, so for a signal of a given size the range inside the path does not change it, while
@@ -3268,6 +3428,14 @@ at 100 kHz 138, 135 and 114 dB.
 
 *Figure 126. The ripple of the DHO914S's noise floor (Section 5.13). (a) The density per full scale on a linear frequency axis on 20 mV/div and 1 V/div, from a Welch density with its lines removed and smoothed over 1 MHz: it rises and falls with a period of 10.9 to 11.0 MHz, with sharp peaks and broad troughs. (b) The correlation of the noise with itself L samples earlier on 1 V/div, with the cores' static offsets removed and the record high-passed above 3 MHz, for the noisiest of the eight ADC cores and for the mean of the other seven: the noisiest core correlates with its own conversions 14, 28 and 42 conversions earlier (dotted, 112, 224 and 336 samples) with alternating signs, as a first-order recursion with a delay of 14 conversions would. Script: `scripts_archive/noise914_ripple_figure.py`.*
 
+![Figure 127](figures/noise914_calibration.png)
+
+*Figure 127. The DHO914S's noise before and after the stock self-calibration (Section 5.13). (a), (b) The density per full scale on 50 mV/div and 1 V/div, from the adapter records (before) and the records after the self-calibration, with the lines removed and smoothed over 1 MHz: the peaks move from odd multiples of about 5.5 MHz to multiples of about 11 MHz and shrink. (c), (d) The correlation $r_j(L)$ of core $j$'s noise with the noise $L$ samples earlier on 50 mV/div, before and after, with the record high-passed above 3 MHz and the cores in the slot order of the power-bank record; the columns 104, 112 and 120 hold each core's own conversions 13, 14 and 15 earlier, the others pair it with the core $L \bmod 8$ slots before it. Before, the noisiest core and, more weakly, three others anticorrelate with their own conversion 14 earlier, and pairs at 115 and 116 samples anticorrelate too; after, the core two slots after the noisiest one correlates with its own conversion 14 earlier, and pairs at 110 to 113 samples correlate. Script: `scripts_archive/noise914_cal_figure.py`.*
+
+![Figure 128](figures/noise914_calibration_stats.png)
+
+*Figure 128. Tests of the change after the stock self-calibration (Section 5.13), for every record on 50 mV/div (circles), 100 mV/div (squares) and 1 V/div (triangles), before (blue) and after (red) the calibration, against the clock reading minus 08:50, the time since the last power-up if the scope's clock, which restarts at every power-up, starts at 08:50. (a) The noisiest core's correlation with its own conversion 14 earlier; (b) the ripple's rms from 3 to 600 MHz; (c) the band power from 3 to 600 MHz without lines; (d) the noisiest core's rms noise relative to the median core's. Error bars, the 95 % intervals of the batch means of 16 segments per record, mostly smaller than the markers; open grey markers, the prediction of the warm-up model most favourable to the records after the calibration, fitted to the eight records before it, with its 95 % prediction interval. Only (a) is precise enough to test a warm-up, and it rejects it with $p$ = 0.010 and 0.006. Scripts: `scripts_archive/noise914_cal_stats.py`, `noise914_cal_warmup.py` and `noise914_cal_figure.py`.*
+
 ### 5.14 High resolution as an acquisition mode of the scope
 
 Why it matters: a high-resolution record is most useful together with what the scope already does around it, its
@@ -3276,7 +3444,7 @@ filter the samples before the scope records them, not to run the digitizer as a 
 The same analysis, numbered for that plan, is Section 6.5 of `DDC_and_hires_implementation_plan.md`; every number here
 comes from `scripts_archive/hires_in_scope.py`.
 
-**Where the filter sits.** The filter goes between the ADC capture and the scope part's record writer (Section 5.8; Figure 127),
+**Where the filter sits.** The filter goes between the ADC capture and the scope part's record writer (Section 5.8; Figure 129),
 and it changes only what the writer receives: eight 16-bit words per write, as from the ADC, but one write every few
 clocks instead of every clock. The trigger, the pre-trigger ring, the post-trigger count, the segmented frames with
 their 48-bit time stamps, the DDR3, the DMA and OOS's display stay as they are, provided they accept a strobe that
@@ -3290,9 +3458,9 @@ is selected at a time, so it excludes UltraAcquire, the segmented fast frames (U
 front of the record writer the two are independent, and every frame of a segmented recording can be a
 high-resolution frame.
 
-![Figure 127](figures/flow/hires_boxcar_mode.png)
+![Figure 129](figures/flow/hires_boxcar_mode.png)
 
-*Figure 127. The boxcar mode inside an own scope image. The ADC capture feeds a boxcar of $R$ samples and a packer, which hands the scope part's record writer eight 16-bit words per write together with a word strobe. The trigger works on the raw samples or, as an option, on the filtered words; the writer stores the frames with $R$ and the trigger index $n_t$ in their headers, and OOS draws the time axis by Eq. (58). The mode fits, with 1,300 LUTs and no DSP slice, and the scope image then takes 66–74 % of the LUTs (design points H1–H3). Script: `scripts_archive/flow_hires.py`.*
+*Figure 129. The boxcar mode inside an own scope image. The ADC capture feeds a boxcar of $R$ samples and a packer, which hands the scope part's record writer eight 16-bit words per write together with a word strobe. The trigger works on the raw samples or, as an option, on the filtered words; the writer stores the frames with $R$ and the trigger index $n_t$ in their headers, and OOS draws the time axis by Eq. (58). The mode fits, with 1,300 LUTs and no DSP slice, and the scope image then takes 66–74 % of the LUTs (design points H1–H3). Script: `scripts_archive/flow_hires.py`.*
 
 **The minimal filter is a boxcar.** A boxcar adds $R$ consecutive samples and keeps one sum in $R$: a filter whose $R$
 coefficients are all one, followed by decimation by $R$. It needs adders only. It is the "High res" decimator of
@@ -3317,7 +3485,7 @@ output rate:
   |H(f)| = \left|\frac{\sin(\pi f R/f_\text{ch})}{R\,\sin(\pi f/f_\text{ch})}\right| , \tag{54}
   $$
 
-  which is 3 dB down at $0.443 f_\text{out}$ and 3.9 dB down at $f_\text{out}/2$ (Figure 128).
+  which is 3 dB down at $0.443 f_\text{out}$ and 3.9 dB down at $f_\text{out}/2$ (Figure 130).
 - *Aliasing.* After the decimation, a component at $(1-\beta) f_\text{out}$ lands on $\beta f_\text{out}$, inside the
   band. For $R \gg 1$, Eq. (54) passes it, relative to a signal at $\beta f_\text{out}$, with the factor
 
@@ -3327,34 +3495,34 @@ output rate:
   $$
 
   where $K = 1$ for one boxcar: 19.1 dB of rejection for a band edge at $\beta = 0.1$, 9.5 dB at 0.25 and 3.5 dB at
-  0.4. A cascade of $K$ boxcars (Figure 129) multiplies these figures by $K$. The digitizer chain of the DDC plan's Section 3, in
-  the half-band form of its Section 6.3, keeps the aliases 60 dB down up to $\beta = 0.4$ (Figures 128 and 130).
+  0.4. A cascade of $K$ boxcars (Figure 131) multiplies these figures by $K$. The digitizer chain of the DDC plan's Section 3, in
+  the half-band form of its Section 6.3, keeps the aliases 60 dB down up to $\beta = 0.4$ (Figures 130 and 132).
 
 The boxcar is therefore a clean anti-aliasing filter only for signals well below its output rate. That is what an
 oscilloscope's high-resolution mode is for: slow signals at long time bases, measurements on them and averages of
 frames. A component just above $f_\text{out}/2$ folds back just below it with only about 4 dB of attenuation, and the
-sidelobes around $1.5 f_\text{out}$ and $2.5 f_\text{out}$ pass at −13 and −18 dB (Figure 128). Rohde & Schwarz show the
+sidelobes around $1.5 f_\text{out}$ and $2.5 f_\text{out}$ pass at −13 and −18 dB (Figure 130). Rohde & Schwarz show the
 result as ringing beside a clock edge in their "High res" mode, which their HD mode, a linear-phase low-pass in the
 acquisition path, does not show (1TD06, Figure 3-3, p. 14).
 
-![Figure 128](figures/hires_in_scope.png)
+![Figure 130](figures/hires_in_scope.png)
 
-*Figure 128. Response of one boxcar (the minimal high-resolution mode), three boxcars in cascade and the digitizer chain
+*Figure 130. Response of one boxcar (the minimal high-resolution mode), three boxcars in cascade and the digitizer chain
 of `DDC_and_hires_implementation_plan.md`, Section 3, in the half-band form of its Section 6.3, against frequency in
 units of the output rate, for $R = 64$ (Eq. 54). Shaded: the bands that fold onto 0 to $0.25 f_\text{out}$. The notes
 give the rejection of the worst alias at band edges of 0.1, 0.25 and $0.4 f_\text{out}$ (Eq. 55, evaluated exactly).
 Script: `scripts_archive/hires_in_scope.py`.*
 
-![Figure 129](figures/flow/hires_three_boxcars.png)
+![Figure 131](figures/flow/hires_three_boxcars.png)
 
-*Figure 129. Three boxcars in cascade, the next step up from the minimal mode: three boxcars of $R$ samples at the ADC rate, after which one sample in $R$ is kept for the record writer. Each further boxcar adds the rejection of Eq. (55) once more in decibels, so that three reach 57 dB for a band edge at $0.1 f_\text{out}$ against 19.1 dB for one (Figure 128). The cost of this variant is not counted here. Script: `scripts_archive/flow_hires.py`.*
+*Figure 131. Three boxcars in cascade, the next step up from the minimal mode: three boxcars of $R$ samples at the ADC rate, after which one sample in $R$ is kept for the record writer. Each further boxcar adds the rejection of Eq. (55) once more in decibels, so that three reach 57 dB for a band edge at $0.1 f_\text{out}$ against 19.1 dB for one (Figure 130). The cost of this variant is not counted here. Script: `scripts_archive/flow_hires.py`.*
 
-![Figure 130](figures/flow/hires_full_chain.png)
+![Figure 132](figures/flow/hires_full_chain.png)
 
-*Figure 130. The digitizer chain of `DDC_and_hires_implementation_plan.md`, Section 3, in front of the record writer instead of the boxcar: a polyphase five-stage CIC that brings each channel to one sample per clock, a five-stage CIC with rate change $R_\text{CIC}$, and a 48-tap FIR or a 47-tap half-band that decimates by 2. It keeps the aliases 60 dB down up to a band edge of $0.4 f_\text{out}$ (Figure 128). It fits beside the scope part at 75 % of the LUTs (H4); with the stock features added it is tight at 82 % (H5), and at 75 % again once its adders move into DSP slices. Script: `scripts_archive/flow_hires.py`.*
+*Figure 132. The digitizer chain of `DDC_and_hires_implementation_plan.md`, Section 3, in front of the record writer instead of the boxcar: a polyphase five-stage CIC that brings each channel to one sample per clock, a five-stage CIC with rate change $R_\text{CIC}$, and a 48-tap FIR or a 47-tap half-band that decimates by 2. It keeps the aliases 60 dB down up to a band edge of $0.4 f_\text{out}$ (Figure 130). It fits beside the scope part at 75 % of the LUTs (H4); with the stock features added it is tight at 82 % (H5), and at 75 % again once its adders move into DSP slices. Script: `scripts_archive/flow_hires.py`.*
 
 **Why not a filter with multipliers at the full rate.** The decimation itself costs only the write strobe. A filter
-with multipliers in front of it has to run at the ADC's rate (Figure 131). An equiripple low-pass that passes 0 to
+with multipliers in front of it has to run at the ADC's rate (Figure 133). An equiripple low-pass that passes 0 to
 $\beta f_\text{out}$ and suppresses by $A$ decibels everything that would fold onto that band needs, by the usual rule
 of thumb for equiripple designs, about
 
@@ -3376,18 +3544,18 @@ independent of $R$: $120/2.2 = 54.5$, i.e. 55 slices, for $A = 60$ dB and $\beta
 22 for $\beta = 0.25$; and 15 for 40 dB at $\beta = 0.25$. The filter also has to hold $N$ samples of every channel,
 13,964 at $R = 1{,}024$ for 60 dB and $\beta = 0.4$ (6 BRAM36 per channel), with a set of 6,982 coefficients for that
 $R$ alone. Multiplier-free stages at the ADC rate and a short FIR at the output rate, as in the DDC plan's Section 3,
-avoid both, and the boxcar is the shortest such chain. The stock FPGA's dormant 16-tap FIR (Section 2.3, item 5; Figure 132) is a
+avoid both, and the boxcar is the shortest such chain. The stock FPGA's dormant 16-tap FIR (Section 2.3, item 5; Figure 134) is a
 filter of the first kind: at the ADC rate it cannot reach below about 0.03 of the rate, so it could protect a
 decimation of about 16 at most, and only if it sits before the decimator, which nobody has measured (yottabyte
 `docs/fork/specs/02-hires-fir.md`, Section 3.2).
 
-![Figure 131](figures/flow/hires_fir_full_rate.png)
+![Figure 133](figures/flow/hires_fir_full_rate.png)
 
-*Figure 131. A one-stage multiplier FIR at the ADC rate, ruled out. To protect a band edge of $0.4 f_\text{out}$ by 60 dB it needs $N = 13.6\,R$ taps (Eq. 56) and, whatever $R$, about 55 DSP slices (Eq. 57). It must also hold $N$ samples of every channel, 6 BRAM36 per channel at $R = 1{,}024$, and a set of coefficients for each $R$. Script: `scripts_archive/flow_hires.py`.*
+*Figure 133. A one-stage multiplier FIR at the ADC rate, ruled out. To protect a band edge of $0.4 f_\text{out}$ by 60 dB it needs $N = 13.6\,R$ taps (Eq. 56) and, whatever $R$, about 55 DSP slices (Eq. 57). It must also hold $N$ samples of every channel, 6 BRAM36 per channel at $R = 1{,}024$, and a set of coefficients for each $R$. Script: `scripts_archive/flow_hires.py`.*
 
-![Figure 132](figures/flow/hires_stock_fir.png)
+![Figure 134](figures/flow/hires_stock_fir.png)
 
-*Figure 132. The stock FPGA's dormant FIR as an anti-aliasing filter, untested. OOS could load the 16 coefficients of this polyphase filter, but nobody has measured where it sits in the stock data path. Only if it comes before the divider that keeps one sample in $N$ can it protect a decimation, and then one of about 16 at most (Section 2.3, item 5). Script: `scripts_archive/flow_hires.py`.*
+*Figure 134. The stock FPGA's dormant FIR as an anti-aliasing filter, untested. OOS could load the 16 coefficients of this polyphase filter, but nobody has measured where it sits in the stock data path. Only if it comes before the divider that keeps one sample in $N$ can it protect a decimation, and then one of about 16 at most (Section 2.3, item 5). Script: `scripts_archive/flow_hires.py`.*
 
 **Triggers in a high-resolution record.**
 - *On the raw samples*, as without the filter. Every trigger type, the hold-off and the trigger's time stamp stay as
@@ -3537,7 +3705,7 @@ What this means:
   with all the stock features, after the move of its adders into DSP slices (H5).
 - **The scope part needs only the word strobe**, which its slow time bases need anyway; the frame header needs $R$ and
   $n_t$, and the trigger needs 16-bit comparisons if it is to work on filtered samples.
-- **With the stock FPGA, the same boxcar can be computed in software** on frames recorded at the full rate (Figure 133), with the
+- **With the stock FPGA, the same boxcar can be computed in software** on frames recorded at the full rate (Figure 135), with the
   stock triggers and the segmented memory: the yottabyte fork's hardware segments with 0.8 ns time stamps work on a
   unit (Section 2.3, item 7; yottabyte `docs/fork/specs/03-segmented-timestamps.md`, Section 8), and a boxcar over
   each frame gives Eq. (53). Its limits are the frame memory, $R$ times more raw samples per frame (7,680 frames of
@@ -3545,9 +3713,9 @@ What this means:
   time, and the stock divider, which keeps one sample in $N$ below the full rate. Where the dormant FIR sits is the
   other test that needs no gateware (hardware check 4 of `02-hires-fir.md`).
 
-![Figure 133](figures/flow/hires_stock_software.png)
+![Figure 135](figures/flow/hires_stock_software.png)
 
-*Figure 133. High resolution with the stock FPGA today, in software. The stock gateware records hardware frames at the full rate with 0.8 ns time stamps, OOS reads them over PCIe at 280–340 MB/s, and a boxcar of $R$ samples per output point runs in software. It works with the stock triggers and frames, but each frame must hold $R$ times more raw samples, for example 7,680 frames of 16,000 samples, and only the full rate avoids the stock divider, which drops samples. Script: `scripts_archive/flow_hires.py`.*
+*Figure 135. High resolution with the stock FPGA today, in software. The stock gateware records hardware frames at the full rate with 0.8 ns time stamps, OOS reads them over PCIe at 280–340 MB/s, and a boxcar of $R$ samples per output point runs in software. It works with the stock triggers and frames, but each frame must hold $R$ times more raw samples, for example 7,680 frames of 16,000 samples, and only the full rate avoids the stock divider, which drops samples. Script: `scripts_archive/flow_hires.py`.*
 
 ### 5.15 An FFT for the scope mode
 
@@ -3555,7 +3723,7 @@ After the time trace, the spectrum is what a scope is used for most. On the DHO 
 processor and by how fast the processor transforms them. The second can be improved in software today, the first only
 with an own image.
 
-**What OOS does now.** OOS has a full spectrum-analyser mode (Figure 134), all of it in software on the RK3399 (`dsp/src/spectrum.rs`
+**What OOS does now.** OOS has a full spectrum-analyser mode (Figure 136), all of it in software on the RK3399 (`dsp/src/spectrum.rs`
 of the snapshot 81158008 in `sources/code/`, called once per record by `spectrum_update` in
 `ui/src/ui/analysis/update.rs`):
 - it takes the measured record of the chosen channel, at most $2^{23}$ samples;
@@ -3578,9 +3746,9 @@ own: its Hz/div follows the sample rate, so a 63.7 kHz resonance could only be b
 (issue #664, 28 November). The stock firmware has Centre and Span for it and answers `:MATH1:FFT:FREQuency:STARt?`,
 `:MATH1:FFT:FREQuency:END?`, `:MATH1:FFT:HSCale?` and `:MATH1:FFT:HCENter?`; the issue asks for the same.
 
-![Figure 134](figures/flow/mn_5_15_oos.png)
+![Figure 136](figures/flow/mn_5_15_oos.png)
 
-*Figure 134. OOS's spectrum analyser as it is (Section 5.15), every step in software on the RK3399: the stock writer fills a record, which is read over PCIe only after it is complete, at 280–340 MB/s and at most $2^{23}$ samples; a band far below the sample rate is decimated by binomial halving steps whose droop is divided out afterwards; Welch segments with windows of up to $2^{17}$ samples, zero-padded up to eight times, go through a scalar radix-2 FFT in double precision, at most $2^{19}$ points an update; detectors, holds, the line search, markers and the waterfall follow. The record's own duration, its reading and the transform bound the update rate (Eq. 62), and the aliases that the stock divider leaves in a slow record cannot be taken out afterwards. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 136. OOS's spectrum analyser as it is (Section 5.15), every step in software on the RK3399: the stock writer fills a record, which is read over PCIe only after it is complete, at 280–340 MB/s and at most $2^{23}$ samples; a band far below the sample rate is decimated by binomial halving steps whose droop is divided out afterwards; Welch segments with windows of up to $2^{17}$ samples, zero-padded up to eight times, go through a scalar radix-2 FFT in double precision, at most $2^{19}$ points an update; detectors, holds, the line search, markers and the waterfall follow. The record's own duration, its reading and the transform bound the update rate (Eq. 62), and the aliases that the stock divider leaves in a slow record cannot be taken out afterwards. Script: `scripts_archive/flow_main_c.py`.*
 
 **Where an update's time goes.** A record is written first and read afterwards; recording and reading never overlap
 (Section 2.3, item 1). Reading $M$ samples of $b$ = 2 bytes at the measured $\Gamma$ = 280–340 MB/s (Section 2.3,
@@ -3611,7 +3779,7 @@ half its rate. OOS's halving filter protects only the decimation it does itself;
 of the record. Only a filter in front of the record writer removes them, the high-resolution mode of Section 5.14 or
 the digitizer chain of `DDC_and_hires_implementation_plan.md`, and the record it writes is also shorter to read.
 
-**Improvements in software, with the stock FPGA** (Figure 135).
+**Improvements in software, with the stock FPGA** (Figure 137).
 1. *A faster transform.* RustFFT has used NEON on AArch64 since its version 6.1 of 7 November 2022, chosen
    automatically by its planner. Its announcement reports about 2.5 times the speed of scalar code in single precision
    and 1.5 times in double precision, measured on an Apple M1 ([announcement](https://users.rust-lang.org/t/release-rustfft-6-1-now-with-support-for-aarch64-neon-acceleration/83954),
@@ -3633,11 +3801,11 @@ the digitizer chain of `DDC_and_hires_implementation_plan.md`, and the record it
 5. *All segments of a long record.* The cap of $2^{19}$ FFT points per update leaves most of a long record unused.
    Averaging all of it lowers the fluctuation of the noise floor as the square root of the number of segments.
 
-![Figure 135](figures/flow/mn_5_15_sw.png)
+![Figure 137](figures/flow/mn_5_15_sw.png)
 
-*Figure 135. The steps that need no gateware (Section 5.15): all segments of a long record, with an RBW matched to the display instead of the finest one the record allows; a faster transform, with NEON as RustFFT has used it since its version 6.1, real input and single precision, whose rounding lies near −132 dB for $N = 2^{17}$; and both A72 cores, transforming segments in parallel while the next record is read. They help every DHO today; none of the gains has been measured on the A72. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 137. The steps that need no gateware (Section 5.15): all segments of a long record, with an RBW matched to the display instead of the finest one the record allows; a faster transform, with NEON as RustFFT has used it since its version 6.1, real input and single precision, whose rounding lies near −132 dB for $N = 2^{17}$; and both A72 cores, transforming segments in parallel while the next record is read. They help every DHO today; none of the gains has been measured on the A72. Script: `scripts_archive/flow_main_c.py`.*
 
-**The GPU** (Figure 136). The RK3399's Mali-T860 MP4 already works for OOS, but only for drawing. OOS runs the mainline Panfrost
+**The GPU** (Figure 138). The RK3399's Mali-T860 MP4 already works for OOS, but only for drawing. OOS runs the mainline Panfrost
 kernel driver (`CONFIG_DRM_PANFROST=y` in `kernel/config`) and its own build of Mesa 26.0.8 with Panfrost alone (EGL,
 GLES 3 and GBM, with LLVM only at build time), in a separate process, `oos-gpu`, because `oos-ui` is one static musl
 binary and Mesa needs glibc (`gpu/README.md` and ADR 0003 of the snapshot). Its shaders are GLES 3.0 (`#version 300 es`
@@ -3667,9 +3835,9 @@ only if timing shows that the transform still dominates an update after the soft
 of Welch segments. The waterfall's colouring (`spectrum::color`, on the CPU) is the kind of per-pixel work the helper's
 shaders already do for the traces, and the better use of the GPU in the spectrum mode.
 
-![Figure 136](figures/flow/mn_5_15_gpu.png)
+![Figure 138](figures/flow/mn_5_15_gpu.png)
 
-*Figure 136. The GPU route (Section 5.15): the RK3399's Mali-T860 MP4 could run an FFT as GLES 3.1 compute shaders in the `oos-gpu` helper; OpenCL would need Rusticl built into the image, and Mesa has no Vulkan driver for this GPU. Every pass reads and writes all $N$ points through the LPDDR4 that the cores and the display share (Eq. 63), and the GPU already spends 9–13 ms of each 33 ms frame drawing the panel, so a GPU FFT promises no large gain over NEON on the A72 cores; the waterfall's colouring is the better use of the GPU. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 138. The GPU route (Section 5.15): the RK3399's Mali-T860 MP4 could run an FFT as GLES 3.1 compute shaders in the `oos-gpu` helper; OpenCL would need Rusticl built into the image, and Mesa has no Vulkan driver for this GPU. Every pass reads and writes all $N$ points through the LPDDR4 that the cores and the display share (Eq. 63), and the GPU already spends 9–13 ms of each 33 ms frame drawing the panel, so a GPU FFT promises no large gain over NEON on the A72 cores; the waterfall's colouring is the better use of the GPU. Script: `scripts_archive/flow_main_c.py`.*
 
 **An FFT in the FPGA, with the scope kept.** An own scope image can carry an FFT engine beside the whole scope part. The
 engine is the spectrum analyser's (`RTSA_implementation_plan.md`, Section 13): radix-2², one sample per clock, window
@@ -3679,7 +3847,7 @@ comparison, $N/2$ bins of 72 bits in block RAM, a segment counter) takes 350 LUT
 and a record reader (addresses, the segment hop, selectors into the engine and back to the read path) 500 LUTs, both
 counted item by item with the rules of `DDC_and_hires_implementation_plan.md` (its Eqs. 16–19) in
 `scripts_archive/scope_fft_budget.py`. Two designs use them:
-- *A, a record co-processor* (Figure 137). The engine reads the captured record through the scope part's read path, windows
+- *A, a record co-processor* (Figure 139). The engine reads the captured record through the scope part's read path, windows
   half-overlapping segments of $N$ samples and adds their power per bin. The host receives one averaged spectrum of
   $N/2$ bins, with its maximum hold, instead of the record, and OOS keeps everything after the transform: detectors,
   lines, markers, distortion and the display. At one sample per clock, with every sample in two segments, a record of
@@ -3693,7 +3861,7 @@ counted item by item with the rules of `DDC_and_hires_implementation_plan.md` (i
   then transforms at most $2^{19}$ points of it. The resolution is that of the record's rate,
   $\text{RBW} = \text{ENBW}\,f_s/N$: 458 kHz with a Hann window for $N$ = 4,096 at 1.25 GSa/s, but 1.8 kHz on a record
   that the high-resolution mode of Section 5.14 has filtered down to 4.88 MSa/s.
-- *B, a live zoom FFT* (Figure 138). The wideband front of `DDC_and_hires_implementation_plan.md` (its Section 6.6: an oscillator at
+- *B, a live zoom FFT* (Figure 140). The wideband front of `DDC_and_hires_implementation_plan.md` (its Section 6.6: an oscillator at
   $f_c$, the five-stage polyphase CIC and a half-band filter, 78.125 MSa/s complex) feeds the engine without gaps, so a
   span of 62.5 MHz anywhere in the input's range is transformed in real time. Half-overlapping segments give
 
@@ -3705,16 +3873,16 @@ counted item by item with the rules of `DDC_and_hires_implementation_plan.md` (i
   or holds them and sends a few tens of traces per second. B is the spectrum analyser of `RTSA_implementation_plan.md`
   without its density map.
 
-![Figure 137](figures/flow/mn_5_15_a.png)
+![Figure 139](figures/flow/mn_5_15_a.png)
 
-*Figure 137. Design A, a record co-processor beside the whole scope part (Section 5.15): a record reader (500 LUTs) takes the captured record through the scope part's read path into the spectrum analyser's FFT engine, which windows half-overlapping segments and forms $|X|^2$, and an accumulator (350 LUTs, 1–8 BRAM36) adds the power and keeps the maximum of every bin. The host receives $N/2$ bins a record instead of the record, and OOS keeps everything after the transform. A record of $M$ samples takes $2M/f_\text{clk}$ (Eq. 64), 12.8 ms for 1 Mpts with every segment averaged. A fits at 75–76 % of the LUTs for $N$ up to 4,096 and is tight at 8,192, where block RAM reaches 84 %; with the high-resolution mode of Section 5.14 in front, slow time bases get spectra free of aliases. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 139. Design A, a record co-processor beside the whole scope part (Section 5.15): a record reader (500 LUTs) takes the captured record through the scope part's read path into the spectrum analyser's FFT engine, which windows half-overlapping segments and forms $|X|^2$, and an accumulator (350 LUTs, 1–8 BRAM36) adds the power and keeps the maximum of every bin. The host receives $N/2$ bins a record instead of the record, and OOS keeps everything after the transform. A record of $M$ samples takes $2M/f_\text{clk}$ (Eq. 64), 12.8 ms for 1 Mpts with every segment averaged. A fits at 75–76 % of the LUTs for $N$ up to 4,096 and is tight at 8,192, where block RAM reaches 84 %; with the high-resolution mode of Section 5.14 in front, slow time bases get spectra free of aliases. Script: `scripts_archive/flow_main_c.py`.*
 
-![Figure 138](figures/flow/mn_5_15_b.png)
+![Figure 140](figures/flow/mn_5_15_b.png)
 
-*Figure 138. Design B, a live zoom FFT beside the scope part (Section 5.15): the wideband front of `DDC_and_hires_implementation_plan.md` (an oscillator at $f_c$, the polyphase CIC and a half-band filter, 78.125 MSa/s complex) feeds the FFT engine without gaps, so a span of 62.5 MHz anywhere in the input's range is transformed in real time, 38,147 spectra a second for $N$ = 4,096 (Eq. 65) with a Hann RBW of 28.6 kHz; the FPGA averages or holds them and sends a few tens of traces a second. Beside the scope part it fits only with the front's adders in DSP slices, at 78–79 % of the LUTs for $N$ up to 4,096; with them in LUTs the image takes 86 %. B is the spectrum analyser of `RTSA_implementation_plan.md` without its density map, which a dedicated image does better. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 140. Design B, a live zoom FFT beside the scope part (Section 5.15): the wideband front of `DDC_and_hires_implementation_plan.md` (an oscillator at $f_c$, the polyphase CIC and a half-band filter, 78.125 MSa/s complex) feeds the FFT engine without gaps, so a span of 62.5 MHz anywhere in the input's range is transformed in real time, 38,147 spectra a second for $N$ = 4,096 (Eq. 65) with a Hann RBW of 28.6 kHz; the FPGA averages or holds them and sends a few tens of traces a second. Beside the scope part it fits only with the front's adders in DSP slices, at 78–79 % of the LUTs for $N$ up to 4,096; with them in LUTs the image takes 86 %. B is the spectrum analyser of `RTSA_implementation_plan.md` without its density map, which a dedicated image does better. Script: `scripts_archive/flow_main_c.py`.*
 
 The totals beside the scope part (29,382 LUTs, 10 DSP slices, 45 BRAM36; Section 5.8) are in the table and in
-Figure 139:
+Figure 141:
 
 | Design beside the scope part | $N$ | LUTs | DSP48E1 | BRAM36 | Verdict | RBW, Hann | Output |
 |---|---|---|---|---|---|---|---|
@@ -3727,9 +3895,9 @@ Figure 139:
 | B, live zoom FFT, front's adders in DSP slices | 8,192 | 36,882 (80 %) | 109 (68 %) | 84 (88 %) | over the limit | 14.3 kHz | 19,073 spectra/s |
 | B, live zoom FFT, front's adders in LUTs | 1,024 | 39,532 (86 %) | 54 (34 %) | 54 (57 %) | over the limit | 114 kHz | 152,588 spectra/s |
 
-![Figure 139](figures/scope_fft_budget.png)
+![Figure 141](figures/scope_fft_budget.png)
 
-*Figure 139. Share of the XC7Z015 taken by an FFT beside the whole scope part (Section 5.15): the record co-processor A for $N$ = 1,024 to 8,192, and the live zoom FFT B with its front's adders in DSP slices, and once in LUTs. Dark: the scope part (29,382 LUTs, 45 BRAM36); light: what the FFT design adds. Dotted: 80 %; dashed: the 85 % practical limit. Script: `scripts_archive/scope_fft_budget.py`.*
+*Figure 141. Share of the XC7Z015 taken by an FFT beside the whole scope part (Section 5.15): the record co-processor A for $N$ = 1,024 to 8,192, and the live zoom FFT B with its front's adders in DSP slices, and once in LUTs. Dark: the scope part (29,382 LUTs, 45 BRAM36); light: what the FFT design adds. Dotted: 80 %; dashed: the 85 % practical limit. Script: `scripts_archive/scope_fft_budget.py`.*
 
 What this means:
 - **First the software.** A faster transform, both cores and an RBW matched to the display cost no gateware and help
@@ -3778,13 +3946,13 @@ in the FPGA that would remove the folding belongs to a custom scope image (Secti
   average every segment: $127 \times 5N\log_2 N = 1.4\times10^{9}$ real operations for $N = 2^{17}$ by Eq. (61), half
   of that with a transform for real input, against 49–60 ms to read the record (Eq. 60); the time on the A72 is the
   open measurement above. Records read one after another add segments too: the dead time between them does not bias
-  the density of stationary noise, so OOS's trace averaging across updates continues the Welch average (Figure 140).
+  the density of stationary noise, so OOS's trace averaging across updates continues the Welch average (Figure 142).
 - *A logarithmic axis.* A density from tens of hertz to tens of megahertz spans six decades, while one Welch average
   has one RBW. OOS's halving cascade already provides a record for each octave: the full-rate record gives short
   segments for the top decades, each halving a record of half the rate whose segments resolve the next octave down,
   and the bands are joined on a logarithmic axis, each taken from the stage with the most segments for it. With OOS's
   rule that the rate stays eight times the band's top, a component folded by a halving stage lies
-  $\sin^8(\pi/16)$, i.e. 57 dB, below in power at the band's edge. The joining is the main new code (Figure 141).
+  $\sin^8(\pi/16)$, i.e. 57 dB, below in power at the band's edge. The joining is the main new code (Figure 143).
 - *What the stock records allow.* The divider keeps one sample in $N$ without filtering (Section 2.3, item 3), so a
   record at rate $R$ carries the folded density of Eq. (10), $\max(1, 2B/R)$ times the true one, with $B$ the analog
   noise bandwidth; no software undoes this, and the halving cascade protects only the decimation it does itself. A
@@ -3827,10 +3995,10 @@ in the FPGA that would remove the folding belongs to a custom scope image (Secti
   samples, at most 1.6 ms, in each upper band, and 1,510,620 samples in the lowest band, 4.95 s at 305 kSa/s for an
   RBW of 5 Hz, within the $2^{23}$ samples that OOS reads at most. The lowest band sets the time, about 5 s per
   update; the upper bands can take longer records for a finer RBW at almost no cost. The ratios are set one after
-  another, one record each (Figure 142).
+  another, one record each (Figure 144).
 - *Two channels.* With both channels on the same input, the cross-spectrum of their records takes the scope's own,
   uncorrelated noise down by Eq. (48), $5\log_{10}M$ dB for $M$ averaged segments, which brings a density below one
-  channel's floor; the two-channel records come from the same stock read (Figure 143). With the stock records each
+  channel's floor; the two-channel records come from the same stock read (Figure 145). With the stock records each
   channel's own folded noise is uncorrelated as well and averages away, but the input's noise folds the same way into
   both channels, so the cross-spectrum still shows the input's density folded by Eq. (10). The ladder of averaging
   ratios carries over in the custom image: both channels run through boxcars of the same ratio, and the cross-spectra
@@ -3853,21 +4021,21 @@ in the FPGA that would remove the folding belongs to a custom scope image (Secti
   share in the converter, and crosstalk between them. How far below one channel's floor that common part lies has
   not been measured; it is the floor of the method.
 
-![Figure 140](figures/flow/mn_5_15_psd.png)
+![Figure 142](figures/flow/mn_5_15_psd.png)
 
-*Figure 140. The Welch PSD mode in OOS with the stock FPGA (Section 5.15): the whole record is read over PCIe, every half-overlapping segment is windowed and transformed without padding, the power is divided by the RBW to give a density (Eq. 66), and the result is averaged across records, as OOS's trace averaging already does, then shown in V/√Hz or dBV/√Hz and over SCPI. At the finest RBW of a $2^{23}$-sample record that is 127 segments instead of the two to four used today, $1.4\times10^{9}$ real operations by Eq. (61). Script: `scripts_archive/flow_main_c.py`.*
+*Figure 142. The Welch PSD mode in OOS with the stock FPGA (Section 5.15): the whole record is read over PCIe, every half-overlapping segment is windowed and transformed without padding, the power is divided by the RBW to give a density (Eq. 66), and the result is averaged across records, as OOS's trace averaging already does, then shown in V/√Hz or dBV/√Hz and over SCPI. At the finest RBW of a $2^{23}$-sample record that is 127 segments instead of the two to four used today, $1.4\times10^{9}$ real operations by Eq. (61). Script: `scripts_archive/flow_main_c.py`.*
 
-![Figure 141](figures/flow/mn_5_15_logaxis.png)
+![Figure 143](figures/flow/mn_5_15_logaxis.png)
 
-*Figure 141. The logarithmic axis from OOS's halving steps (Section 5.15): the full-rate record gives short segments for the top decades, each halving step a record at half the rate whose segments resolve the next octave down, and each band is taken from the stage with the most segments for it. With the stock records the density is true only where the record's rate covers the analog noise bandwidth, $R \ge 2B$: the stock divider keeps one sample in $N$ without filtering, so slower records raise the white floor by $2B/R$ (Eq. 10). Script: `scripts_archive/flow_main_c.py`.*
+*Figure 143. The logarithmic axis from OOS's halving steps (Section 5.15): the full-rate record gives short segments for the top decades, each halving step a record at half the rate whose segments resolve the next octave down, and each band is taken from the stage with the most segments for it. With the stock records the density is true only where the record's rate covers the analog noise bandwidth, $R \ge 2B$: the stock divider keeps one sample in $N$ without filtering, so slower records raise the white floor by $2B/R$ (Eq. 10). Script: `scripts_archive/flow_main_c.py`.*
 
-![Figure 142](figures/flow/mn_5_15_ladder.png)
+![Figure 144](figures/flow/mn_5_15_ladder.png)
 
-*Figure 142. The ladder of averaging ratios in a custom scope image (Section 5.15): OOS sets the boxcar of the high-resolution mode (Section 5.14) to a large $R$ for the lowest band and to smaller ones upward, down to $R = 1$, takes one record per ratio, and joins the bands, each up to a tenth of its output rate, on a logarithmic axis. The boxcar keeps a white density exactly (Eq. 67), its droop at a tenth of the output rate is 0.14 dB, and a coloured part above a band folds 19.1 dB down with one boxcar (Eq. 55). The ladder reuses the scope image's high-resolution mode, with $R$ set by OOS before each record; with $R$ = 1, 16, 256 and 4096 the bands reach from 10 Hz to the analog bandwidth in about 5 s, set by the lowest band, and the 16-bit output word adds 0.22 dB to the floor at the largest ratio. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 144. The ladder of averaging ratios in a custom scope image (Section 5.15): OOS sets the boxcar of the high-resolution mode (Section 5.14) to a large $R$ for the lowest band and to smaller ones upward, down to $R = 1$, takes one record per ratio, and joins the bands, each up to a tenth of its output rate, on a logarithmic axis. The boxcar keeps a white density exactly (Eq. 67), its droop at a tenth of the output rate is 0.14 dB, and a coloured part above a band folds 19.1 dB down with one boxcar (Eq. 55). The ladder reuses the scope image's high-resolution mode, with $R$ set by OOS before each record; with $R$ = 1, 16, 256 and 4096 the bands reach from 10 Hz to the analog bandwidth in about 5 s, set by the lowest band, and the 16-bit output word adds 0.22 dB to the floor at the largest ratio. Script: `scripts_archive/flow_main_c.py`.*
 
-![Figure 143](figures/flow/mn_5_15_xspec.png)
+![Figure 145](figures/flow/mn_5_15_xspec.png)
 
-*Figure 143. The cross-spectrum of two channels on one input (Section 5.15): both channels record the same signal, the cross-spectrum $X_1 X_2^{*}$ of each pair of segments is averaged, and the channels' own noise, which is uncorrelated, falls by $5\log_{10}M$ dB for $M$ averaged segments (Eq. 48), which brings a density below one channel's floor. In a custom image both channels pass boxcars of the same ratio, one ratio per band, and the bands' cross-spectra are joined on a logarithmic axis; with stock records the ratio is 1 and the input's density stays folded (Eq. 10). The averaging sets the time, $(M+1)\,\text{ENBW}/(2\,\text{RBW})$ by Eq. (68): 15 s for $M$ = 100 at 5 Hz. What both channels share, the ADC's sampling clock and crosstalk, does not average away. Optional. Script: `scripts_archive/flow_main_c.py`.*
+*Figure 145. The cross-spectrum of two channels on one input (Section 5.15): both channels record the same signal, the cross-spectrum $X_1 X_2^{*}$ of each pair of segments is averaged, and the channels' own noise, which is uncorrelated, falls by $5\log_{10}M$ dB for $M$ averaged segments (Eq. 48), which brings a density below one channel's floor. In a custom image both channels pass boxcars of the same ratio, one ratio per band, and the bands' cross-spectra are joined on a logarithmic axis; with stock records the ratio is 1 and the input's density stays folded (Eq. 10). The averaging sets the time, $(M+1)\,\text{ENBW}/(2\,\text{RBW})$ by Eq. (68): 15 s for $M$ = 100 at 5 Hz. What both channels share, the ADC's sampling clock and crosstalk, does not average away. Optional. Script: `scripts_archive/flow_main_c.py`.*
 
 With the stock FPGA, then, a Welch PSD is a modest change to OOS: the density unit, a mode that averages every segment
 without padding, and the joining on a logarithmic axis. Its result is the true density above about 14 Hz with the
@@ -4003,10 +4171,10 @@ Section 6.3), no post reports a custom bitstream, a decoded or modified stock bi
 X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for "JTAG pads".
 - fumingcaps's "interoperability analysis" (msg6404027, 13 November) reports these findings:
   - ADC lane alignment works only through IDELAY taps; the bit-slip register has no effect.
-  - Hardware peak detect takes min/max over $2N$ samples across all eight cores (Figure 144).
-  - Hardware averaging appears to be a read-modify-write in DDR3, which they say is not yet verified (Figure 145).
+  - Hardware peak detect takes min/max over $2N$ samples across all eight cores (Figure 146).
+  - Hardware averaging appears to be a read-modify-write in DDR3, which they say is not yet verified (Figure 147).
   - The PL-side DDR3 runs at 600 MHz with timings for 533 MHz.
-- fumingcaps's long-term plan is an open Zynq design (Figure 146) that speaks OOS's register and DMA interface. They say the stock
+- fumingcaps's long-term plan is an open Zynq design (Figure 148) that speaks OOS's register and DMA interface. They say the stock
   image is nearly full, so new FPGA features need a replacement image. The design would use the two Cortex-A9 cores,
   which today run only the SPI boot monitor, and possibly two unpopulated DDR3 footprints. They call it a large
   project with a good chance it never gets done, and offered to share register-level notes.
@@ -4015,7 +4183,7 @@ X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for 
   with no owner or timeline.
 - The same announcement reports that the FPGA-side memory is 512 MiB, of which the stock software uses only the
   lower half. OOS 0.1.15 can use the upper half after a memory probe, which would double the hardware segment
-  count. fumingcaps showed on a DHO804 that this upper half is a mirror (msg6410313, 22 November; Figure 147):
+  count. fumingcaps showed on a DHO804 that this upper half is a mirror (msg6410313, 22 November; Figure 149):
   - every segment recorded above 256 MiB reads back with the same minimum, maximum and mean as the segment 256 MiB
     below it: 79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M;
   - none of 7140 unrelated segment pairs match;
@@ -4036,21 +4204,21 @@ X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for 
   controller addresses (DS190 v1.11.1, p. 8); whether an own boot image can reach more than the stock 512 MiB has
   not been tried.
 
-![Figure 144](figures/flow/mn_6_1_a.png)
+![Figure 146](figures/flow/mn_6_1_a.png)
 
-*Figure 144. The stock hardware peak detect as fumingcaps's interoperability analysis reports it: minimum and maximum over $2N$ samples across all eight ADC cores, into the record that OOS reads (Section 6.1). It exists in the stock image. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 146. The stock hardware peak detect as fumingcaps's interoperability analysis reports it: minimum and maximum over $2N$ samples across all eight ADC cores, into the record that OOS reads (Section 6.1). It exists in the stock image. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 145](figures/flow/mn_6_1_b.png)
+![Figure 147](figures/flow/mn_6_1_b.png)
 
-*Figure 145. The stock hardware averaging, which fumingcaps's analysis reads as a read-modify-write in the DDR3, not yet verified (Section 6.1). Its hardware test (`01-hw-averaging.md`) is among the items to watch in Section 8. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 147. The stock hardware averaging, which fumingcaps's analysis reads as a read-modify-write in the DDR3, not yet verified (Section 6.1). Its hardware test (`01-hw-averaging.md`) is among the items to watch in Section 8. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 146](figures/flow/mn_6_1_d.png)
+![Figure 148](figures/flow/mn_6_1_d.png)
 
-*Figure 146. fumingcaps's long-term plan: an open Zynq design that replaces the stock image, which they say is nearly full, speaks OOS's register and DMA interface and uses the two Cortex-A9 cores that today run only the SPI boot monitor, and possibly the two unpopulated DDR3 footprints. They call it a large project with a good chance it never gets done, and on 23 November they parked the new firmware until the acquisition pipeline is optimised (Sections 6.1 and 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 148. fumingcaps's long-term plan: an open Zynq design that replaces the stock image, which they say is nearly full, speaks OOS's register and DMA interface and uses the two Cortex-A9 cores that today run only the SPI boot monitor, and possibly the two unpopulated DDR3 footprints. They call it a large project with a good chance it never gets done, and on 23 November they parked the new firmware until the acquisition pipeline is optimised (Sections 6.1 and 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 147](figures/flow/mn_6_1_e.png)
+![Figure 149](figures/flow/mn_6_1_e.png)
 
-*Figure 147. OOS 0.1.15's use of the upper 256 MiB, rejected: on a DHO804 every segment recorded above 256 MiB read back like the one 256 MiB below it (79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M, none of 7140 unrelated pairs), because the stock image's memory interface has 22 address and control pins, i.e. 14 row bits and 256 MiB. The maintainer removed the upper half again on 2026-11-22 (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 149. OOS 0.1.15's use of the upper 256 MiB, rejected: on a DHO804 every segment recorded above 256 MiB read back like the one 256 MiB below it (79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M, none of 7140 unrelated pairs), because the stock image's memory interface has 22 address and control pins, i.e. 14 row bits and 256 MiB. The maintainer removed the upper half again on 2026-11-22 (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **PCIe link.** fumingcaps describes the link as a single lane at Gen 1 (msg6409419, 20 November) and gives no
 bandwidth figure. This conflicts with the stock device tree (four lanes configured, two trained) and with the yottabyte
@@ -4062,25 +4230,25 @@ rules out Gen 1 ×1. Section 5.1 uses the measured rate in any case.
 free-running sweep with an external generator, which arrived in 0.1.9. nctnico objected (msg6403325) that a Bode
 measurement needs the generator to dwell at each frequency, so that the scope can correlate, adjust the vertical
 scale for dynamic range and reject out-of-band content. That is the point of Section 3.3. The maintainer agreed,
-and 0.1.11 added stepped control of a USBTMC generator (Figure 148). emoned confirmed it works with a UNI-T UTG900. The open
+and 0.1.11 added stepped control of a USBTMC generator (Figure 150). emoned confirmed it works with a UNI-T UTG900. The open
 requests (issues #50–#53, #387) concern entry, cursor, scale and CSV export. Nobody asks how gain and phase are
 estimated, nobody raises integration time or dynamic range, and lock-in, I/Q, DDC and demodulation are never
 mentioned.
 
-![Figure 148](figures/flow/mn_3_1_b.png)
+![Figure 150](figures/flow/mn_3_1_b.png)
 
-*Figure 148. The OOS Bode plot with an external generator stepped over USBTMC, added in 0.1.11 after nctnico's objection to the free sweep and confirmed with a UNI-T UTG900 (Section 6.1). The note does not describe the analysis in this mode, so the figure shows it only as the Bode analysis in OOS. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 150. The OOS Bode plot with an external generator stepped over USBTMC, added in 0.1.11 after nctnico's objection to the free sweep and confirmed with a UNI-T UTG900 (Section 6.1). The note does not describe the analysis in this mode, so the figure shows it only as the Bode analysis in OOS. Script: `scripts_archive/flow_main_a.py`.*
 
 **Raw data.** SCPI `:WAV:MODE RAW` reads every sample, and W4R added paging with `:WAVeform:STARt/STOP`. No SCPI
 download rate for raw records is reported. The only network figure is SSH at about 11.7 MB/s out of the scope over
 its 100 Mbit Ethernet. Above 1 Mpts the live data path delivers min/max pairs. OOS reads the screen window raw about
-once a second for mean and RMS, at a cost of about 5 % of the records (msg6405699; Figure 149). That raw read happens
+once a second for mean and RMS, at a cost of about 5 % of the records (msg6405699; Figure 151). That raw read happens
 only when a measurement on the screen wants it, so after a STOP with no measurement shown, `:WAV:MODE RAW` answers the
 screen's min/max pairs instead of raw samples (issue #563; Section 2.3, item 8).
 
-![Figure 149](figures/flow/mn_6_1_g.png)
+![Figure 151](figures/flow/mn_6_1_g.png)
 
-*Figure 149. The raw-data paths in OOS: the live display gets min/max pairs above 1 Mpts, OOS reads the screen window raw about once a second for mean and RMS at a cost of about 5 % of the records, and SCPI `:WAV:MODE RAW` reads every sample, with paging added by W4R. No SCPI download rate for raw records is reported; the only network figure is 11.7 MB/s over SSH (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 151. The raw-data paths in OOS: the live display gets min/max pairs above 1 Mpts, OOS reads the screen window raw about once a second for mean and RMS at a cost of about 5 % of the records, and SCPI `:WAV:MODE RAW` reads every sample, with paging added by W4R. No SCPI download rate for raw records is reported; the only network figure is 11.7 MB/s over SSH (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 6.2 The hacking thread and the related threads
 
@@ -4105,7 +4273,7 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   DHO1000 and two in the DHO4000 (TurboTom, msg6045513). The PCIe link to the RK3399 was recognised in September 2023 (tom66, msg5046658). AceyTech
   reports that two of the four lanes are used, and that a console UART next to the FPGA prints the boot messages of
   its first-stage loader (FSBL) (hacking thread msg5481889, 3 May 2024).
-- **FSBL boot log.** EEVblog's Dave posted the FPGA's UART boot log (teardown thread msg5045203, 5 September 2023; Figure 150).
+- **FSBL boot log.** EEVblog's Dave posted the FPGA's UART boot log (teardown thread msg5045203, 5 September 2023; Figure 152).
   It shows a Xilinx FSBL of release 2020.2, booting from QSPI, loading the bitstream through PCAP and starting an
   application in on-chip memory. That application then receives a boot command for 0x400000 and resets. The log
   shows no encryption or authentication lines.
@@ -4141,7 +4309,7 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   boot slot and reported "works the same", with spikes and only partial self-calibration (msg5389763, msg5390288,
   msg5390360, March 2024). Others objected that an Artix bitstream cannot configure a Zynq and that a pin turned into
   an output could damage the board (AndyBig, msg5390312 and msg5390378). An Artix bitstream lacks the Zynq boot
-  header, and its IDCODE would be refused (Figure 151). Most likely the boot fell back to another slot and the Artix design never
+  header, and its IDCODE would be refused (Figure 153). Most likely the boot fell back to another slot and the Artix design never
   ran.
 - **The generator board traced.** Aleksandr traced a DHO914S generator board into a circuit diagram, with the parts
   taken off and measured (msg5642995, 15 September 2024), and posted a corrected second version (msg5654749,
@@ -4220,19 +4388,19 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   TurboTom found the offset linear only within about ±50 divisions at 10 mV/div, with distortion visible at a 500 mV
   shift on 50 mV/div (DHO804 Test and Compare thread msg5114523 and msg5114547).
 - **Overclocking attempts** in March 2024 and February 2025 gave no result. Under OOS, the PLL locks up to 2 GHz, but
-  full-rate records lose about 5 % of their samples (`docs/models.md`; Figure 152).
+  full-rate records lose about 5 % of their samples (`docs/models.md`; Figure 154).
 
-![Figure 150](figures/flow/mn_6_2_a.png)
+![Figure 152](figures/flow/mn_6_2_a.png)
 
-*Figure 150. The stock FPGA boot chain of the DHO800/900: the Xilinx FSBL of release 2020.2 boots from QSPI, loads the bitstream `SPU_H12S1.bit` through PCAP and starts `update.elf`, the SPI boot monitor, in on-chip memory; the RK3399 sends it `PROG` and `BOOT`, and a `BOOT` resets into that slot. The flash holds a per-unit image at 0x000000, `BOOT.bin` at 0x400000 and `BOOT_SelfTest.bin` at 0x800000, and the boot log shows no encryption or authentication lines (Sections 5.3 and 6.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 152. The stock FPGA boot chain of the DHO800/900: the Xilinx FSBL of release 2020.2 boots from QSPI, loads the bitstream `SPU_H12S1.bit` through PCAP and starts `update.elf`, the SPI boot monitor, in on-chip memory; the RK3399 sends it `PROG` and `BOOT`, and a `BOOT` resets into that slot. The flash holds a per-unit image at 0x000000, `BOOT.bin` at 0x400000 and `BOOT_SelfTest.bin` at 0x800000, and the boot log shows no encryption or authentication lines (Sections 5.3 and 6.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 151](figures/flow/mn_6_2_d.png)
+![Figure 153](figures/flow/mn_6_2_d.png)
 
-*Figure 151. DHO1000/4000 images, built for an Artix-7, written to the Zynq's boot slot, reported to work the same, with spikes and only partial self-calibration. The note rejects that reading: an Artix bitstream lacks the Zynq boot header and its IDCODE would be refused, so most likely the boot fell back to another slot and the Artix design never ran (Section 6.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 153. DHO1000/4000 images, built for an Artix-7, written to the Zynq's boot slot, reported to work the same, with spikes and only partial self-calibration. The note rejects that reading: an Artix bitstream lacks the Zynq boot header and its IDCODE would be refused, so most likely the boot fell back to another slot and the Artix design never ran (Section 6.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 152](figures/flow/mn_6_2_e.png)
+![Figure 154](figures/flow/mn_6_2_e.png)
 
-*Figure 152. Overclocking the sample clock: attempts in March 2024 and February 2025 gave no result, and under OOS the PLL locks up to 2 GHz, but full-rate records lose about 5 % of their samples (Section 6.2). Where the samples are lost is not stated. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 154. Overclocking the sample clock: attempts in March 2024 and February 2025 gave no result, and under OOS the PLL locks up to 2 GHz, but full-rate records lose about 5 % of their samples (Section 6.2). Where the samples are lost is not stated. Script: `scripts_archive/flow_main_b.py`.*
 
 **Not found in any post:** a JTAG header location or connection on the DHO800/900, a test of bitstream encryption
 (the evidence for "not encrypted" is the OOS document `fpga-image.md` and the clean FSBL log), Project X-Ray,
@@ -4403,7 +4571,7 @@ filed fumingcaps's earlier register analysis, see above) opened most of upstream
   maintainer.
 - *The yottabyte fork's FPGA plan.* Discussion
   [#2](https://github.com/yottabytesolutions/oos/discussions/2), "An open FPGA design for the DHO800/900" (2026-11-17,
-  no replies), sets out a clean-room design (Figure 153) "built from documented behaviour, never from the vendor's bitstream". Its
+  no replies), sets out a clean-room design (Figure 155) "built from documented behaviour, never from the vendor's bitstream". Its
   rules exclude vendor bitstreams, decompiled code, netlists and copied tables from pull requests and the thread. It
   lists what an open design could change: a persistence histogram in the FPGA, hardware min/max decimation, triggers
   evaluated on every sample, hardware averaging and high-resolution modes, measurements per acquisition without a
@@ -4419,15 +4587,15 @@ filed fumingcaps's earlier register analysis, see above) opened most of upstream
   The maintainer's JTAG test images are not published. The only new repositories are dekajoule's `oos-desktop`, a PC
   program that controls an OOS scope, and a `pid.codes` site fork, both from 24 November.
 
-![Figure 153](figures/flow/mn_6_3_c.png)
+![Figure 155](figures/flow/mn_6_3_c.png)
 
-*Figure 153. The yottabyte fork's clean-room FPGA plan, built from documented behaviour and never from the vendor's bitstream: its project board lists the interface model, the memory timing and bandwidth budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a documented way back, and then four features: a persistence histogram, hardware min/max decimation, triggers on every sample, and hardware averaging and high-resolution modes. The discussion's further goal of measurements without a round trip has no item on the board; all ten items are Todo and no HDL is public (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 155. The yottabyte fork's clean-room FPGA plan, built from documented behaviour and never from the vendor's bitstream: its project board lists the interface model, the memory timing and bandwidth budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a documented way back, and then four features: a persistence histogram, hardware min/max decimation, triggers on every sample, and hardware averaging and high-resolution modes. The discussion's further goal of measurements without a round trip has no item on the board; all ten items are Todo and no HDL is public (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
 Neither plan mentions a down-converter, I/Q demodulation or a lock-in. Their FPGA goals are display rate, deep memory
 and triggering.
 
 **A third port works from the stock library: the DHO1000.** Martino Ferrari's fork (`Mandarancio/oos`, branch `dho1000`,
-16–25 November) ports OOS towards the DHO1000 series (Figure 154). Its `docs/protocols/dho1000.md` was measured on a DHO1204:
+16–25 November) ports OOS towards the DHO1000 series (Figure 156). Its `docs/protocols/dho1000.md` was measured on a DHO1204:
 - a from-scratch acquisition without the stock software, 1 M samples at 10 MSa/s with no gaps;
 - roll-mode stream rates;
 - record-page export at 12–20 MB/s.
@@ -4443,9 +4611,9 @@ bandwidth unlocked from 70 to 200 MHz). They attached the archive of OOS's platf
 found no MHO900 image on the scope. The issue text does not say what the probe found, so it does not yet settle the
 FPGA question, and there is no answer yet.
 
-![Figure 154](figures/flow/mn_6_3_d.png)
+![Figure 156](figures/flow/mn_6_3_d.png)
 
-*Figure 154. The DHO1000 port in a fork's `dho1000` branch: it reconstructs the trigger engine, averaging, serial receivers and other blocks from the stock library, and on a DHO1204 it measured a from-scratch acquisition of 1 M samples at 10 MSa/s with no gaps and record-page export at 12–20 MB/s. The SoC loads the FPGA over SPI (a K7 GPIO handshake plus 49 MHz SPI), but which FPGA the DHO1000 carries is not settled, nothing has run as OOS code, and the FPGA start, front panel and calibration are open (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 156. The DHO1000 port in a fork's `dho1000` branch: it reconstructs the trigger engine, averaging, serial receivers and other blocks from the stock library, and on a DHO1204 it measured a from-scratch acquisition of 1 M samples at 10 MSa/s with no gaps and record-page export at 12–20 MB/s. The SoC loads the FPGA over SPI (a K7 GPIO handshake plus 49 MHz SPI), but which FPGA the DHO1000 carries is not settled, nothing has run as OOS code, and the FPGA start, front panel and calibration are open (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
 **The other forks.** dekajoule/oos has 14 forks. Only these carry commits of their own:
 - `wasimlhr/oos-plus`, W4R's "OOS Plus": 224 commits up to 23 November, on measurements, protocol decoding
@@ -4466,15 +4634,15 @@ fpga", "rigol zynq" and Project X-Ray with the 7Z015 found nothing about these s
 
 **The MHO900 port uses no FPGA reversing at all, and now measures.** Its method is to record the stock system's
 cold start of the acquisition board and its register settings on each owner's unit (`mho-check.py --capture-all`,
-`--snapshot`), then replay them under OOS (Figure 155). The JESD204 and ADC set-up is copied rather than understood. On
+`--snapshot`), then replay them under OOS (Figure 157). The JESD204 and ADC set-up is copied rather than understood. On
 2026-11-22 this gave the first measurement under OOS on an MHO900: hp197's MHO98 showed the probe compensation
 square at 0 to 0.312 V with a mean of 0.156 V, the stock reading of the same unit (issue #4). A second MHO98 (issue
 #491) and an MHO934 (#248) followed the same evening. With `mho-dev-29` on 2026-11-23, an MHO98 measures one channel
 at a time, at every scale and time base the owner recorded, with the hardware trigger working.
 
-![Figure 155](figures/flow/mn_6_3_e.png)
+![Figure 157](figures/flow/mn_6_3_e.png)
 
-*Figure 155. The MHO900 bring-up by record and replay: the stock system's cold start of the acquisition board and its register settings are recorded on each owner's unit (`mho-check.py --capture-all`, `--snapshot`) and replayed under OOS, so the JESD204 and ADC set-up is copied rather than understood. It works: it gave the first measurement under OOS on an MHO98 on 2026-11-22, and with `mho-dev-29` one channel at a time at every recorded scale and time base, with the hardware trigger (Sections 6.3 and 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 157. The MHO900 bring-up by record and replay: the stock system's cold start of the acquisition board and its register settings are recorded on each owner's unit (`mho-check.py --capture-all`, `--snapshot`) and replayed under OOS, so the JESD204 and ADC set-up is copied rather than understood. It works: it gave the first measurement under OOS on an MHO98 on 2026-11-22, and with `mho-dev-29` one channel at a time at every recorded scale and time base, with the hardware trigger (Sections 6.3 and 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **Update of 2026-11-24.**
 - *The yottabyte fork is active again.* It tagged its first own releases, v0.2.0 and v0.2.1, on 24 November, built
@@ -4494,7 +4662,7 @@ at a time, at every scale and time base the owner recorded, with the hardware tr
 
 The MHO900 (MHO934, MHO954, MHO984, MHO98) shares the DHO's main board and most of its register interface. Its
 acquisition board is different: a larger FPGA loaded from a file, two ADCs interleaved to 4 GSa/s, and a four-lane
-PCIe link (Figure 156). On paper that makes it the better platform for a DDC. The facts below come from the MHO port in
+PCIe link (Figure 158). On paper that makes it the better platform for a DDC. The facts below come from the MHO port in
 dekajoule/oos: tag `mho-dev-7`, its files `docs/mho.md` and `docs/protocols/mho-acquisition.md`, and the probe reports
 of owners in GitHub issues #4 (MHO954 and MHO98), #248 (MHO934) and #491 (MHO98). Section 7.3 adds the official
 specifications and the forum.
@@ -4513,26 +4681,26 @@ specifications and the forum.
 | PCIe | Gen2 ×2, XDMA `10ee:7022`, 32 KiB register window | Gen2 **×4**, trained at 5.0 GT/s on an MHO98; XDMA `10ee:7024`; 16 MiB register window |
 | Register map, read-out | — | 169 of the 235 register offsets OOS uses on the DHO have the same function. The read-out format is identical: 16-bit words, 7500 codes per division around 32768 |
 | Bode in the FPGA | I/Q unit 0x151c–0x152c (Section 4) | a "Bode analysis" block 0x5000–0x5040 and a "Bode source" selection 0x6058–0x6064, used by the stock system and not yet analysed |
-| Filters | dormant 16-tap FIR 0x1098–0x10a0; 0x10dc without effect | the same FIR block, used by the stock system, and an anti-alias setting 0x10dc (Figure 157) |
-| Generator | DDS in the FPGA, AD9744 on the main board (S models) | two **DDS in the acquisition FPGA**. Each has a waveform memory in the FPGA's register window (generator 1 at 0x100000–0x107ffc, generator 2 at 0x200000) of 16384 signed 16-bit samples, and a phase step referenced to 250 MHz ($f / 250\ \text{MHz} \times (2^{51}-1)$), with AM, FM and PM words. The option board (AFG50/AFG100; standard on the MHO98) carries the DAC, a **TI DAC38J82** (dual 16-bit, JESD204B input) per the forum, and a THS3491 amplifier. Its microcontroller on UART `ttyS4` handles only relays and DAC configuration. Verified under OOS on an MHO98 (`mho-acquisition.md` 12.5, from `mho-dev-37`; Figure 158) |
+| Filters | dormant 16-tap FIR 0x1098–0x10a0; 0x10dc without effect | the same FIR block, used by the stock system, and an anti-alias setting 0x10dc (Figure 159) |
+| Generator | DDS in the FPGA, AD9744 on the main board (S models) | two **DDS in the acquisition FPGA**. Each has a waveform memory in the FPGA's register window (generator 1 at 0x100000–0x107ffc, generator 2 at 0x200000) of 16384 signed 16-bit samples, and a phase step referenced to 250 MHz ($f / 250\ \text{MHz} \times (2^{51}-1)$), with AM, FM and PM words. The option board (AFG50/AFG100; standard on the MHO98) carries the DAC, a **TI DAC38J82** (dual 16-bit, JESD204B input) per the forum, and a THS3491 amplifier. Its microcontroller on UART `ttyS4` handles only relays and DAC configuration. Verified under OOS on an MHO98 (`mho-acquisition.md` 12.5, from `mho-dev-37`; Figure 160) |
 | Front end | four RT1642, 1 MΩ | one **RIGOL RT1642IQ** per channel on the teardown photo, the DHO's part, plus relays. A relay-switched **50 Ω** path. OOS records registers 0x06–0x36 being written; three ranges at 1 MΩ (switching at 10 mV/div and 0.1 V/div) plus 50 Ω; a 20 MHz limit per ADC lane |
 | Sample rates seen | 1.25 GSa/s / 625 / 312.5 MSa/s by channel count | one channel at 4 GSa/s from 2 to 100 ns/div, 1 GSa/s at 1 µs/div; below that the divider counts down from 250 MSa/s |
 
-![Figure 156](figures/flow/mn_7_1_a.png)
+![Figure 158](figures/flow/mn_7_1_a.png)
 
-*Figure 156. The stock MHO900 acquisition chain as the OOS port found it: an RT1642IQ front end per channel with a relay-switched 50 Ω path, two RT8847IQ ADCs interleaved to 4 GSa/s on an LMK04821 clock, an acquisition FPGA (XC7K160T or FMK230T) with four DDR3L of about 2 GiB, PCIe Gen2 ×4 to the DHO's RK3399 main board, and the generator's DDS in the FPGA. The RK3399 loads the unit's image file from `/rigol/FPGA`, chosen by the hardware code, at every start in slave-serial mode at 25 MHz, in about 3 s (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 158. The stock MHO900 acquisition chain as the OOS port found it: an RT1642IQ front end per channel with a relay-switched 50 Ω path, two RT8847IQ ADCs interleaved to 4 GSa/s on an LMK04821 clock, an acquisition FPGA (XC7K160T or FMK230T) with four DDR3L of about 2 GiB, PCIe Gen2 ×4 to the DHO's RK3399 main board, and the generator's DDS in the FPGA. The RK3399 loads the unit's image file from `/rigol/FPGA`, chosen by the hardware code, at every start in slave-serial mode at 25 MHz, in about 3 s (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 157](figures/flow/mn_7_1_c.png)
+![Figure 159](figures/flow/mn_7_1_c.png)
 
-*Figure 157. The MHO900's filters: the stock system uses the FIR block, which by the forum sets the model bandwidth and has a 1.6 GHz coefficient set, and the anti-alias setting 0x10dc. Whether the FPGA filters before decimating at lower sample rates is not known (Sections 7.1 and 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 159. The MHO900's filters: the stock system uses the FIR block, which by the forum sets the model bandwidth and has a 1.6 GHz coefficient set, and the anti-alias setting 0x10dc. Whether the FPGA filters before decimating at lower sample rates is not known (Sections 7.1 and 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 158](figures/flow/mn_7_1_d.png)
+![Figure 160](figures/flow/mn_7_1_d.png)
 
-*Figure 158. The MHO900 generator as verified under OOS on an MHO98: two DDS in the acquisition FPGA, each with a 16384-sample waveform memory in the register window and a phase step referenced to 250 MHz, with AM, FM and PM words, feeding the option board's DAC38J82 (JESD204B per the forum) and THS3491. The board's microcontroller on `ttyS4` handles only relays and the DAC's configuration (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 160. The MHO900 generator as verified under OOS on an MHO98: two DDS in the acquisition FPGA, each with a 16384-sample waveform memory in the register window and a phase step referenced to 250 MHz, with AM, FM and PM words, feeding the option board's DAC38J82 (JESD204B per the forum) and THS3491. The board's microcontroller on `ttyS4` handles only relays and the DAC's configuration (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **State of the port.** The development builds `mho-dev-1` to `mho-dev-7` (21–22 November) run the OOS platform with a
 demo signal on all three units: screen, touch, Ethernet (100 Mbit/s on the MHO934), SSH, web remote, front-panel keys
-and LEDs. A manual bring-up (`oos-fpgad bringup`; Figure 159) is verified on an MHO98, and its ADC step also on an MHO934. It
+and LEDs. A manual bring-up (`oos-fpgad bringup`; Figure 161) is verified on an MHO98, and its ADC step also on an MHO934. It
 reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA
 version 0x20260110, and reads all 32 ADC registers of both ADCs through the bridge. From `mho-dev-14` on, the board is
 started by replaying each unit's own recording of the stock system's cold start and settings, and it measures:
@@ -4540,9 +4708,9 @@ first on 2026-11-22, and by `mho-dev-29` (2026-11-23) one channel at a time at e
 with the hardware trigger (Section 6.3). Not yet understood: the JESD204 link and the ADC set-up (the stock system
 XORs each write with a mask that is still unknown), which are replayed rather than reproduced.
 
-![Figure 159](figures/flow/mn_7_1_e.png)
+![Figure 161](figures/flow/mn_7_1_e.png)
 
-*Figure 159. OOS's manual MHO900 bring-up (`oos-fpgad bringup`), verified on an MHO98: it reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA version 0x20260110 and all 32 ADC registers of both ADCs, and from `mho-dev-14` on it starts the board by replaying the unit's own recording, after which the board measures. The JESD204 link and the ADC set-up are replayed rather than understood, because the stock system XORs each write with a mask that is still unknown (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 161. OOS's manual MHO900 bring-up (`oos-fpgad bringup`), verified on an MHO98: it reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA version 0x20260110 and all 32 ADC registers of both ADCs, and from `mho-dev-14` on it starts the board by replaying the unit's own recording, after which the board measures. The JESD204 link and the ADC set-up are replayed rather than understood, because the stock system XORs each write with a mask that is still unknown (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 By `mho-dev-53` (2026-11-24) the port had the following verified on owners' MHO98 and MHO934 units (maintainer's
 summary of 26 November, msg6413267):
@@ -4576,7 +4744,7 @@ The first map of an MHO954 under the stock system (issue #4, 26 November) matche
 0x20260110 and hardware code 3.
 
 Pull request #575 proposes the acquisition for dekajoule `main` as a preview built on each unit's own recordings
-(ADR 0082). For 4 GSa/s use, the interleaving of the two ADCs is solved in part (Figure 160). Under OOS the two ADCs
+(ADR 0082). For 4 GSa/s use, the interleaving of the two ADCs is solved in part (Figure 162). Under OOS the two ADCs
 sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges are not right there yet (`mho-dev-50`
 release notes; msg6413267). hp197 found that the alignment word 0x1020 is written per ADC (selected by bits 19:12 of
 0x1014) and that the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every
@@ -4689,9 +4857,9 @@ maintainer decides. The open points listed there are the logic analyser, 50 Ω a
 not verified; the two ADCs 12 to 14 ns apart at 4 GSa/s; CH3 and CH4 a few per cent low on an MHO934 started without
 a recording of the stock cold start; and the extra counter edges on that MHO934.
 
-![Figure 160](figures/flow/mn_7_1_f.png)
+![Figure 162](figures/flow/mn_7_1_f.png)
 
-*Figure 160. Aligning the two ADCs for 4 GSa/s: the alignment word 0x1020 is written per ADC, selected by bits 19:12 of 0x1014, and the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every setting, which ended the frames triggered on the wrong slope (50 of 50 right at 100 Hz and 1 kHz). The two ADCs still sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges there are not right yet; the best value differs from start to start, and measuring it at each start, as the stock system does, is still to come (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 162. Aligning the two ADCs for 4 GSa/s: the alignment word 0x1020 is written per ADC, selected by bits 19:12 of 0x1014, and the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every setting, which ended the frames triggered on the wrong slope (50 of 50 right at 100 Hz and 1 kHz). The two ADCs still sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges there are not right yet; the best value differs from start to start, and measuring it at each start, as the stock system does, is still to come (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 7.2 What it means for a DDC and a lock-in
 
@@ -4707,40 +4875,40 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
 3. **A much larger fabric**, at least on the Xilinx boards. The XC7K160T has 101,400 LUTs, 600 DSP48E1 slices, 325
    block RAMs of 36 kb (11.7 Mb) and eight GTX transceivers (Kintex-7 data sheet DS180). That compares with 160 DSP
    slices and 3.3 Mb on the XC7Z015. A polyphase DDC at 4 GSa/s needs two real products per sample. At a fabric clock
-   of 250 MHz that is 16 samples per clock and 32 DSP slices per mixer: easily accommodated (Figure 161).
+   of 250 MHz that is 16 samples per clock and 32 DSP slices per mixer: easily accommodated (Figure 163).
 4. **Possibly a standard ADC link, but this is uncertain.** OOS's notes assume the ADCs arrive over JESD204, whose
    link layer is standard. Open-source JESD204B link layers exist (for example LiteJESD204B), while Xilinx's own core
    needs a paid licence. The teardown argues against it. The ADCs are the DHO's RT8847IQ, which on the DHO uses LVDS
    lanes with a per-lane eye scan, and the MHO's register set has ADC bit-slip words (0x101c, 0x102c), a feature of
    parallel lanes. The JESD204-like block at 0x20000 could just as well serve the generator's DAC38J82, which is a
-   JESD204B DAC (point 6). The LMK04821, a JESD204B clock chip, and its SYSREF line serve either case (Figure 162). This is my
+   JESD204B DAC (point 6). The LMK04821, a JESD204B clock chip, and its SYSREF line serve either case (Figure 164). This is my
    reading of the evidence, not a finding.
 5. **A 50 Ω input** and up to about 1 GHz of bandwidth. The MHO98 is rated 1 GHz with one channel. An unlocked MHO954
-   measured about 1080 MHz at −3 dB (forum, Section 7.3). Together with a DDC (Figure 163) that would make an RF lock-in up to
+   measured about 1080 MHz at −3 dB (forum, Section 7.3). Together with a DDC (Figure 165) that would make an RF lock-in up to
    hundreds of MHz.
 6. **An FPGA-driven DAC.** The OOS port has shown that both generators are DDS blocks in the acquisition FPGA. Their
    waveform memories and phase steps sit in its register window, referenced to 250 MHz, and the board's
    microcontroller handles only relays and the DAC's configuration. This was verified on an MHO98: sine, square,
    ramp, pulse, noise and DC from OOS-loaded tables, and both generators together. The FPGA therefore streams the
    generator's samples at 250 MSa/s into the DAC38J82, over JESD204B per the forum's part identification. A custom
-   image could drive a two-channel 16-bit output directly, with sub-microsecond latency (Figure 164): a better servo output than
+   image could drive a two-channel 16-bit output directly, with sub-microsecond latency (Figure 166): a better servo output than
    the DHO's AD9744 path. It needs the generator option, which is standard on the MHO98.
 
-![Figure 161](figures/flow/mn_7_2_a.png)
+![Figure 163](figures/flow/mn_7_2_a.png)
 
-*Figure 161. An own DDC or lock-in on an XC7K160T board: at 4 GSa/s and a 250 MHz fabric clock a polyphase DDC sees 16 samples per clock and needs 32 DSP slices per mixer, easily accommodated among 600, while 8 GB/s of samples against 2 GB/s of raw ×4 link (about 1.6 GB/s after overhead) still need decimation in the fabric. An own image is only a file, loaded in about 3 s without a flash write, and a power cycle restores the stock system; the FMK230T boards, every unit reported so far, need Fudan's tools (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 163. An own DDC or lock-in on an XC7K160T board: at 4 GSa/s and a 250 MHz fabric clock a polyphase DDC sees 16 samples per clock and needs 32 DSP slices per mixer, easily accommodated among 600, while 8 GB/s of samples against 2 GB/s of raw ×4 link (about 1.6 GB/s after overhead) still need decimation in the fabric. An own image is only a file, loaded in about 3 s without a flash write, and a power cycle restores the stock system; the FMK230T boards, every unit reported so far, need Fudan's tools (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 162](figures/flow/mn_7_2_d.png)
+![Figure 164](figures/flow/mn_7_2_d.png)
 
-*Figure 162. The two readings of the MHO900's ADC link: OOS's notes assume JESD204, from the `sysref_reset` line and a block at 0x20004–0x20818, which would allow an open link layer such as LiteJESD204B, while the teardown shows the DHO's RT8847IQ, which uses LVDS lanes with a per-lane eye scan, and the register set has the ADC bit-slip words 0x101c and 0x102c, a feature of parallel lanes. The JESD204-like block could serve the DAC38J82 instead, and the LMK04821 with its SYSREF line serves either case; the note calls this its reading of the evidence, not a finding (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 164. The two readings of the MHO900's ADC link: OOS's notes assume JESD204, from the `sysref_reset` line and a block at 0x20004–0x20818, which would allow an open link layer such as LiteJESD204B, while the teardown shows the DHO's RT8847IQ, which uses LVDS lanes with a per-lane eye scan, and the register set has the ADC bit-slip words 0x101c and 0x102c, a feature of parallel lanes. The JESD204-like block could serve the DAC38J82 instead, and the LMK04821 with its SYSREF line serves either case; the note calls this its reading of the evidence, not a finding (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 163](figures/flow/mn_7_2_b.png)
+![Figure 165](figures/flow/mn_7_2_b.png)
 
-*Figure 163. An RF lock-in on the MHO900: the 50 Ω input, rated to 1 GHz with one channel on the MHO98 and measured at about 1080 MHz on an unlocked MHO954, would with a DDC in an own image make a lock-in up to hundreds of MHz. With no reference input, the reference comes in on a second channel, which halves the rate to 2 GSa/s, or from the scope's own generator (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 165. An RF lock-in on the MHO900: the 50 Ω input, rated to 1 GHz with one channel on the MHO98 and measured at about 1080 MHz on an unlocked MHO954, would with a DDC in an own image make a lock-in up to hundreds of MHz. With no reference input, the reference comes in on a second channel, which halves the rate to 2 GSa/s, or from the scope's own generator (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 164](figures/flow/mn_7_2_c.png)
+![Figure 166](figures/flow/mn_7_2_c.png)
 
-*Figure 164. A servo through the MHO900's DAC38J82: an own image could drive the two-channel 16-bit output directly with sub-microsecond latency, a better servo output than the DHO's AD9744 path. It needs the generator option, standard on the MHO98, and a JESD204B transmitter in the image (Sections 5.9 and 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 166. A servo through the MHO900's DAC38J82: an own image could drive the two-channel 16-bit output directly with sub-microsecond latency, a better servo output than the DHO's AD9744 path. It needs the generator option, standard on the MHO98, and a JESD204B transmitter in the image (Sections 5.9 and 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
 **Worse than, or no better than, the DHO:**
 
@@ -4753,7 +4921,7 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
    vendor's tools. Boards with codes 1
    and 8–11 load images for the Xilinx XC7K160T. The free Vivado edition supports that part (UG973, 2024.2), and so
    does the open openXC7 flow (Section 5.6), which can also decode the stock image if it is unencrypted. Anyone buying
-   an MHO900 for gateware work would first want the unit's hardware code (Figure 165); `tools/mho-check.py` reports it under the
+   an MHO900 for gateware work would first want the unit's hardware code (Figure 167); `tools/mho-check.py` reports it under the
    stock system.
 2. **The same unknowns as on the DHO:** the FPGA pinout and I/O standards, the ADC configuration, and here also the
    JESD204 parameters. Whether these Kintex-class images are encrypted has not been reported. That matters only for
@@ -4765,15 +4933,15 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
    so does the processor's computing budget. At 4 GSa/s $\times$ 2 B = 8 GB/s, against 2 GB/s of raw link, continuous
    operation still needs decimation in the fabric.
 5. **Unmeasured read rate.** How fast the MHO900 reads records over its ×4 link under OOS is not yet measured. If the
-   driver limits it as on the DHO, a software lock-in (Section 5.1; Figure 166) gains little from the wider link.
+   driver limits it as on the DHO, a software lock-in (Section 5.1; Figure 168) gains little from the wider link.
 
-![Figure 165](figures/flow/mn_7_2_e.png)
+![Figure 167](figures/flow/mn_7_2_e.png)
 
-*Figure 165. The toolchain by board code: `tools/mho-check.py` reports the hardware code under the stock system; codes 1 and 8–11 carry the XC7K160T, which the free Vivado edition and openXC7 support (openXC7 can also decode the stock image if it is unencrypted), while codes 2–7, every unit reported so far, carry the FMK230T, which needs Fudan's own tools, Procise, whose availability is unknown (Sections 5.6 and 7.2). The design is therefore conditional on the unit's hardware code. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 167. The toolchain by board code: `tools/mho-check.py` reports the hardware code under the stock system; codes 1 and 8–11 carry the XC7K160T, which the free Vivado edition and openXC7 support (openXC7 can also decode the stock image if it is unencrypted), while codes 2–7, every unit reported so far, carry the FMK230T, which needs Fudan's own tools, Procise, whose availability is unknown (Sections 5.6 and 7.2). The design is therefore conditional on the unit's hardware code. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 166](figures/flow/mn_7_2_f.png)
+![Figure 168](figures/flow/mn_7_2_f.png)
 
-*Figure 166. A software lock-in over the MHO900's ×4 link: the stock FPGA still records, stops and then reads, over PCIe Gen2 ×4 with 2000 MB/s raw, but the read rate under OOS has not been measured. If the XDMA driver limits it as on the DHO, to about 280–340 MB/s, the software lock-in of Section 5.1 gains little from the wider link (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 168. A software lock-in over the MHO900's ×4 link: the stock FPGA still records, stops and then reads, over PCIe Gen2 ×4 with 2000 MB/s raw, but the read rate under OOS has not been measured. If the XDMA driver limits it as on the DHO, to about 280–340 MB/s, the software lock-in of Section 5.1 gains little from the wider link (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 7.3 Official specifications and the forum
 
@@ -4815,11 +4983,11 @@ parts stayed unreadable.
   thread msg6109421, 22 November 2025). The image's header names the design `little_sparrowIII_top`, version 2022.1,
   built on 2025-09-17. Nothing posted says whether any of the images is encrypted, or how large the K160T images are.
 - **Raw data access.** ADB over Ethernet on port 55555 gives a root shell without authentication.
-  - Harvs's [mho-speed-patch](https://github.com/harvie256/mho-speed-patch) uses Frida hooks in RAM (Figure 167) to make the
+  - Harvs's [mho-speed-patch](https://github.com/harvie256/mho-speed-patch) uses Frida hooks in RAM (Figure 169) to make the
     stock SCPI waveform read use memcpy, which was building its reply byte by byte. It reaches about 10.8 MB/s on the
     built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (msg6347740, msg6347830).
   - His [mho-spectrum](https://github.com/harvie256/mho-spectrum) tap goes further. It hooks the arm and capture-done
-    functions and copies records straight out (Figure 168): 35.2 MB/s over the same adapter, i.e. 17.5 records per second at
+    functions and copies records straight out (Figure 170): 35.2 MB/s over the same adapter, i.e. 17.5 records per second at
     1 Mpts on one channel and 8.8 on two (msg6357886).
   - The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of
     the time is observed.
@@ -4837,22 +5005,22 @@ parts stayed unreadable.
 - **Custom gateware.** None has been reported for the MHO900. Nobody discusses lock-in, I/Q demodulation, DDC or a
   frequency-response analyser on it.
 
-![Figure 167](figures/flow/mn_7_3_a.png)
+![Figure 169](figures/flow/mn_7_3_a.png)
 
-*Figure 167. Harvs's mho-speed-patch on the stock MHO900 firmware: Frida hooks in RAM make the stock SCPI waveform read use memcpy instead of building its reply byte by byte. It works, reaching about 10.8 MB/s on the built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 169. Harvs's mho-speed-patch on the stock MHO900 firmware: Frida hooks in RAM make the stock SCPI waveform read use memcpy instead of building its reply byte by byte. It works, reaching about 10.8 MB/s on the built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 168](figures/flow/mn_7_3_b.png)
+![Figure 170](figures/flow/mn_7_3_b.png)
 
-*Figure 168. Harvs's mho-spectrum tap: it hooks the stock arm and capture-done functions and copies records straight out, 35.2 MB/s over a USB 2 gigabit adapter, i.e. 17.5 records per second at 1 Mpts on one channel and 8.8 on two. The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of the time is observed (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 170. Harvs's mho-spectrum tap: it hooks the stock arm and capture-done functions and copies records straight out, 35.2 MB/s over a USB 2 gigabit adapter, i.e. 17.5 records per second at 1 Mpts on one channel and 8.8 on two. The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of the time is observed (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-**What this means.** A software lock-in on the MHO900 is possible today, without OOS, through Harvs's tap (Figure 169): records
+**What this means.** A software lock-in on the MHO900 is possible today, without OOS, through Harvs's tap (Figure 171): records
 of at most 1 Mpts, about a third of the time observed, the reference on a second channel at 2 GSa/s. Gap-free
 demodulation needs a custom image. That in turn needs a K160T board for Vivado or the open flow, or Fudan's tools for
 the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on the DHO.
 
-![Figure 169](figures/flow/mn_7_3_c.png)
+![Figure 171](figures/flow/mn_7_3_c.png)
 
-*Figure 169. A software lock-in on the MHO900 through Harvs's tap, possible today without OOS: signal and reference on two channels at 2 GSa/s each, records of at most 1 Mpts with about a third of the time observed, demodulated on a computer. Gap-free demodulation needs a custom image (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 171. A software lock-in on the MHO900 through Harvs's tap, possible today without OOS: signal and reference on two channels at 2 GSa/s each, records of at most 1 Mpts with about a third of the time observed, demodulated on a computer. Gap-free demodulation needs a custom image (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
 ## 8. What to watch for
 
@@ -4878,7 +5046,7 @@ the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on
 - **The maintainer's own FPGA test images** (msg6412633, msg6413267): whether the sources are published, whether the
   lane alignment holds across power cycles, when the images reach OOS beyond a local build, and whether a streaming
   or DDC path appears. A continuous stream at 575–752 MiB/s is 301–394 MSa/s of 16-bit samples, which alone would
-  make a gap-free software lock-in possible (Section 5.1; Figure 170).
+  make a gap-free software lock-in possible (Section 5.1; Figure 172).
 - **The DHO1000 port** in `Mandarancio/oos` (branch `dho1000`): the FPGA start, which chip it is, and the first run as
   OOS code.
 - **The generator path:** whether the table RAM can be written while the output runs, whether the BAR write pause is
@@ -4896,9 +5064,9 @@ the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on
   dekajoule/oos pushes daily. On 28 November its author sent a fix to dekajoule/oos from a fork of it (pull request
   #659, merged).
 
-![Figure 170](figures/flow/mn_5_1_d.png)
+![Figure 172](figures/flow/mn_5_1_d.png)
 
-*Figure 170. A gap-free software lock-in fed by an own image's continuous stream: the maintainer's test images stream up to 575 MiB/s on the stock two lanes and 752 MiB/s on four (Section 6.3), i.e. 301–394 MSa/s of 16-bit samples, which alone would make a gap-free software lock-in possible (Section 8). By the estimate of Section 5.1 the demodulator on the RK3399 handles more than $10^9$ samples/s. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 172. A gap-free software lock-in fed by an own image's continuous stream: the maintainer's test images stream up to 575 MiB/s on the stock two lanes and 752 MiB/s on four (Section 6.3), i.e. 301–394 MSa/s of 16-bit samples, which alone would make a gap-free software lock-in possible (Section 8). By the estimate of Section 5.1 the demodulator on the RK3399 handles more than $10^9$ samples/s. Script: `scripts_archive/flow_main_a.py`.*
 
 ## 9. Baseline for change tracking
 
@@ -5538,3 +5706,35 @@ comment since 17:20 UTC):
   frame (#852), and mark the newest CH1 record drawn by the workers (#854, #855).
 - Open issues and pull requests: 72. dekajoule/oos had 213 stars and 17 forks.
 - The forum, read at about 21:10 UTC: no new post in either thread.
+
+State of 2026-12-06, read at 07:00 UTC (the 5 new commits on `main` listed with their pull requests, and every comment
+since 21:00 UTC on 5 December read):
+- dekajoule `main` was at `1538650c` (03:21 UTC), 5 commits after `1ab18b73`: the eye diagram borrows synchronous
+  analysis samples (#857), the rate caption's comments name what they cover (#853), and three changes to tests (#865,
+  #868, #869). `oos-mho` was unchanged at `481e2696` (`mho-dev-70`), and yottabytesolutions at `18d31638`.
+- #817, the zero offset that depends on the bandwidth limit: on a DHO924S with a test build after 0.2.3,
+  self-calibrated on 5 December, the offset at 1 V/div with the input shorted is −0.024 to +0.020 div over the eight
+  limits (full +0.012, 20 MHz −0.003, Auto −0.024 at 500 µs/div, 50 MHz +0.010, 100 and 200 MHz −0.008, 400 MHz
+  −0.001, 1 GHz +0.020 div), about 15 times smaller than the 0.5 V reported on the DHO802, and Auto follows the sample
+  rate (−0.025 div at 12.5 MSa/s, −0.002 to −0.008 div at 1.25 GSa/s). The vertical calibration keeps one zero per
+  group of bandwidth limits (OOS `docs/protocols/self-cal.md` §2.1, checked), so limits that share a group share a
+  zero but not their residual (Section 5.13).
+- #861 (ichnograph, approved by the maintainer, open): the run-time correction of the ADC cores' offsets is split into
+  learning, a Hann-weighted estimate of the eight offsets from up to 65,536 sample words, and applying, a correction of
+  40 bytes, so that a later change can correct frames out of order. Behaviour unchanged, host-tested only.
+- New pull requests harden the start: `boot.watchdog = on` restarts the scope after a kernel panic and feeds the
+  hardware watchdog (#858), a kexec update hands the watchdog over and pings it last before the jump (#859), the
+  console of a panic is archived in `/oos/crash` (#860), and oos-ui starts with default settings from the third crash
+  on (#873, #874). The screen is offered over VNC, as a page of the web remote and on port 5900 (#863), and the MCP
+  service gets a Full, Read-only or Off setting (#862). #856 and #870 to #872 add a portable packed-band fold and DSP
+  tests. All are host-tested only.
+- Open issues and pull requests: 83. dekajoule/oos had 214 stars and 17 forks. ichnograph's fork was pushed for the
+  new pull requests; its branch `adr/0089-fpga-image-start` dates from 1 December (ADR 0090, Section 6.3). No FPGA
+  news.
+- The forum, read at about 07:00 UTC: no new post in either thread.
+- Later the same day, read at 16:10 UTC: `main` had 13 more commits, up to `f6d9d4db`. The start hardening above was
+  merged (#850, #858, #859, #860, #873, #874), as was the undo of a failed kexec start (#876). The self-calibration
+  now publishes its results as one complete set in `/oos/cal/set-NNNN`, selected by `/oos/cal/selected` written last,
+  and every reader takes the selected set whole or falls back to the earlier files (#880, #883; Section 5.13). Auto
+  set-up takes its levels from the records (#875), power-off and restart drain the storage before the card is closed
+  (#882), and #879 and #881 fix tools.

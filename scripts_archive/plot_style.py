@@ -28,6 +28,14 @@ COLOR_CYCLE = [COLORS[k] for k in ("primary", "warm_accent", "cool_accent", "pur
 
 LINEWIDTH = {"primary": 1.5, "secondary": 1.5, "reference": 1.5}
 
+# blue-white-red map for signed data with a meaningful centre (use with TwoSlopeNorm and a labelled colorbar)
+MUTED_CLASSIC_COLORS = ["#385C9E", "#7891B8", "#C4CEDD", "#F7F7F4", "#E2C2BC", "#BE7773", "#9E403D"]
+
+
+def muted_classic_cmap():
+    from matplotlib.colors import LinearSegmentedColormap
+    return LinearSegmentedColormap.from_list("muted_classic", MUTED_CLASSIC_COLORS, N=256)
+
 
 def configure_plot_style() -> None:
     plt.rcParams.update({

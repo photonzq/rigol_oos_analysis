@@ -1,6 +1,6 @@
 """An FFT in the FPGA beside the scope part (own scope image): what it costs and what it delivers, against OOS's
 software spectrum mode (dsp/src/spectrum.rs, dsp/src/math.rs of the OOS snapshot in ../sources/code/). The numbers of
-OOS_lockin_watch.md, Section 5.15 (Eqs. 60-65), and its Figure 139.
+OOS_lockin_watch.md, Section 5.15 (Eqs. 60-65), and its Figure 141.
 
 Two forms, both keeping the whole scope part (29,382 LUTs, 10 DSP, 45 BRAM36; main note Section 5.8):
 - A, a record co-processor: an FFT engine reads the captured record from the acquisition memory through the scope's
@@ -116,7 +116,7 @@ def main():
 
 
 def draw(rows, scope):
-    """Figure 139 of OOS_lockin_watch.md (Section 5.15): LUT and BRAM shares of the FFT designs beside the scope part."""
+    """Figure 141 of OOS_lockin_watch.md (Section 5.15): LUT and BRAM shares of the FFT designs beside the scope part."""
     import matplotlib.pyplot as plt
     import numpy as np
 

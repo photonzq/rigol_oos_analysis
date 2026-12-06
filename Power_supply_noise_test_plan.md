@@ -2,10 +2,10 @@
 
 This note asks whether the scope's power supply adds noise to its measurements, explains how the USB-C port delivers
 power to the DHO, and plans a set of tests with a bench supply on a modified cable that would settle the question.
-It starts from the noise records of a DHO914S taken with the USB-PD adapter and with a power bank, then explains the
-USB Type-C connector and the USB Power Delivery exchange from their specifications. It then states what the DHO
-actually draws, from Rigol's documents, a captured negotiation, forum measurements and the input regulator's data
-sheet, and closes with the tests and what each outcome would mean.
+It starts from the noise records of a DHO914S taken with the USB-PD adapter, a power bank and an alternative supply,
+then explains the USB Type-C connector and the USB Power Delivery exchange from their specifications. It then states
+what the DHO actually draws, from Rigol's documents, a captured negotiation, forum measurements and the input
+regulator's data sheet, and closes with the tests and what each outcome would mean.
 
 ## 1. What the records already say
 
@@ -13,11 +13,12 @@ Why it matters: the tests below are worth their effort only where the records le
 already separate some of the possible causes.
 
 The records are of a DHO914S, CH1 alone, at 1.25 GSa/s with 50 Mpts (40 ms) each, saved as the scope's `.bin`
-files: all thirteen ranges from 1 mV/div to 10 V/div with the USB-PD adapter that came with the scope, and 1, 50 and
-100 mV/div again with a power bank as the supply. The files record neither the input termination nor the
-bandwidth-limit setting. The densities are one-sided, $S(f)$ in V²/Hz, from the PSD viewer's multi-resolution Welch
-estimator, continued with the same estimator to 625 MHz (`scripts_archive/noise914_analysis.py`, results in
-`runs/noise914_dho914s/`). Figure 1 compares the two supplies on the three ranges.
+files: all thirteen ranges from 1 mV/div to 10 V/div with the USB-PD adapter that came with the scope, 1, 50 and
+100 mV/div again with a power bank as the supply, and 50 mV/div, 100 mV/div and 1 V/div with an alternative supply.
+The files record neither the input termination nor the bandwidth-limit setting. The densities are one-sided, $S(f)$
+in V²/Hz, from the PSD viewer's multi-resolution Welch estimator, continued with the same estimator to 625 MHz
+(`scripts_archive/noise914_analysis.py`, results in `runs/noise914_dho914s/`). Figure 1 compares the adapter and the
+power bank on the three ranges they share.
 
 ![Figure 1](figures/noise914_powerbank.png)
 
@@ -51,13 +52,25 @@ With the adapter, the most sensitive path shows what an input stage alone would 
 40 MHz with a $1/f$ corner of 0.51 to 0.69 MHz. Forum measurements on DHO804s with other supplies are close to it:
 −170 dBV/√Hz, 3.16 nV/√Hz, on 1 mV/div (EEVblog, "Hacking the Rigol DHO800/900 scope", TheoB, msg5798891), and two
 AC rms readings that put the $1/f$ corner near 0.6 MHz (EEVblog, "Rigol DHO804 Test and Compare Thread", Martin72,
-msg5241984 and msg5242371). Nothing in the records points to the adapter as a source, and the comparison itself
-argues against it. The adapter and the power bank are supplies of different construction, one fed from the mains
-and one from a battery, yet they give the same density wherever the bank adds nothing of its own: within 0.14 dB from
-1.8 to 100 kHz on 100 mV/div, and within 0.7 dB above 10 MHz on all three ranges. If ripple from the adapter set the
-noise there, the bank would have to deliver the same ripple spectrum. Both are USB PD sources built around switching
-converters, so a similar ripple cannot be ruled out, but it is unlikely. Noise coupled from the adapter is therefore
-probably not the dominant part of what the records show. The bench supply of T1 settles the remaining doubt,
+msg5241984 and msg5242371). Nothing in the records points to the adapter as a source, and two comparisons argue
+against it. The alternative supply, which the user recorded for this comparison, gives the adapter's density on all
+three of its ranges (band powers over 16 segments of 2.5 ms per record, ± one standard error,
+`scripts_archive/noise914_supply_compare.py`). From 1.8 to 100 kHz it lies +0.39 ± 0.14 dB from the adapter on
+50 mV/div, where the power bank adds +12.8 dB, and +0.04 ± 0.19 and +0.43 ± 0.24 dB on 100 mV/div and 1 V/div; at
+10 kHz on 50 mV/div it gives 42.4 against 44.0 nV/√Hz. From 0.1 to 125 MHz the two agree to within 0.6 dB on all
+three ranges. These differences are significant within the records, but they are of the size by which the
+converter's own noise differs from one power-up to the next: on 50 mV/div its noisiest core carries 1.62 times the
+median core's rms noise in the record with the alternative supply and 1.45 times in the record with the adapter.
+Above 125 MHz the band power follows the lines of the converter's eight cores, whose offsets every power-up moves
+anew (dekajoule `docs/fork/core-offset.md`, round 17; on 1 V/div the offset pattern carries −53.4 dBFS in the record
+with the alternative supply against −52.1 dBFS with the adapter, `scripts_archive/noise914_cal_compare.py`), so it
+differs by −0.38 to −1.24 dB, while the floor between the lines agrees to within 0.5 dB. The adapter and the power
+bank, supplies of different construction, one fed from the mains and one from a battery, likewise give the same
+density wherever the bank adds nothing of its own: within 0.14 dB from 1.8 to 100 kHz on 100 mV/div, and within
+0.7 dB above 10 MHz on all three ranges. If ripple from the adapter set the noise, the other two supplies would have
+to deliver the same ripple spectrum wherever they agree with it; similar converters could do so, but it is unlikely.
+Noise coupled from the adapter is therefore probably not the dominant part of what the records show. The bench
+supply of T1 settles the remaining doubt,
 including the noise below a few kilohertz on the sensitive ranges, which the records cannot exclude. So the coupling
 is significant for the power bank, on the sensitive ranges below about 1 MHz, and probably minor for the adapter;
 whether the bank acts through ripple on VBUS or through the ground and common-mode path is the question that the
@@ -366,4 +379,5 @@ changes nothing. Script: `scripts_archive/flow_power_test.py`.*
 - The markings of the modules beside the USB-C connector, which would confirm the MPM3630 on the board; a higher
   resolution photograph or a look at the user's own board would settle it.
 - Whether the user's adapter has a two-pin or a three-pin mains plug, and the power bank's model.
+- What the alternative supply is (its kind and model), which the records' names do not say.
 - The input termination of the existing records.

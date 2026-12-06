@@ -1,5 +1,5 @@
 """High resolution as an acquisition mode of the scope part: DDC_and_hires_implementation_plan.md, Section 6.5,
-Eqs. (23)-(29) and Figure 50, and the same text in OOS_lockin_watch.md, Section 5.14, as Eqs. (53)-(59) and Figure 128.
+Eqs. (23)-(29) and Figure 50, and the same text in OOS_lockin_watch.md, Section 5.14, as Eqs. (53)-(59) and Figure 130.
 The printed equation numbers below are the plan's.
 
 1. The boxcar (the minimal high-resolution filter): noise gain (Eq. 23), response (Eq. 24), rejection of the worst
@@ -238,7 +238,7 @@ def part3():
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# 4. Figure 50 of the DDC plan (Figure 128 of the main note)
+# 4. Figure 50 of the DDC plan (Figure 130 of the main note)
 # ---------------------------------------------------------------------------------------------------------------
 
 

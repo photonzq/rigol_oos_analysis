@@ -1,0 +1,14 @@
+[
+ {
+  "anchor": "as a first-order recursion with a delay of 14 conversions would. Script: `scripts_archive/noise914_ripple_figure.py`.",
+  "key": "n914cal",
+  "image": "figures/noise914_calibration.png",
+  "caption": "The DHO914S's noise before and after the stock self-calibration (Section 5.13). (a), (b) The density per full scale on 50 mV/div and 1 V/div, from the adapter records (before) and the records after the self-calibration, with the lines removed and smoothed over 1 MHz: the peaks move from odd multiples of about 5.5 MHz to multiples of about 11 MHz and shrink. (c), (d) The correlation $r_j(L)$ of core $j$'s noise with the noise $L$ samples earlier on 50 mV/div, before and after, with the record high-passed above 3 MHz and the cores in the slot order of the power-bank record; the columns 104, 112 and 120 hold each core's own conversions 13, 14 and 15 earlier, the others pair it with the core $L \\bmod 8$ slots before it. Before, the noisiest core and, more weakly, three others anticorrelate with their own conversion 14 earlier, and pairs at 115 and 116 samples anticorrelate too; after, the core two slots after the noisiest one correlates with its own conversion 14 earlier, and pairs at 110 to 113 samples correlate. Script: `scripts_archive/noise914_cal_figure.py`."
+ },
+ {
+  "anchor": "as a first-order recursion with a delay of 14 conversions would. Script: `scripts_archive/noise914_ripple_figure.py`.",
+  "key": "n914calst",
+  "image": "figures/noise914_calibration_stats.png",
+  "caption": "Tests of the change after the stock self-calibration (Section 5.13), for every record on 50 mV/div (circles), 100 mV/div (squares) and 1 V/div (triangles), before (blue) and after (red) the calibration, against the clock reading minus 08:50, the time since the last power-up if the scope's clock, which restarts at every power-up, starts at 08:50. (a) The noisiest core's correlation with its own conversion 14 earlier; (b) the ripple's rms from 3 to 600 MHz; (c) the band power from 3 to 600 MHz without lines; (d) the noisiest core's rms noise relative to the median core's. Error bars, the 95 % intervals of the batch means of 16 segments per record, mostly smaller than the markers; open grey markers, the prediction of the warm-up model most favourable to the records after the calibration, fitted to the eight records before it, with its 95 % prediction interval. Only (a) is precise enough to test a warm-up, and it rejects it with $p$ = 0.010 and 0.006. Scripts: `scripts_archive/noise914_cal_stats.py`, `noise914_cal_warmup.py` and `noise914_cal_figure.py`."
+ }
+]

@@ -54,8 +54,10 @@ def label(name: str) -> str:
 
 
 def records(data_dir: Path):
-    out = sorted(data_dir.glob("RigolDS*0.bin"), key=lambda p: (volts_per_div(p.stem), "PB" in p.stem))
-    return out
+    """The records this script covers, RigolDS<range>0.bin and RigolDS<range>PB0.bin. The folder's other records (the
+    alternative supply, after the self-calibration) belong to noise914_cal_compare.py and its companions."""
+    out = [p for p in data_dir.glob("RigolDS*0.bin") if re.fullmatch(r"RigolDS\d+(mV|V)(PB)?0", p.stem)]
+    return sorted(out, key=lambda p: (volts_per_div(p.stem), "PB" in p.stem))
 
 
 def compute(data_dir: Path, npsd_dir: Path, cache_dir: Path) -> None:
