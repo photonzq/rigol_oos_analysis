@@ -3150,7 +3150,21 @@ What the records show:
   sample in normal acquisition, though not off the min/max pairs of Peak or compression (`ui/src/board/dho/cores.rs`).
   Its notes give up to ±90 of the 7,500 codes per division, about ±6 converter steps, on a DHO924S after the stored
   calibration, the size of the ±4 to ±6 steps in these records; the cores' gains, about ±0.06 % apart, stay as they
-  are.
+  are. The code gives no reason, but the numbers do (`scripts_archive/gain_mismatch_numbers.py`). The gains are
+  trimmed in hardware by the stored calibration, through the converter's gain register per core in steps of 1/2048
+  (0.049 %) and the FPGA's fine gain, until every core's span lies within about 0.07 % of the reference (OOS
+  `docs/protocols/self-cal.md` §14.5), so ±0.06 % is that tolerance, and OOS's notes report a per-start scatter for
+  the offsets but none for the gains. A spread $g_k$ of the gains multiplies the signal by a pattern of period 8,
+  whose components $P_m = \tfrac{1}{8}\sum_k g_k e^{-2\pi i mk/8}$ shift copies of the signal by $m f_s/8$; by
+  Parseval's theorem the copies carry $\sum_{m=1}^{7}|P_m|^{2} = \sigma_g^{2}$ of the signal's power, with
+  $\sigma_g$ the gains' rms spread about their mean. Within ±0.06 % that is −64.4 dBc at most (four cores against
+  four) and about −70 dBc for gains spread at random, each image line near −75 dBc. That lies below the harmonics of
+  −47 to −58 dBc (Figure 118), grows and shrinks with the signal instead of standing there without one like the
+  offset lines, and is 17 times inside the data sheet's DC gain accuracy of ±1 % (DSA37101-1110, p. 7). A gain is
+  also harder to learn. An offset shows in any frame as a per-phase mean, known to 1.3 codes from one frame of
+  65,536 samples against offsets of up to ±90 codes. A gain shows only through a signal: to 0.0035 % per frame with
+  a full-scale sine, 0.35 % at −40 dBFS, and not at all with the input quiet. Its images are moreover as large as
+  those of 0.95 ps of skew at 100 MHz, so a learner of gains alone would chase the skew as well.
 - *Below 10 mV/div the input stage rules, with the corner that the MCA plan assumed.* On 1 mV/div the noise per
   sample is 42.0 µV rms, −37.3 dBFS. Fitted as $S = S_w(1 + f_c/f)$ with $S_w^{1/2} = 2.83$ nV/√Hz, its $1/f$ part
   gives $f_c$ = 0.51 to 0.69 MHz from 10 to 300 kHz, at 10 kHz for instance
