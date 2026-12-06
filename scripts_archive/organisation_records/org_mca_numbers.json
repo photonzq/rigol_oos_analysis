@@ -1,0 +1,44 @@
+[
+ {
+  "id": "BLOCKS",
+  "find": "- **Our own blocks recur from plan to plan.** The basic preview scope (1,750 LUTs, 5.5 BRAM36) serves the DDC\n  receiver, the digitizer, the lock-in, the tagger and the MCA, which counts it with 1,024 samples per channel\n  and 1.5 BRAM36. The stream formatter (1,000 LUTs, 2 BRAM36) and the DAC output stage (850 LUTs) serve the DDC\n  plan's images, the lock-in and the MCA, whose test pulser plays through the DAC stage, and the AUX OUT\n  modulator (100 LUTs) serves the DDC plan's images and the lock-in. The NCO, the CIC and half-band chain, the\n  rounding with its output FIFO and the sample counter appear in the DDC receiver, the digitizer, the lock-in\n  and the spectrum analyser's front end, and the MCA's front is a boxcar of one clock per channel (DDC plan\n  Sections 6.1 and 6.4; lock-in plan Section 6; RTSA plan Section 3; MCA plan Sections 5 and 7).\n",
+  "replace": "- **Our own blocks recur from plan to plan.** The basic preview scope (1,750 LUTs, 5.5 BRAM36) serves the DDC\n  receiver, the digitizer, the lock-in and the tagger; the MCA uses a pulse snapshot of 300 LUTs and 1 BRAM36 instead\n  (MCA plan Section 6). The stream formatter (1,000 LUTs, 2 BRAM36) and the DAC output stage (850 LUTs) serve the DDC\n  plan's images, the lock-in and the MCA, whose test pulser plays through the DAC stage, and the AUX OUT modulator\n  (100 LUTs) serves the DDC plan's images and the lock-in. The NCO, the CIC and half-band chain, the rounding with\n  its output FIFO and the sample counter appear in the DDC receiver, the digitizer, the lock-in and the spectrum\n  analyser's front end, and the MCA's front is a boxcar of one clock per channel (DDC plan Sections 6.1 and 6.4;\n  lock-in plan Section 6; RTSA plan Section 3; MCA plan Sections 5 to 7).\n",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "M1FIT",
+  "find": "four channels with histograms of 4096 channels, at 63 % of the",
+  "replace": "four channels with histograms of 4096 channels, at 60 % of the",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "M5",
+  "find": "fit at 74 % of the LUTs and 76 % of",
+  "replace": "fit at 71 % of the LUTs and 75 % of",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "M1DED",
+  "find": "the MCA's M1 63 %.",
+  "replace": "the MCA's M1 60 %.",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "COST",
+  "find": "M1 comes to 66.7 % of the LUTs and M5 to 77.2 %",
+  "replace": "M1 comes to 63.6 % of the LUTs and M5 to 74.1 %",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "FLAGS",
+  "find": "- *Clip bits to the feature core (proposal).* The monitor passes its comparisons on beside the samples: one bit per\n  lane and clock, set when that sample lies beyond either threshold. A feature core that must know which of its own\n  results a clipped sample touched reads them, and the others leave them unused. The MCA needs them most, since a\n  pulse whose peak reaches the rail has a wrong height. It ORs the bits of each channel per clock, and in each\n  channel a window timer that every clipped clock reloads with the shaping span marks the pulse sampled at its flat\n  top if any sample of its span clipped; the mark keeps the pulse out of the histogram, sets a flag in its list-mode\n  record and counts it apart, the role of an upper-level discriminator or an over-range count in other MCAs. The MCA\n  plan's record already carries an overflow flag, whose meaning it does not state.\n",
+  "replace": "- *Clip bits to the feature core (proposal).* The monitor passes its comparisons on beside the samples: one bit per\n  lane and clock, set when that sample lies beyond either threshold. A feature core that must know which of its own\n  results a clipped sample touched reads them, and the others leave them unused. The MCA needs them most, since a\n  pulse whose peak reaches the rail has a wrong height. It ORs the bits of each channel per clock, and in each\n  channel a window timer that every clipped clock reloads with the shaping span marks the pulse sampled at its flat\n  top if any sample of its span clipped; the mark keeps the pulse out of the histogram, sets a flag in its list-mode\n  record and counts it apart, the role of an upper-level discriminator or an over-range count in other MCAs. The MCA\n  plan adopts this in its Section 6 (\"Clipped pulses\"), where the record's flags are pile-up, clipped, overflow, an\n  upper-level discriminator on the digital height with its own count, and the channel.\n",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ },
+ {
+  "id": "AUTO",
+  "find": "query and writes the state into each file's metadata. It only warns and never changes a range by itself. The MCA's\nmodule builds histograms of any size from the list-mode records, gates spectra by time and finds coincidences between\nchannels, and in its design point M5 with the tagger's tags, all in software (MCA plan Sections 6 and 7).",
+  "replace": "query and writes the state into each file's metadata. It only warns and never changes a range by itself. The MCA\nplan's autorange runs in OOS on request before a spectrum, from the monitor's peak hold and flags and the MCA's\nbaseline mean and clipped count, and keeps the range fixed during the run (MCA plan Section 6). The MCA's module\nbuilds histograms of any size from the list-mode records, gates spectra by time and finds coincidences between\nchannels, and in its design point M5 with the tagger's tags, all in software (MCA plan Sections 6 and 7).",
+  "why": "the MCA plan's settled figures (pulse snapshot; M1, M5; flags; autorange), lock-in session 2026-11-27"
+ }
+]

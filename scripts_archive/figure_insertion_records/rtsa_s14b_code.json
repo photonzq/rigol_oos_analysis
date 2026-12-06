@@ -1,0 +1,56 @@
+[
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "the waterfall of traces and saving results. Drawn with flow_style.py; every figure passes its layout check before\nit is saved. The Section 14 figures use the labelled layout of flow_style.PRESETS, with what each connection\ncarries on its arrow (the names of flow_interfaces.py where one applies).\n",
+  "new": "the waterfall of traces, saving results, remote access over SCPI and the captured I/Q's magnitude in dBm. Drawn\nwith flow_style.py; every figure passes its layout check before it is saved. The Section 14 figures use the\nlabelled layout of flow_style.PRESETS, with what each connection carries on its arrow (the names of\nflow_interfaces.py where one applies).\n",
+  "why": "docstring lists the new figures"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    \"\"\"Section 14: a level trigger on the I/Q samples, I^2 + Q^2 against a threshold at every sample; it starts the\n    I/Q capture, drives AUX OUT or marks the time of an event in the waterfall. It does not select frequencies.\"\"\"\n    d = _labelled(4, 3, \"Take: decides at every sample instead of once per spectrum, but cannot pick frequencies \"\n                        \"within the span\", \"good\", legend_rows=2)\n",
+  "new": "    \"\"\"Section 14: a level trigger on the I/Q samples, I^2 + Q^2 against a threshold at every sample, in the MXR's two\n    modes: a level mode, which is the comparison itself, and an edge mode that re-arms only at a second threshold\n    (a hysteresis in dB, an option). It starts the I/Q capture, drives AUX OUT or marks the time of an event in the\n    waterfall. It does not select frequencies.\"\"\"\n    d = _labelled(4, 3, \"Take: decides at every sample, by level or by edge with hysteresis, but cannot pick \"\n                        \"frequencies within the span\", \"good\", legend_rows=2)\n",
+  "why": "Figure 52: both IF-magnitude modes"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d.block(\"reg\", 2, 0, \"Registers\", [\"threshold and\", \"output choice\"], role=\"own\")\n",
+  "new": "    d.block(\"reg\", 2, 0, \"Registers\", [\"two thresholds,\", \"mode, output\"], role=\"own\")\n    d.block(\"edge\", 2, 2, \"Edge mode\", [\"re-arms at a\", \"second level,\", \"hysteresis in dB\"], role=\"own\")\n",
+  "why": "Figure 52: the edge mode's block"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d.link(\"reg\", \"cmp\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"threshold\")\n    d.link(\"cmp\", \"iq\", fa=0.8, kind=\"control\", label=\"start\", label_at=2)\n",
+  "new": "    d.link(\"reg\", \"cmp\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"threshold\")\n    d.link(\"edge\", \"cmp\", sa=\"t\", sb=\"b\", kind=\"optional\", label=\"re-arm\\nthreshold\")\n    d.link(\"cmp\", \"iq\", fa=0.8, kind=\"control\", label=\"start\", label_at=2)\n",
+  "why": "Figure 52: the re-arming threshold into the comparison"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d = _labelled(4, 2, \"Open: proposed as a new target, to decide; a history in host memory and markers on the line \"\n                        \"shown\", \"open\", legend_rows=2)\n",
+  "new": "    d = _labelled(4, 2, \"Take, as a target of the plan: a history in host memory and markers on the line shown\",\n                  \"good\", legend_rows=2)\n",
+  "why": "Figure 58: the lesson is a target of the plan"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d = _labelled(4, 2, \"Open: proposed as a new target, to decide; each file carries its settings and the frequency \"\n                        \"the NCO realises\", \"open\", legend_rows=2, legend_ncol=2)\n",
+  "new": "    d = _labelled(4, 2, \"Take, as a target of the plan: each file carries its settings and the frequency the NCO \"\n                        \"realises\", \"good\", legend_rows=2, legend_ncol=2)\n",
+  "why": "Figure 59: the lesson is a target of the plan"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d.block(\"tab\", 3, 1, \"Droop table\", [r\"$C$ entries of 16 bits,\", \"about 200 LUTs, no\", \"DSP; may hold the\",\n                                         \"analog response\"], role=\"memory\")\n",
+  "new": "    d.block(\"tab\", 3, 1, \"Droop table\", [r\"$C$ entries of 16 bits,\", \"about 200 LUTs;\", \"OOS writes it on\",\n                                         \"every change\"], role=\"memory\")\n",
+  "why": "Figure 8: OOS computes and writes the table at every change (plan Section 3)"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    return d\n\n\nDIAGRAMS = {\n",
+  "new": "    return d\n\ndef s14_remote():\n    \"\"\"Section 14, lesson 13: every setting and every result reachable remotely through OOS's SCPI server, with a\n    query for the valid range of each setting.\"\"\"\n    d = _labelled(4, 2, \"Take: every setting and result reachable over SCPI, each setting with a query for its valid \"\n                        \"range\", \"good\", legend_rows=3, legend_ncol=2)\n    d.block(\"pc\", 0, 0, \"Computer\", [\"scripts and\", \"programs\"], role=\"host\")\n    d.block(\"scpi\", 1, 0, \"SCPI server\", [\"in OOS\"], role=\"soft\")\n    d.block(\"set\", 2, 0, \"Settings\", [\"values and\", \"valid ranges\"], role=\"soft\")\n    d.block(\"reg\", 3, 0, \"Registers\", [\"of the FPGA\", \"image\"], role=\"own\")\n    d.block(\"res\", 1, 1, \"Results\", [\"map, traces,\", \"I/Q, counts\"], role=\"soft\")\n    d.block(\"dma\", 2, 1, \"PCIe DMA\", [\"streams to\", \"the RK3399\"], role=\"port\")\n    d.block(\"fpga\", 3, 1, \"FPGA image\", [\"map engines,\", \"traces, I/Q\"], role=\"own\")\n    d.link(\"pc\", \"scpi\", both=True, label=\"SCPI over\\nthe network\")\n    d.link(\"scpi\", \"set\", both=True, label=\"set, read,\\nrange query\")\n    d.iface(\"set\", \"reg\", I.REGS)\n    d.link(\"reg\", \"fpga\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"settings\", label_side=\"left\")\n    d.iface(\"fpga\", \"dma\", I.PACKETS, sa=\"l\", sb=\"r\")\n    d.link(\"dma\", \"res\", sa=\"l\", sb=\"r\", label=\"results\")\n    d.link(\"res\", \"scpi\", sa=\"t\", sb=\"b\", label=\"results\\non query\", label_side=\"left\")\n    return d\n\n\ndef s14_iqmag():\n    \"\"\"Section 14, lesson 14: after an I/Q capture, OOS draws the record's magnitude in dBm against time, so that the\n    level trigger's threshold is set from what the instrument itself shows.\"\"\"\n    d = _labelled(4, 2, \"Take: the level trigger is set from the captured record's magnitude in dBm\", \"good\",\n                  legend_rows=2)\n    d.block(\"cap\", 0, 0, \"I/Q capture\", [\"a record\", \"in DDR3\"], role=\"own\")\n    d.block(\"dma\", 1, 0, \"PCIe DMA\", [\"record to\", \"the RK3399\"], role=\"port\")\n    d.block(\"plot\", 2, 0, \"Magnitude\", [r\"$I^2 + Q^2$ in dBm\", \"against time\"], role=\"soft\")\n    d.block(\"scr\", 3, 0, \"Screen\", [\"the user reads\", \"a level\"], role=\"soft\")\n    d.block(\"lt\", 3, 1, \"Level trigger\", [\"threshold\", \"in dBm\"], role=\"own\")\n    d.link(\"cap\", \"dma\", label=\"I/Q\\nrecord\")\n    d.link(\"dma\", \"plot\", label=\"I/Q\\nsamples\")\n    d.link(\"plot\", \"scr\", label=\"plot\")\n    d.link(\"scr\", \"lt\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"threshold\", label_side=\"left\")\n    d.link(\"lt\", \"cap\", sa=\"l\", sb=\"b\", kind=\"control\", label=\"starts the next record\")\n    return d\n\n\nDIAGRAMS = {\n",
+  "why": "Figures 60 and 61: lessons 13 and 14"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    \"rt_save\": s14_save,\n}\n",
+  "new": "    \"rt_save\": s14_save,\n    \"rt_remote\": s14_remote,\n    \"rt_iqmag\": s14_iqmag,\n}\n",
+  "why": "register the two new figures"
+ }
+]

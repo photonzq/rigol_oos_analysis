@@ -1,0 +1,20 @@
+[
+ {
+  "id": "D4b",
+  "find": "and 16-bit words hold every band the FPGA delivers, the narrowest to within 0.2 dB. The lowest rate, Eq. (4) with\n$R_\\text{CIC} = 4096$, is $f_\\text{clk}/8192 = 19.07$ kSa/s, and in its passband of $0.4 f_\\text{out} = 7.63$ kHz,\nEq. (6) gives $49.2 + 10\\log_{10}\\big(1.25\\ \\text{GSa/s}/(2 \\times 7.63\\ \\text{kHz})\\big) = 49.2 + 49.1 = 98.3$ dB in\nthe one-channel mode, or 16.0 bits by Eq. (7). Narrower bands come only from further decimation on the host, where\neach halving of the band adds 3 dB: 107.2 dB in 1 kHz and 137.2 dB, or 22.5 bits, in 1 Hz. Streams meant for that\ndecimation therefore leave the FPGA as 24-bit words, which hold 146.2 dB, more than even the 1 Hz band needs; rounded\nto 16 bits, they would carry rounding noise about as large as their own noise. The DDC's 32+32-bit words serve the\nsame purpose: its narrowest band, 15.3 kHz at 19.1 kSa/s, has an SNR of 95.3 dB (Section 2), which 16+16 bits carry,\nbut one halving on the host takes it to 98.3 dB, past what a 16-bit word holds.",
+  "replace": "and in the passband $0.4 f_\\text{out}$, which takes 0.8 of the output's Nyquist band, a 16-bit word's rounding noise\nlies $10\\log_{10}(1/0.8) = 0.97$ dB lower, 99.1 dB below full scale. That noise adds to the band's own. The lowest\nrate, Eq. (4) with $R_\\text{CIC} = 4096$, is $f_\\text{clk}/8192 = 19.07$ kSa/s, and in its passband of 7.63 kHz,\nEq. (6) gives $49.2 + 10\\log_{10}\\big(1.25\\ \\text{GSa/s}/(2 \\times 7.63\\ \\text{kHz})\\big) = 49.2 + 49.1 = 98.3$ dB in\nthe one-channel mode, or 16.0 bits by Eq. (7). Rounded to 16 bits, that band carries rounding noise about as large as\nits own, and the sum, $-10\\log_{10}\\big(10^{-9.83} + 10^{-9.905}\\big) = 95.7$ dB, costs 2.7 dB. The cost stays below\n0.5 dB while the rounding noise lies at least 9.1 dB below the band's noise, i.e. for SNRs up to 89.9 dB, which\nEq. (6) gives for bands of 53 kHz and wider, output rates of about 133 kSa/s and up. The digitizer therefore sends\n16-bit words from about 133 kSa/s up, and 24-bit words, which hold 146.2 dB, at the slower rates and in streams that\nthe host decimates further, where each halving of the band adds 3 dB: 107.2 dB in 1 kHz and 137.2 dB, or 22.5 bits,\nin 1 Hz. The DDC's complex output follows the same rule with its band of $0.8 f_\\text{out}$: 16+16 bits cost 1.5 dB\nin its narrowest band, 15.3 kHz at 19.1 kSa/s with 95.3 dB (Section 2), and less than 0.5 dB from about 66 kSa/s up;\nits 32+32-bit words serve the slower rates and streams meant for further decimation.",
+  "why": "16-bit rounding: 98.08 dB over the Nyquist band, 99.05 dB in the 0.8 passband; band at 19.07 kSa/s: 98.33 dB; sum 95.67 dB, a cost of 2.67 dB. 0.5 dB needs 9.14 dB in hand: SNR <= 89.91 dB, B >= 53.0 kHz, f_out >= 132.6 kSa/s (real, B = 0.4 f_out) or 66.3 kSa/s (complex, B = 0.8 f_out); DDC at 19.07 kSa/s: 95.32 dB, cost 1.54 dB."
+ },
+ {
+  "id": "D4b",
+  "find": "One halving there already takes the band past what a 16-bit word holds, so outputs meant for further decimation leave the FPGA as 32+32-bit words (Section 3).",
+  "replace": "Below about 66 kSa/s, and for outputs meant for further decimation, the DDC sends 32+32-bit words, since 16+16 bits would cost more than 0.5 dB of SNR there (Section 3).",
+  "why": "Follows the Section 3 rule above."
+ },
+ {
+  "id": "D4b",
+  "find": "in 16-bit words, or in 24-bit words for streams that the host decimates further.",
+  "replace": "in 16-bit words from about 133 kSa/s up, and in 24-bit words at the slower rates and for streams that the host decimates further (Section 3).",
+  "why": "Follows the Section 3 rule above."
+ }
+]

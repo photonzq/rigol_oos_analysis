@@ -1,0 +1,82 @@
+[
+ {
+  "key": "tt_block_diagram (Figure 6)",
+  "script": "scripts_archive/tt_block_diagram.py",
+  "function": "module docstring",
+  "old": "Middle row: the tagging path, which sees every sample. Top: the scope part kept in the same image (preview P3).\nBottom row: the delay line and snippet capture (P1), the equivalent-time edge map (P2), the histogram units with the\nAUX OUT pulse, and the host. Solid arrows carry samples or tags; the dashed line is read by the host through the DMA.",
+  "new": "Middle row: the tagging path, which sees every sample; the merger also drives the AUX OUT pulse. Top: the scope's own\nblocks kept in the same image (preview P3). Bottom row: the delay lines of the raw samples, tapped before the optional\nCFD, one for the snippet capture (P1) and one for the equivalent-time edge map (P2); the histogram units; and the\nhost. P1 takes a copy of each selected event's tag from the interpolators and sets the snippet bit in it. Solid arrows\ncarry samples or tags; the dashed line is read by the host through the DMA.",
+  "why": "Docstring follows the drawing below (items 1, 3, 4, 5)."
+ },
+ {
+  "key": "tt_block_diagram (Figure 6)",
+  "script": "scripts_archive/tt_block_diagram.py",
+  "function": "main",
+  "old": "    adc = box(ax, xs[0], y, w, h, \"ADC capture,\\ncore offsets,\\n8 samples per\\n6.4 ns clock\", c_main)\n    cond = box(ax, xs[1], y, w, h, \"Optional CFD\\non all eight\\nsamples\", c_main)\n    det = box(ax, xs[2], y, w, h, \"Crossing\\ndetection,\\nfour lanes\", c_main)\n    itp = box(ax, xs[3], y, w, h, \"Four\\ninterpolators,\\nbias tables\", c_main)\n    tag = box(ax, xs[4], y, w, h, \"Tags, FIFOs,\\nmerger,\\noverflow marks\", c_main)\n    dma = box(ax, xs[5], y, 15.0, h, \"PCIe DMA\\nto the RK3399\", c_main)\n    for a, b in ((adc, cond), (cond, det), (det, itp), (itp, tag), (tag, dma)):\n        arrow(ax, right(a), left(b), c_main)\n\n    scope = box(ax, xs[0], 42.0, 79.0, 9.0,\n                \"Scope part in the same image (preview P3): trigger, DDR3 record, read path;\\n\"\n                \"the normal display, triggered on the same edges, with the scope's usual dead time\", c_prev)\n    arrow(ax, top(adc), (top(adc)[0], 41.8), c_prev)\n    arrow(ax, right(scope), top(dma), c_prev)\n\n    yb, hb = 2.0, 11.0\n    dl = box(ax, xs[1], yb, w, hb, \"Delay line\\nof the\\nsample stream\", c_prev)\n    snip = box(ax, xs[2], yb, w, hb, \"Snippets of\\nselected events\\n(preview P1)\", c_prev)\n    emap = box(ax, xs[3], yb, w, hb, \"Edge map in\\nequivalent time\\n(preview P2)\", c_prev)\n    hist = box(ax, xs[4], yb, w, hb, \"Histograms:\\nstart–stop, $g^{(2)}$;\\nAUX OUT pulse\", c_hist)\n    host = box(ax, xs[5], yb, 15.0, hb, \"RK3399: RAM\\nring buffer,\\nfiles, network\", c_host)\n    arrow(ax, bottom(cond), top(dl), c_prev)\n    arrow(ax, right(dl), left(snip), c_prev)\n    arrow(ax, bottom(det), top(snip), c_prev)\n    arrow(ax, right(snip), left(emap), c_prev)\n    arrow(ax, bottom(itp), top(emap), c_prev)\n    arrow(ax, bottom(tag), top(hist), c_hist)\n    arrow(ax, bottom(dma), top(host), c_host)\n\n    ybus = -0.6\n    for b in (snip, emap, hist):\n        x0 = b[0] + b[2] / 2\n        ax.add_line(Line2D([x0, x0], [b[1] - 0.2, ybus], color=c_host, linewidth=1.0, linestyle=(0, (4, 2))))\n    xh = host[0] + host[2] / 2\n    ax.add_line(Line2D([snip[0] + snip[2] / 2, xh], [ybus, ybus], color=c_host, linewidth=1.0,\n                       linestyle=(0, (4, 2))))\n    arrow(ax, (xh, ybus), (xh, host[1] - 0.2), c_host, dashed=True)\n    ax.text((emap[0] + hist[0] + hist[2]) / 2, ybus - 0.8, \"read by the host through the DMA\", ha=\"center\",\n            va=\"top\", fontsize=FONT_SIZE, color=COLORS[\"text\"])\n",
+  "new": "    adc = box(ax, xs[0], y, w, h, \"ADC capture,\\ncore offsets,\\n8 samples per\\n6.4 ns clock\", c_main)\n    cond = box(ax, xs[1], y, w, h, \"Optional CFD\\non all eight\\nsamples\", c_main)\n    det = box(ax, xs[2], y, w, h, \"Crossing\\ndetection,\\nfour lanes\", c_main)\n    itp = box(ax, xs[3], y, w, h, \"Four\\ninterpolators,\\nbias tables,\\ntags, FIFOs\", c_main)\n    tag = box(ax, xs[4], y, w, h, \"Merger, elastic\\nFIFO, overflow\\nmarks,\\nAUX OUT pulse\", c_main)\n    dma = box(ax, xs[5], y, 15.0, h, \"PCIe DMA\\nto the RK3399\", c_main)\n    for a, b in ((adc, cond), (cond, det), (det, itp), (itp, tag), (tag, dma)):\n        arrow(ax, right(a), left(b), c_main)\n\n    scope = box(ax, xs[0], 42.0, 79.0, 9.0,\n                \"Scope's own blocks in this image (preview P3): trigger, DDR3 record, read path;\\n\"\n                \"the normal display, triggered on the same edges, with the scope's usual dead time\", c_prev)\n    arrow(ax, top(adc), (top(adc)[0], 41.8), c_prev)\n    arrow(ax, right(scope), top(dma), c_prev)\n\n    yb, hb = 2.0, 11.0\n    dl = box(ax, xs[1], yb, w, hb, \"Delay lines\\nof the raw\\nsamples, one\\nper preview\", c_prev)\n    snip = box(ax, xs[2], yb, w, hb, \"Snippets of\\nselected events\\n(preview P1)\", c_prev)\n    emap = box(ax, xs[3], yb, w, hb, \"Edge map in\\nequivalent time\\n(preview P2)\", c_prev)\n    hist = box(ax, xs[4], yb, w, hb, \"Histograms:\\nstart–stop, $g^{(2)}$;\\nrate counters\", c_hist)\n    host = box(ax, xs[5], yb, 15.0, hb, \"RK3399: RAM\\nring buffer,\\nfiles, network\", c_host)\n    # raw samples, tapped at the ADC capture before the optional CFD, into both delay lines\n    xa = bottom(adc)[0]\n    ax.add_line(Line2D([xa, xa], [bottom(adc)[1], left(dl)[1]], color=c_prev, linewidth=1.0))\n    arrow(ax, (xa, left(dl)[1]), left(dl), c_prev)\n    arrow(ax, right(dl), left(snip), c_prev)  # the snippets' delay line\n    y2, xe = 0.3, emap[0] + 3.0  # the edge map's delay line, routed under the snippets\n    ax.add_line(Line2D([bottom(dl)[0], bottom(dl)[0], xe], [bottom(dl)[1], y2, y2], color=c_prev, linewidth=1.0))\n    arrow(ax, (xe, y2), (xe, bottom(emap)[1]), c_prev)\n    arrow(ax, bottom(det), top(snip), c_prev)  # selected events\n    # P1 takes a copy of the event's tag from the interpolators and sets the snippet bit in it\n    xp, xi, yt = snip[0] + 0.85 * snip[2], itp[0] + 0.2 * itp[2], 18.0\n    ax.add_line(Line2D([xp, xi], [yt, yt], color=c_prev, linewidth=1.0))\n    arrow(ax, (xp, yt), (xp, top(snip)[1]), c_prev)\n    arrow(ax, (xi, yt), (xi, bottom(itp)[1]), c_prev)\n    arrow(ax, bottom(itp), top(emap), c_prev)\n    arrow(ax, bottom(tag), top(hist), c_hist)\n    arrow(ax, bottom(dma), top(host), c_host)\n\n    ybus = -1.4\n    for b in (snip, emap, hist):\n        x0 = b[0] + b[2] / 2\n        ax.add_line(Line2D([x0, x0], [b[1] - 0.2, ybus], color=c_host, linewidth=1.0, linestyle=(0, (4, 2))))\n    xh = host[0] + host[2] / 2\n    ax.add_line(Line2D([snip[0] + snip[2] / 2, xh], [ybus, ybus], color=c_host, linewidth=1.0,\n                       linestyle=(0, (4, 2))))\n    arrow(ax, (xh, ybus), (xh, host[1] - 0.2), c_host, dashed=True)\n    ax.text((emap[0] + hist[0] + hist[2]) / 2, ybus - 0.8, \"read by the host through the DMA\", ha=\"center\",\n            va=\"top\", fontsize=FONT_SIZE, color=COLORS[\"text\"])\n",
+  "why": "Item 1: 'AUX OUT pulse' moves from the histogram box (now 'rate counters', which that block counts) to the merger box, which also names the elastic FIFO. Item 3: the single 'Delay line of the sample stream' fed from the CFD's bottom becomes 'Delay lines of the raw samples, one per preview', fed from the ADC capture before the CFD (elbow down the empty first column); it feeds P1 directly and P2 by a line under the snippets box, and the old snippets-to-edge-map arrow is removed, so no samples pass through P1. Item 4: P1 keeps its input from the detection and gains a two-headed elbow to the interpolators (tag copy down, snippet bit up); the interpolator box names 'tags, FIFOs' because the time assembly and lane FIFOs are interpolator items in tt_budget.py, and the merger box keeps the merger's items. Item 5: the top box shows only trigger, DDR3 record and read path, i.e. the scope's own blocks. Geometry (data units): connector at y = 18 from x = 46.2 to 53.5 crosses neither det->P1 (x = 41.15) nor itp->P2 (x = 57.85); P2's delay line runs at y = 0.3 and enters P2 at x = 53.6, left of P2's read drop at 57.85; the read bus moves from y = -0.6 to -1.4 to make room, so the one crossing left is P2's delay line over the dashed read drop of P1. Box lines were kept within the widest existing line ('AUX OUT pulse', about 0.79 in); not rendered, so check the image when it is redrawn."
+ },
+ {
+  "key": "tt_det_lane4 (Figure 1)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "det_lane4",
+  "old": "    d.block(\"mux\", 4, 1, \"Pair multiplexers\", [\"function not\", \"described\"])",
+  "new": "    d.block(\"mux\", 4, 1, \"Pair multiplexers\", [\"the pair around\", \"the first crossing\"])",
+  "why": "Item 8: function from tt_budget.py (2:1 of 2 x 12 bit per lane, set by the lane selection). 'the first crossing' is about 0.81 in against 0.90 in inside the block; Diagram.check() flags it if not."
+ },
+ {
+  "key": "tt_merge_tb (Figure 16)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "merge_tb",
+  "old": "    d.block(\"mrg\", 1, 1, \"Merge\", [\"time-ordered,\", \"one tag\", \"per clock\"])\n    d.block(\"el\", 2, 1, \"Elastic FIFO\", [\"1,024 × 64 bit\"], role=\"memory\")",
+  "new": "    d.block(\"mrg\", 1, 1, \"Merge\", [\"time-ordered,\", \"one tag a clock,\", \"never stalls\"])\n    d.block(\"el\", 2, 1, \"Elastic FIFO\", [\"1,024 × 64 bit;\", \"drops and\", \"counts when full\"], role=\"memory\")",
+  "why": "Item 2: the merger never stalls and the elastic FIFO drops and counts. Title plus three lines as in the other blocks of this figure (cell height 0.72 in)."
+ },
+ {
+  "key": "tt_buffering (Figure 17)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "buffering",
+  "old": "    d.block(\"ff\", 1, 0, \"FPGA FIFOs\", [\"3,072 tags in\", \"all, full within\", \"38 µs\"], role=\"memory\")",
+  "new": "    d.block(\"ff\", 1, 0, \"Elastic FIFO\", [\"1,024 tags, full\", \"within 12.7 µs,\", \"then drops\"], role=\"memory\")",
+  "why": "Item 2: with a merger that never stalls only the elastic FIFO buffers the link: 1,024/(156.25 - 75.37) M tags/s = 12.7 us; the 3,072 total and the 38 us held only for a stalling merger."
+ },
+ {
+  "key": "tt_records (Figure 18)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "records",
+  "old": "    d.block(\"full\", 0, 3, \"Full lane FIFO\", [\"the lost-event\", \"counter runs\"], role=\"problem\")",
+  "new": "    d.block(\"full\", 0, 3, \"Full FIFO\", [\"lane or elastic:\", \"losses counted\"], role=\"problem\")",
+  "why": "Item 2: overflow records come from a full lane FIFO or the full elastic FIFO."
+ },
+ {
+  "key": "tt_histograms (Figure 19)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "histograms",
+  "old": "    d.block(\"aux\", 1, 2, \"AUX OUT logic\", [\"coincidences\"])",
+  "new": "    d.block(\"aux\", 1, 2, \"AUX OUT logic\", [\"coincidences;\", \"in the merger\", \"block\"])",
+  "why": "Item 1: the block stays because it reads the same output, but says where it is counted. Four lines fit the 0.70 in cell as in the 'Merger output' block."
+ },
+ {
+  "key": "tt_snippets (Figure 21)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "snippets",
+  "old": "    d.block(\"cr\", 0, 1, \"Crossings\", [\"from the\", \"detector\"])",
+  "new": "    d.block(\"cr\", 0, 1, \"Events\", [\"crossings and\", \"their tags from\", \"the lanes\"])",
+  "why": "Item 4: the tag FIFO needs the event's tag, assembled in the lane's interpolator; the selection still acts on the detector's crossings."
+ },
+ {
+  "key": "tt_dp_t1, tt_dp_t2, tt_dp_t3 (Figures 25-27)",
+  "script": "scripts_archive/flow_tagging.py",
+  "function": "_scope_image",
+  "old": "    d.block(\"scope\", 1, 0, \"Scope part\", [\"trigger, DDR3 record and read path;\", \"the normal display (preview P3)\"],\n            colspan=3)\n    d.block(\"dma\", 5, 0, \"PCIe DMA\", [\"shared by the\", \"scope part\", \"and the tags\"], role=\"port\", rowspan=2)",
+  "new": "    d.block(\"scope\", 1, 0, \"Scope's own blocks\",\n            [\"trigger, DDR3 record and read path;\", \"the normal display (preview P3)\"], colspan=3)\n    d.block(\"dma\", 5, 0, \"PCIe DMA\", [\"shared by the\", \"scope and\", \"the tags\"], role=\"port\", rowspan=2)",
+  "why": "Item 5: 'scope part' keeps the main note's meaning (29,382 LUTs, DMA and ADC capture included), so the block holding only trigger, DDR3 record and read path is the scope's own blocks, and the DMA is shared by the scope and the tags."
+ },
+ {
+  "key": "none (printout of rates(), no image)",
+  "script": "scripts_archive/tt_budget.py",
+  "function": "rates",
+  "old": "    fifo = 4 * 512 + 1024\r\n    print(f\"  FPGA FIFOs: {fifo} tags; filled in {fifo / (F_CLK - 575 * 2 ** 20 / 8) * 1e6:.0f} us at the merger's \"\r\n          f\"rate against the x2 DMA\")",
+  "new": "    fifo, elastic = 4 * 512 + 1024, 1024\r\n    drain = 575 * 2 ** 20 / 8\r\n    print(f\"  FPGA FIFOs: {fifo} tags in all; the merger never stalls, so the elastic FIFO's {elastic} take up a burst \"\r\n          f\"above the link rate: drained at {drain / 1e6:.1f} M tags/s by the x2 DMA, filled in \"\r\n          f\"{elastic / (F_CLK - drain) * 1e6:.1f} us at the merger's rate\")",
+  "why": "Keeps the script's printout in step with the Section 4 text (12.7 us instead of 38 us); it changes no figure. Prints 75.4 M tags/s and 12.7 us. The script has CRLF line endings, so old and new are given with CRLF."
+ }
+]

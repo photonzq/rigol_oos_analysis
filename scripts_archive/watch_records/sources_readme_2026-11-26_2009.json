@@ -1,0 +1,17 @@
+[
+ {"id": "S1", "find": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800-900-scope/msg5332838/`",
+  "replace": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5332838/`",
+  "why": "the thread's address is .../hacking-the-rigol-dho800900-scope/ (canonical links in the saved pages)"},
+ {"id": "S1", "find": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800-900-scope/msg5413268/`",
+  "replace": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5413268/`", "why": "as above"},
+ {"id": "S1", "find": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800-900-scope/msg5480500/`",
+  "replace": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5480500/`", "why": "as above"},
+ {"id": "S1", "find": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800-900-scope/msg5635515/`",
+  "replace": "`https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5635515/`", "why": "as above"},
+ {"id": "S1", "find": "`https://www.eevblog.com/forum/testgear/rigol's-new-dho800-oscilloscope-unbox-teardown/msg4965292/`",
+  "replace": "`https://www.eevblog.com/forum/testgear/rigols-new-dho800-oscilloscope-unbox-teardown/msg4965292/`",
+  "why": "canonical address of the teardown thread"},
+ {"id": "S2", "find": "#225 with their comments, and `Mandarancio/oos` `dho1000`. Used in Section 9.",
+  "replace": "#225 with their comments, and `Mandarancio/oos` `dho1000`. Used in Section 9.\n\n## data/github_watch_2026-11-26_2009/\n\nThe 25 GitHub API answers of the check of 26 Nov 2026 at 20:09 UTC (`scripts_archive/survey_helpers/gh_news.py` and\n`gh_get.py`): for dekajoule/oos and yottabytesolutions/oos the repository record, the `main` head, the comparison\nwith the previous baseline (`4eac59e1`, `18d31638`), tags, releases, issues and pull requests updated since\n02:26 UTC, forks; the release v0.2.2, pull requests #575 and #615 with its comment, issue #618, the new comments of\nissue #4, the branch list and the branches `mho/preview`, `mho/port` and `oos-mho`, and `Mandarancio/oos` `dho1000`.\nThe pages of the same check are in `web_pages/`, named with `_2026-11-26_2009`: the OOS thread's page 9 (replies\n#202 and #203, msg6413267 and msg6413403; the request for offset 225 returned the same last page), the hacking\nthread's page 184 (reply #4591, msg6413549; likewise for offset 4600), and dekajoule/oos discussion #586. Filed with\n`scripts_archive/survey_helpers/archive_watch.py`. Used in Sections 5.3, 5.4, 5.7, 6.3, 7.1 and 9.",
+  "why": "index entry for the new watch folder"}
+]

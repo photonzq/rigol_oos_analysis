@@ -1,0 +1,82 @@
+[
+ {
+  "key": "lockin_block_diagram",
+  "script": "scripts_archive/lockin_extref_block_diagram.py",
+  "function": "main",
+  "old": "    nco = box(ax, xs[1], yb, w, h, \"NCO, 48 bit:\\n$f_0$ and $n f_0$,\\nstarted\\ntogether\", c_n)",
+  "new": "    nco = box(ax, xs[1], yb, w, h, \"NCOs, 48 bit:\\n$f_0$ and $n f_0$,\\nstarted\\ntogether\", c_n)",
+  "why": "Figure 1: two accumulators, at f0 and n f0, for n >= 2 (Sections 2 and 3), as the flow figures' 'NCOs' blocks say; one character longer, the box is 1.02 in wide and the widest line measures 0.67 in."
+ },
+ {
+  "key": "lockin_acq_fll",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "acquisition_tracking",
+  "old": "    d.block(\"lock\", 4, 1, \"Lock indicator\", [\"84 LUTs,\", \"22 flip-flops\"], role=\"own\")",
+  "new": "    d.block(\"lock\", 4, 1, \"Lock indicator\", [r\"$|R|$ and $\\Delta\\hat f$\", \"against host-set\", \"limits\"], role=\"own\")",
+  "why": "Figure 8: the block names its inputs, |R| and the offset of Eq. (9), against host-set limits (Section 2). Measured at Arial 8 pt: widest text 0.78 in of the block's 1.04 in inner width, title plus three lines as in the 'Comparators' block of the same figure."
+ },
+ {
+  "key": "lockin_acq_fll",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "acquisition_tracking",
+  "old": "    d.link(\"ang\", \"fll\")",
+  "new": "    d.link(\"ang\", \"fll\")\n    d.link(\"fll\", \"lock\")",
+  "why": "Figure 8: the lock indicator had no input arrow. A straight data arrow from the FLL block (offset) to the adjacent lock block on row 1; it crosses the vertical dashed 'K at the start' line in the column gap, which the layout check does not flag (it flags overlaps, not crossings), and passes no label."
+ },
+ {
+  "key": "lockin_logic",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "logic_reference",
+  "old": "    d.block(\"edge\", 3, 0, \"Edge\", [\"placed to within\", \"1.6 ns: 2.9°\", \"at 5 MHz\"], role=\"problem\")",
+  "new": "    d.block(\"edge\", 3, 0, \"Edge phasor\", [\"NCO's phase at the\", \"edge, to 1.6 ns:\", \"2.9° at 5 MHz\"], role=\"problem\")",
+  "why": "Figure 10: the edge sets the phase through the NCO's phase at its sample (Section 2). Widest text 0.97 in of 1.04 in."
+ },
+ {
+  "key": "lockin_bwl",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "limit_20mhz",
+  "old": "    d.block(\"s4\", 0, 2, \"CH1 to CH4\", [\"four-channel mode:\", \"three signals\"], role=\"signal\")",
+  "new": "    d.block(\"s4\", 0, 2, \"CH1 to CH4\", [\"four-channel mode:\", \"three signals and\", \"the reference\"], role=\"signal\")",
+  "why": "Figure 12: the reference is one of the four channels behind the limit (Sections 3 and 4). Widest text 0.96 in of 1.33 in; three lines as in the 'Front end' block above it."
+ },
+ {
+  "key": "lockin_bwl",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "limit_20mhz",
+  "old": "    d.block(\"lim4\", 1, 2, \"20 MHz limit\", [\"on: keeps aliasing\", \"at the ADC out of\", \"the signal channels\"],",
+  "new": "    d.block(\"lim4\", 1, 2, \"20 MHz limit\", [\"on all four channels\", \"below 20 MHz; an\", \"external filter above\"],",
+  "why": "Figure 12: the limit on all four channels below about 20 MHz, an external filter above (Section 3). Widest text 0.97 in of 1.33 in."
+ },
+ {
+  "key": "lockin_cal",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "calibration",
+  "old": "    d.block(\"tab\", 4, 0, \"Table\", [r\"$(\\Delta_1 + \\Delta_2)/2$\", \"for each pair of\", \"ranges at the\",\n                                   \"working frequency\"], role=\"memory\", rowspan=2)",
+  "new": "    d.block(\"tab\", 4, 0, \"Host's table\", [r\"$(\\Delta_1 + \\Delta_2)/2$\", \"for each pair of\", \"ranges and the\",\n                                          \"working frequency,\", \"in a file on\", \"the scope\"], role=\"soft\", rowspan=2)",
+  "why": "Figure 15: the host forms the halves and keeps the table in a file on the scope (Section 4); role 'soft' (software on the scope) in place of 'memory', which swaps one legend entry for another. Seven texts in the 1.72 in tall block; widest 0.92 in of 1.04 in."
+ },
+ {
+  "key": "lockin_norm",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "ratio_output",
+  "old": "    d.block(\"mean\", 2, 1, r\"Mean of $|R|$\", [], role=\"own\")",
+  "new": "    d.block(\"mean\", 2, 1, r\"Mean of $|R|$\", [r\"over $2^k$ output\", \"samples: a shift\"], role=\"own\")",
+  "why": "Figure 16: how long the mean is taken (Section 4). Widest text 0.77 in of 1.33 in."
+ },
+ {
+  "key": "lockin_plo",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "phase_locked_output",
+  "old": "    d.block(\"dds\", 1, 2, \"Generator's DDS\", [r\"sine at $nf_r$\"], role=\"own\")",
+  "new": "    d.block(\"dds\", 1, 2, \"Generator's DDS\", [\"the NCO's phase\", \"plus an offset:\", r\"sine at $nf_r$\"], role=\"own\")",
+  "why": "Figure 20: how the DDS takes the NCO's phase (Section 5). Title plus three lines in the 0.62 in cell, as the 'Front end' block of Figure 12 at the same cell height; widest 0.88 in of 1.04 in."
+ },
+ {
+  "key": "lockin_rawsr",
+  "script": "scripts_archive/flow_lockin.py",
+  "function": "raw_streams",
+  "old": "                verdict=\"Not budgeted: twice the data rate of $X$ and $Y$\", verdict_kind=\"open\")",
+  "new": "                verdict=\"Within L1 as counted: two more packet sources, at twice the data rate of $X$ and $Y$\",\n                verdict_kind=\"good\")",
+  "why": "Figure 18: raw S and R use the decimators' own rounding, FIFO and counter and two inputs of the formatter's 8:1 arbiter, so they cost nothing beyond L1 as counted (Section 5). Badge measures 4.2 in on the 7.16 in canvas."
+ }
+]

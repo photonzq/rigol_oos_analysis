@@ -1,0 +1,104 @@
+[
+ {
+  "id": "INTRO",
+  "find": "receiver and the high-resolution digitizer, the lock-in amplifier with an external reference, the time tagger and the\nreal-time spectrum analyser, each planned in a note of its own. It sets out what each image takes from the mainline\nown image that the OOS maintainer is developing, what we write once and share between our images, and what belongs\nto one feature alone. It fixes the interfaces between these parts, the clock domains, the packets to the host, the\nhost side and the order of the work. The mass coding waits until the mainline image is public, so that its ADC\ncapture with the equalization, its DDR path and its PCIe DMA can be merged and reused rather than written twice. No\ngateware exists. Every number comes from the plan notes or the main note unless a source says otherwise, and the\nparts that no note settles yet are marked as proposals of this sketch.",
+  "replace": "receiver and the high-resolution digitizer, the lock-in amplifier with an external reference, the time tagger, the\nreal-time spectrum analyser and the multichannel pulse-height analyser (MCA), each planned in a note of its own. It\nsets out what each image takes from the mainline own image that the OOS maintainer is developing, what we write once\nand share between our images, and what belongs to one feature alone. It fixes the interfaces between these parts, the\nclock domains, the packets to the host, the host side and the order of the work. The mass coding waits until the\nmainline image is public, so that its ADC capture with the equalization, its DDR path and its PCIe DMA can be merged\nand reused rather than written twice. No gateware exists. Every number comes from the plan notes or the main note\nunless a source says otherwise, and the parts that no note settles yet are marked as proposals of this sketch.",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "NOTES",
+  "find": "(Section 6.1) and the maintainer's test images (Section 6.3). It collects what the four plan notes count for every\nimage: `DDC_and_hires_implementation_plan.md` (its shell in Section 6.4 and Step 2 of Section 7, its outputs in\nSections 2, 4 and 6.7), `Time_tagging_implementation_plan.md`, `RTSA_implementation_plan.md` and\n`Lockin_extref_implementation_plan.md`. Equation numbers here are local to this note.",
+  "replace": "(Section 6.1) and the maintainer's test images (Section 6.3). It collects what the five plan notes count for every\nimage: `DDC_and_hires_implementation_plan.md` (its shell in Section 6.4 and Step 2 of Section 7, its outputs in\nSections 2, 4 and 6.7), `Time_tagging_implementation_plan.md`, `RTSA_implementation_plan.md`,\n`Lockin_extref_implementation_plan.md` and `MCA_implementation_plan.md`. Equation numbers here are local to this\nnote.",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "SIX",
+  "find": "Five images are planned, and most of their logic is the same in each.",
+  "replace": "Six images are planned, and most of their logic is the same in each.",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "BLOCKS",
+  "find": "- **Our own blocks recur from plan to plan.** The basic preview scope (1,750 LUTs, 5.5 BRAM36) serves the DDC\n  receiver, the digitizer, the lock-in and the tagger. The stream formatter (1,000 LUTs, 2 BRAM36), the DAC output\n  stage (850 LUTs) and the AUX OUT modulator (100 LUTs) serve the DDC plan's images and the lock-in. The NCO, the\n  CIC and half-band chain, the rounding with its output FIFO and the sample counter appear in the DDC receiver, the\n  digitizer, the lock-in and the spectrum analyser's front end (DDC plan Sections 6.1 and 6.4; lock-in plan\n  Section 6; RTSA plan Section 3).\n",
+  "replace": "- **Our own blocks recur from plan to plan.** The basic preview scope (1,750 LUTs, 5.5 BRAM36) serves the DDC\n  receiver, the digitizer, the lock-in, the tagger and the MCA, which counts it with 1,024 samples per channel\n  and 1.5 BRAM36. The stream formatter (1,000 LUTs, 2 BRAM36) and the DAC output stage (850 LUTs) serve the DDC\n  plan's images, the lock-in and the MCA, whose test pulser plays through the DAC stage, and the AUX OUT\n  modulator (100 LUTs) serves the DDC plan's images and the lock-in. The NCO, the CIC and half-band chain, the\n  rounding with its output FIFO and the sample counter appear in the DDC receiver, the digitizer, the lock-in\n  and the spectrum analyser's front end, and the MCA's front is a boxcar of one clock per channel (DDC plan\n  Sections 6.1 and 6.4; lock-in plan Section 6; RTSA plan Section 3; MCA plan Sections 5 and 7).\n",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "RULES",
+  "find": "blocks ±30 % (DDC plan Section 6.1; tagging plan Section 6.1).",
+  "replace": "blocks ±30 % (DDC plan Section 6.1; tagging plan Section 6.1; MCA plan Section 7).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "FIT",
+  "find": "clocks), our services written once (stream formatter, clip monitor, preview scope or input snapshot, DAC stage and\nAUX OUT), and\none feature core (Figure 1). OOS loads the image that belongs to the mode, which costs roughly 5–15 s per switch, an\nestimate of the main note (Section 5.3). The plans' dedicated images all fit this way: the tagger's D2 at 60 % of the\nLUTs, the lock-in's L1 at 69 %, the DDC receiver and the digitizer at 68 % each, the spectrum analyser's F3 at 79 %\nand H2 at 78 %, and the DDC receiver with the digitizer at 79 % once the digitizer's adders move into DSP slices\n(DDC plan Section 6.4; RTSA plan Section 3; lock-in plan Section 6).",
+  "replace": "clocks), our services written once (stream formatter, clip monitor, preview scope or input snapshot, DAC stage and\nAUX OUT), and one feature core (Figure 1). OOS loads the image that belongs to the mode, which costs roughly 5–15 s\nper switch, an estimate of the main note (Section 5.3). The plans' dedicated images all fit this way: the tagger's D2\nat 60 % of the LUTs, the lock-in's L1 at 69 %, the DDC receiver and the digitizer at 68 % each, the spectrum\nanalyser's F3 at 79 % and H2 at 78 %, the MCA's M1, four channels with histograms of 4096 channels, at 63 % of the\nLUTs and 71 % of the block RAM, and the DDC receiver with the digitizer at 79 % once the digitizer's adders move into\nDSP slices (DDC plan Section 6.4; RTSA plan Section 3; lock-in plan Section 6; MCA plan Section 7).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "M5",
+  "find": "the LUTs (main note Section 5.8). The organisation of Figure 1 keeps this option open for the combinations that fit, since the same\nfeature cores can be placed together.",
+  "replace": "the LUTs (main note Section 5.8). The organisation of Figure 1 keeps this option open for the combinations that fit,\nsince the same feature cores can be placed together. The MCA plan's M5 is one: four MCA channels in list mode beside\nthe time tagger, so that each pulse's energy and arrival time stand on one clock, fit at 74 % of the LUTs and 76 % of\nthe block RAM (MCA plan Section 7).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "SIXREL",
+  "find": "With five images, that work would repeat five times per release.",
+  "replace": "With six images, that work would repeat six times per release.",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "BUILDS",
+  "find": "image with our preview shell (Figure 5). Beside the scope, the tagger's T1 takes 77 % of the LUTs and the digitizer's\nS2 76 %, and the high-resolution acquisition modes H1–H4 take 66–75 % (tagging plan Section 6.2; DDC plan Sections\n6.2 and 6.5). In a dedicated image the tagger's D2 takes 60 % and the lock-in's L1 69 %. Beside the scope, the\nfeature's packets share the DMA's card-to-host channel with the scope's read path through a packet multiplexer of\nabout 100–200 LUTs, which the tagging plan leaves uncounted (its Section 6.1).",
+  "replace": "image with our preview shell (Figure 5). Beside the scope, the tagger's T1 takes 77 % of the LUTs, the digitizer's S2\n76 % and the MCA's M4, with two channels, 73 %, and the high-resolution acquisition modes H1–H4 take 66–75 % (tagging\nplan Section 6.2; DDC plan Sections 6.2 and 6.5; MCA plan Section 7). In a dedicated image the tagger's D2 takes\n60 %, the lock-in's L1 69 % and the MCA's M1 63 %. Beside the scope, the feature's packets share the DMA's\ncard-to-host channel with the scope's read path through a packet multiplexer of about 100–200 LUTs, which the tagging\nplan leaves uncounted (its Section 6.1).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "WORDSROW",
+  "find": "| Feature words | 64-bit words into the formatter | DDC 6.1, tagging 4, lock-in 6, RTSA 3 | — |",
+  "replace": "| Feature words | 64-bit words into the formatter | DDC 6.1, tagging 4, lock-in 6, RTSA 3, MCA 6 | — |",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "WORDS",
+  "find": "lock-in's output FIFO of 512 × 64 bit (lock-in plan Section 6) and the snapshot's read-out from 96 to 64 bits (RTSA\nplan Section 3). This sketch therefore takes the 64-bit word as the unit of the whole packet path (Figure 6).",
+  "replace": "lock-in's output FIFO of 512 × 64 bit (lock-in plan Section 6), the MCA's list-mode records of 64 bits, one per pulse\nwith its time on the clock count, its height and its flags, through a FIFO of 512 × 64 bit, 8 MB/s at a million\npulses a second (MCA plan Sections 6 and 7), and the snapshot's read-out from 96 to 64 bits (RTSA plan Section 3).\nThis sketch therefore takes the 64-bit word as the unit of the whole packet path (Figure 6).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "PULSER",
+  "find": "on the models with a generator for the DAC and in the images that use AUX OUT.",
+  "replace": "on the models with a generator for the DAC and in the images that use AUX OUT. The MCA's test pulser plays its pulses\nthrough the same DAC stage (MCA plan Section 6).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "CORES",
+  "find": "at most 0.1 dB of SINAD up to 10 MHz (main note Section 5.13). The DDC chains place the offset pattern on the nulls of\ntheir first stage (DDC plan Section 3), and the tagger's code-density calibration\nabsorbs the cores' gains (tagging plan Section 7). The core matching therefore belongs to the mainline capture, and\nour features need nothing beyond what it delivers.",
+  "replace": "at most 0.1 dB of SINAD up to 10 MHz (main note Section 5.13). The DDC chains place the offset pattern on the nulls\nof their first stage (DDC plan Section 3), the tagger's code-density calibration absorbs the cores' gains (tagging\nplan Section 7), and the MCA's boxcar of one clock holds each of a channel's cores once per sample, so that what the\ncorrection leaves of the offset pattern cancels in its trapezoid for any rise time and the cores' gains average to\none (Eq. 16 of the MCA plan, its Section 5). The core matching therefore belongs to the mainline capture, and our\nfeatures need nothing beyond what it delivers.",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "HOST",
+  "find": "query and writes the state into each file's metadata. It only warns and never changes a range by itself.",
+  "replace": "query and writes the state into each file's metadata. It only warns and never changes a range by itself. The MCA's\nmodule builds histograms of any size from the list-mode records, gates spectra by time and finds coincidences between\nchannels, and in its design point M5 with the tagger's tags, all in software (MCA plan Sections 6 and 7).",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "LAYOUT",
+  "find": "features/rtsa/     front end, FFT engines, map engines, H formatter, traces, mask trigger\nimages/            one top level per design point, e.g. tagger D2, lock-in L1, DDC receiver\n",
+  "replace": "features/rtsa/     front end, FFT engines, map engines, H formatter, traces, mask trigger\nfeatures/mca/      front boxcar, pole-zero corrected trapezoid, fast filter and pile-up, flat-top sample,\n                   baseline restorer, timers, histograms, list mode, test pulser\nimages/            one top level per design point, e.g. tagger D2, lock-in L1, DDC receiver, MCA M1\n",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "STEP1",
+  "find": "  the DDC plan's Step 1, the lock-in plan's Step 1 and the tagging plan's Step 1.\n",
+  "replace": "  the DDC plan's Step 1, the lock-in plan's Step 1, the tagging plan's Step 1 and the MCA plan's Step 1.\n",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ },
+ {
+  "id": "STEP0",
+  "find": "  - Bit-true NumPy models of every filter, run on records taken with the stock FPGA (DDC plan Step 0; tagging plan\n    Step 0; RTSA plan Step 0; lock-in plan Step 0).\n",
+  "replace": "  - Bit-true NumPy models of every filter, run on records taken with the stock FPGA (DDC plan Step 0; tagging plan\n    Step 0; RTSA plan Step 0; lock-in plan Step 0; MCA plan Step 0, a software MCA on the stock FPGA's\n    frames, against which its blocks are simulated bit-exactly in its Step 1).\n",
+  "why": "MCA added as a feature image (user: \"Yes, add it\"); numbers from MCA_implementation_plan.md Sections 5-9"
+ }
+]

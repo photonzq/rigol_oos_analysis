@@ -1,0 +1,168 @@
+[
+ {
+  "anchor": "This reading is an inference from the manual's tables and its two minimum durations:",
+  "key": "xs",
+  "image": "figures/flow/rt_xs_rbw.png",
+  "caption": "The X-Series' resolution bandwidth as this plan reads its manual's tables (Section 14), an inference rather than a statement of the manual: the transform length and the hop stay fixed, the RBW list is a list of window lengths from 1024 down to 32 samples, and a shorter window is padded with zeros up to the fixed length, so the display keeps its 821 points at every RBW. With a hop of about 680 samples the product $T_\\text{100\\,\\%}\\cdot\\text{RBW}$ of Eq. (28) grows as the window shortens, from 3.27 at RBW1 to 43.9 at RBW6 with the preset Kaiser window, so the fixed-length engine is the limiting block. This plan's engine lets the hop follow the length (Figure @rl@) and uses the method only for the half window between its lengths (Figure @hw@). Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "the X-Series' rate of transforms is fixed, and its list of RBWs is a list of window lengths.",
+    "the X-Series' rate of transforms is fixed, and its list of RBWs is a list of window lengths (Figure @xs@)."
+   ]
+  ]
+ },
+ {
+  "anchor": "The shorter lengths raise the number of spectra a second",
+  "key": "rl",
+  "image": "figures/flow/rt_runlen.png",
+  "caption": "The run-time FFT length (Section 14): a radix-2² pipeline built for $N_\\text{max}$ computes $N_\\text{max}/4^j$ when the samples enter $j$ stage pairs later, because the pairs after the entry point form an engine of that length, twiddles included; the window table is read at a stride of $4^j$, and OOS picks the length from the RBW list. The hop follows the length, $H = N/2$, so the product of Eq. (28) stays at 2.25 for every $N$ with a Hann window. Lengths a factor of 2 apart would need twiddles of their own, which the plan has not designed. Each entry point takes a 2:1 multiplexer on the 40-bit complex sample and the window address a multiplexer for its strides: with the half window's gate, 150 LUTs for one engine with one entry point (F1, F2, P1), 250 for the two entry points of H1 and 300–350 for the two engines at 125 MHz (F3, H2). Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "the entry point form an engine of that length, twiddles included, and the window table is read at a stride of $4^j$.\nLengths a factor of 2 apart would need twiddles of their own, which this plan has not designed. Between them the\nX-Series' method serves: a Hann window over the first half of the frame, padded with zeros, at the same $N$ and hop,\ndoubles the RBW and gives $T_\\text{100\\,\\%} = (N - 1)/f_{s,c}$, a product of $1.5 \\times (1 + 1) = 3.0$. Design point\nH1, built for $N$ = 8192 at 62.5 MHz span, then offers six RBWs with their shortest events seen whole\n(`scripts_archive/rtsa_interface_costs.py`):",
+    "the entry point form an engine of that length, twiddles included, and the window table is read at a stride of $4^j$\n(Figure @rl@). Lengths a factor of 2 apart would need twiddles of their own, which this plan has not designed. Between\nthem the X-Series' method serves: a Hann window over the first half of the frame, padded with zeros, at the same $N$\nand hop, doubles the RBW and gives $T_\\text{100\\,\\%} = (N - 1)/f_{s,c}$, a product of $1.5 \\times (1 + 1) = 3.0$\n(Figure @hw@). Design point H1, built for $N$ = 8192 at 62.5 MHz span, then offers six RBWs with their shortest events\nseen whole (`scripts_archive/rtsa_interface_costs.py`):"
+   ]
+  ]
+ },
+ {
+  "anchor": "The shorter lengths raise the number of spectra a second",
+  "key": "hw",
+  "image": "figures/flow/rt_halfwin.png",
+  "caption": "The half window (Section 14): a Hann window over the first half of the frame, its second half gated to zeros on the 9-bit coefficient, at the same $N$ and hop, doubles the RBW and gives $T_\\text{100\\,\\%} = (N - 1)/f_{s,c}$, a product of $1.5 \\times (1 + 1) = 3.0$ in Eq. (28). It fills the factor-2 gaps between the run-time lengths of Figure @rl@: design point H1, built for $N$ = 8192 at 62.5 MHz span, then offers six RBWs, from 14.3 kHz at 8192 with the full window to 457.8 kHz at 512 with the half window, with $T_\\text{100\\,\\%}$ from 157.3 to 6.5 µs. Its gate is counted with the entry points. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "It runs on the RK3399 in options F and H; in option P",
+  "key": "pl",
+  "image": "figures/flow/rt_persist2.png",
+  "caption": "The second persistence law, Eq. (31), on the RK3399 in options F and H (Section 14): a cell hit in display frame $k$ takes the frame's density $h_k/n_k$ as its colour at full opacity, and a cell not hit keeps its colour and loses $\\Delta t/\\tau$ of opacity per frame until it is transparent; the colour is drawn by Eq. (13). The colour tells how often within one frame, the opacity how long ago. It costs as much per cell and frame as Eq. (12), $3.1\\times10^{7}$ operations a second for a 1024 × 512 map at 60 frames per second, plus one byte of opacity per cell; in option P the brightness law of Eq. (21) lives in the FPGA (Section 7). Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "same colour. Eq. (31) keeps them apart: the colour tells how often within one frame, the intensity how long ago. It\ncosts as much per cell and frame as Eq. (12), a comparison, a subtraction and a palette look-up with opacity, i.e.\n$3.1\\times10^{7}$ operations a second for a 1024 × 512 map at 60 frames per second, plus one byte of opacity per\ncell. It runs on the RK3399 in options F and H; in option P the brightness law of Eq. (21) lives in the FPGA\n(Section 7).",
+    "same colour. Eq. (31) keeps them apart: the colour tells how often within one frame, the intensity how long ago\n(Figure @pl@). It costs as much per cell and frame as Eq. (12), a comparison, a subtraction and a palette look-up with\nopacity, i.e. $3.1\\times10^{7}$ operations a second for a 1024 × 512 map at 60 frames per second, plus one byte of\nopacity per cell. It runs on the RK3399 in options F and H; in option P the brightness law of Eq. (21) lives in the\nFPGA (Section 7)."
+   ]
+  ]
+ },
+ {
+  "anchor": "where $q_s$ counts the spectra since $t$ last became true.",
+  "key": "tc",
+  "image": "figures/flow/rt_trigcrit.png",
+  "caption": "The trigger criteria and the duration qualifier of Eq. (32) (Section 14): from the zone trigger's result $t_s$ of Eq. (30) and its predecessor come the edges Enter and Leave, and with them the X-Series' six criteria, Inside, Outside, Enter, Leave, Enter→Leave and Leave→Enter; a run counter $q_s$ counts the spectra since $t$ became true, and the qualifier compares it with $Q_1$ and $Q_2$, $Q = T_q f_{s,c}/H$, in steps of the hop, 13.1 µs at 62.5 MHz span with $N$ = 2048. The block takes 100 LUTs and 100 flip-flops with the allowance. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "$t_s$ and its predecessor:",
+    "$t_s$ and its predecessor (Figure @tc@):"
+   ]
+  ]
+ },
+ {
+  "anchor": "drive `AUX OUT`, or mark the time of an event in a waterfall.",
+  "key": "lt",
+  "image": "figures/flow/rt_leveltrig.png",
+  "caption": "The level trigger on the I/Q samples (Section 14), the counterpart of the MXR's trigger on the magnitude of the down-converted signal: $I^2 + Q^2$ from two DSP slices is compared with a threshold at every sample, 12.8 ns apart at 62.5 MHz span, with a hold-off, and the result starts the I/Q capture, drives `AUX OUT` or marks the time of an event in a waterfall. It does not select frequencies within the span. Threshold, comparison, hold-off and selection take 100 LUTs. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "level trigger on the I/Q samples, $I^2 + Q^2$ against a threshold. It decides at every sample, 12.8 ns apart at\n62.5 MHz span, instead of once per spectrum, but it does not select frequencies within the span. Two DSP slices form\nthe magnitude, and the threshold, comparison, hold-off and selection take 100 LUTs. It can start the I/Q capture,\ndrive `AUX OUT`, or mark the time of an event in a waterfall.",
+    "level trigger on the I/Q samples, $I^2 + Q^2$ against a threshold (Figure @lt@). It decides at every sample, 12.8 ns\napart at 62.5 MHz span, instead of once per spectrum, but it does not select frequencies within the span. Two DSP\nslices form the magnitude, and the threshold, comparison, hold-off and selection take 100 LUTs. It can start the I/Q\ncapture, drive `AUX OUT`, or mark the time of an event in a waterfall."
+   ]
+  ]
+ },
+ {
+  "anchor": "(97 %) and 92 % of the LUTs.",
+  "key": "ch",
+  "image": "figures/flow/rt_ch2.png",
+  "caption": "A second input channel (Section 14): it needs its own front end, FFT engines, natural-order buffers and level stage, 10,550–16,100 LUTs and 13–39 BRAM36, so every design point exceeds the limit; F1, for example, would need 92 of the 95 BRAM36 (97 %) and 92 % of the LUTs. The plan leaves a second channel to the MHO900 (Section 12). Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "natural-order buffers and level stage: 10,550–16,100 LUTs and 13–39 BRAM36. Every design point then exceeds the\nlimit. F1, for example, would need 92 of the 95 BRAM36 (97 %) and 92 % of the LUTs. A second channel is therefore\nleft to the MHO900 (Section 12).",
+    "natural-order buffers and level stage (Figure @ch@): 10,550–16,100 LUTs and 13–39 BRAM36. Every design point then\nexceeds the limit. F1, for example, would need 92 of the 95 BRAM36 (97 %) and 92 % of the LUTs. A second channel is\ntherefore left to the MHO900 (Section 12)."
+   ]
+  ]
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "ms",
+  "image": "figures/flow/rt_modes.png",
+  "caption": "Mode separation in OOS (Section 14, lessons 1 and 2): each mode keeps its own settings and gets them back on return, only the current mode's controls are shown, and the analyser's frequency axis, labels and masks are kept in frequency and level, never passed through the scope's time base. The MXR's release notes show defects of both kinds, which the plan reads as one mode's state showing through in the other, an inference from the fixes. Default Setup, screenshots and remote commands are to work in both modes, and Step 5's round trip checks that the analyser's settings come back. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "| Step 5: the round trip also checks that the analyser's settings come back |",
+    "| Step 5: the round trip also checks that the analyser's settings come back (Figure @ms@) |"
+   ],
+   [
+    "| MXR notes pp. 10, 20, 34, 38 | Step 5 |",
+    "| MXR notes pp. 10, 20, 34, 38 | Step 5 (Figure @ms@) |"
+   ],
+   [
+    "| the spectrum numbers of Step 2; the host |",
+    "| the spectrum numbers of Step 2; the host (Figure @ro@) |"
+   ],
+   [
+    "| the run-time length and the half window (above) |",
+    "| the run-time length and the half window (above; Figures @rl@ and @hw@) |"
+   ],
+   [
+    "| the droop table of Section 3; the stream formatter |",
+    "| the droop table of Section 3; the stream formatter (Figure @sc@) |"
+   ],
+   [
+    "| Section 4, options F and H |",
+    "| Section 4, options F and H (Figure @pl@) |"
+   ],
+   [
+    "| X-Series pp. 1007–1018; MXR notes p. 28 | Step 4 |",
+    "| X-Series pp. 1007–1018; MXR notes p. 28 | Step 4 (Figures @tc@ and @lt@) |"
+   ],
+   [
+    "| X-Series pp. 1047–1055; MXR notes pp. 22, 24 | Steps 4 and 5 |",
+    "| X-Series pp. 1047–1055; MXR notes pp. 22, 24 | Steps 4 and 5 (Figure @me@) |"
+   ],
+   [
+    "| the host; option P can use fosphor's `f15_wf_agg.v` (Section 7) |",
+    "| the host; option P can use fosphor's `f15_wf_agg.v` (Section 7; Figure @wf@) |"
+   ],
+   [
+    "| the host; Step 4 |",
+    "| the host; Step 4 (Figure @sv@) |"
+   ],
+   [
+    "| MXR data sheet 7120-1115, p. 6 | none |",
+    "| MXR data sheet 7120-1115, p. 6 | none (Figure @ch@) |"
+   ]
+  ]
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "ro",
+  "image": "figures/flow/rt_readout.png",
+  "caption": "The readout of the real-time guarantee (Section 14, lesson 3): OOS shows the RBW and $T_\\text{100\\,\\%}$ of Eq. (4), worked out from the span, length and window, and the number of lost spectra, counted from the spectrum numbers of Step 2, and shows a warning in place of the POI when the numbers show a gap, as the X-Series shows its minimum duration for 100 % POI and reads \"N/A\" in its stepped mode. Host only. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "sc",
+  "image": "figures/flow/rt_settings.png",
+  "caption": "The settings counter (Section 14, lesson 5): every change of centre, span, $N$, window or input range advances a counter that the stream formatter writes into every header, and the host drops the spectra that carry an old count. The calibration, the droop table of Section 3, is recomputed for the new settings; the figure draws OOS writing the table, which the plan does not state. 50 LUTs. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "me",
+  "image": "figures/flow/rt_maskedit.png",
+  "caption": "Mask editing in OOS (Section 14, lesson 8): a mask is built from the trace shown and edited by dragging points, kept relative to the centre frequency and to the top of the level range, $L_\\text{top}$ of Eq. (6), saved and loaded by name, and written as bin indices and level codes to the mask trigger or, as zones drawn on the density display, to the zone trigger of Eq. (30) (Figure 46). Its dialogs have to fit the 1024 × 600 touch screen. Host only. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "wf",
+  "image": "figures/flow/rt_wf.png",
+  "caption": "A waterfall of the traces (Section 14, lesson 9), proposed as an addition to the targets of Section 1 and not yet decided: trace lines are kept in a history on the host, 10–20 MB for 10,000 lines of 512–1024 columns, shown as a waterfall under the spectrum, and any line, chosen by number or start time, is brought into the spectrum window with its markers, as the X-Series' Display Trace does. Option P can use fosphor's `f15_wf_agg.v` (Section 7). Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "| 12 | A gated FFT of a chosen part",
+  "key": "sv",
+  "image": "figures/flow/rt_save.png",
+  "caption": "Saving results (Section 14, lesson 10), proposed as an addition to the targets of Section 1 and not yet decided: the density map, the traces, the waterfall and the I/Q record are saved with the centre, span, RBW, $N$, window and level scale, and with the frequency that the NCO's phase increment $k$ of $B$ bits gives, $k f_s/2^B$, not the one asked for. Host only. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": []
+ }
+]

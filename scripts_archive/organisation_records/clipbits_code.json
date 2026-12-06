@@ -1,0 +1,14 @@
+[
+ {
+  "script": "scripts_archive/flow_org.py",
+  "old": "    d.block(\"feat\", 2, 0, \"Feature core\", [\"unchanged; adds\", \"its saturation\", \"flags\"], role=\"own\")\n",
+  "new": "    d.block(\"feat\", 2, 0, \"Feature core\", [\"reads clip bits\", \"if needed; adds\", \"saturation flags\"], role=\"own\")\n",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ },
+ {
+  "script": "scripts_archive/flow_org.py",
+  "old": "    d.iface(\"mon\", \"feat\", I.SAMPLES)\n",
+  "new": "    d.iface(\"mon\", \"feat\", I.SAMPLES)\n    d.link(\"mon\", \"feat\", fa=0.2, fb=0.2, kind=\"control\", label=\"clip bits\\nper lane\", label_side=\"below\")\n",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ }
+]

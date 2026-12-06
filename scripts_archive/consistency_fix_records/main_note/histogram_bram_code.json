@@ -1,0 +1,20 @@
+[
+ {
+  "script": "scripts_archive/flow_main_b.py",
+  "old": "(\"hist\", 3, 0, \"Histogram\", [\"16k × 32 bit:\", \"15 BRAM36\"], \"memory\"),",
+  "new": "(\"hist\", 3, 0, \"Histogram\", [\"16k × 32 bit:\", \"16 BRAM36\"], \"memory\"),",
+  "why": "AMD UG473 v1.14: RAMB36E1 shapes p. 11 and Tables 1-13, 1-14 (p. 30); parity bits only at x9, x18, x36 (p. 12) and x72 (Table 1-14); 32-bit counters: at most 1,024 per BRAM36 in every shape"
+ },
+ {
+  "script": "scripts_archive/flow_main_b.py",
+  "old": "T* on the MHO900: 15 BRAM36 per 16k × 32-bit histogram\",",
+  "new": "T* on the MHO900: 16 BRAM36 per 16k × 32-bit histogram\",",
+  "why": "AMD UG473 v1.14: RAMB36E1 shapes p. 11 and Tables 1-13, 1-14 (p. 30); parity bits only at x9, x18, x36 (p. 12) and x72 (Table 1-14); 32-bit counters: at most 1,024 per BRAM36 in every shape"
+ },
+ {
+  "script": "scripts_archive/wishlist_numbers.py",
+  "old": "    print(f\"Eq. 46: 16,384 x 32 bit = {16384 * 32 / 36864:.1f} BRAM36\")\n",
+  "new": "    # Eq. 46 in primitives: in every shape a BRAM36 holds at most 1,024 counters of 32 bits, or 512 sums of\n    # 64 bits (UG473 v1.14, p. 11, p. 12 and Tables 1-13 and 1-14)\n    print(f\"Eq. 46: ceil(16,384 / 1024) x 32/32 = {math.ceil(16384 / 1024) * 32 // 32} BRAM36; \"\n          f\"bits alone {16384 * 32 / 36864:.1f}, not reachable\")\n    # split across shapes: 27 bits in 4K x 9 (4 primitives per 9 bits at 16k bins), 5 bits in 16K x 2, 16K x 2\n    # and 32K x 1 (one primitive each); no mix does better, since only 9-bit slices use the parity bits\n    print(f\"Eq. 46: split 27 + 5 bits -> {3 * math.ceil(16384 / 4096) + 3} BRAM36, the least possible\")\n    print(f\"Eq. 46: 1,024 sums of 64 bit -> {math.ceil(1024 / 1024) * 64 // 32} BRAM36 (Figure 99)\")\n",
+  "why": "AMD UG473 v1.14: RAMB36E1 shapes p. 11 and Tables 1-13, 1-14 (p. 30); parity bits only at x9, x18, x36 (p. 12) and x72 (Table 1-14); 32-bit counters: at most 1,024 per BRAM36 in every shape"
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "\"scope, fits at 56 % and 68 %\", verdict_kind=\"good\")",
+  "new": "\"scope, fits at 57 % and 68 %\", verdict_kind=\"good\")"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"cfd\", 1, 0, \"CFD\", [\"800 LUTs,\", \"8 DSP slices\"])",
+  "new": "d.block(\"cfd\", 1, 0, \"CFD\", [\"650 LUTs,\", \"8 DSP slices\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"mrg\", 4, 0, \"Merger\", [\"and time base:\", \"1,350 LUTs,\", \"2 BRAM36\"])",
+  "new": "d.block(\"mrg\", 4, 0, \"Merger\", [\"and time base:\", \"1,500 LUTs,\", \"2 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"p1\", 2, 1, \"Snippets\", [\"400 LUTs,\", \"2.5 BRAM36\"])",
+  "new": "d.block(\"p1\", 2, 1, \"Snippets\", [\"450 LUTs,\", \"2.5 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"hist\", 4, 1, \"Histograms\", [\"1,600 LUTs,\", \"13 BRAM36\"])",
+  "new": "d.block(\"hist\", 4, 1, \"Histograms\", [\"1,800 LUTs,\", \"13 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"cfd\", 1, 1, \"CFD\", [\"added in T2:\", \"800 LUTs,\", \"8 DSP slices\"])",
+  "new": "d.block(\"cfd\", 1, 1, \"CFD\", [\"added in T2:\", \"650 LUTs,\", \"8 DSP slices\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"mrg\", 3 + c, 1, \"Merger\", [\"and time base:\", \"1,350 LUTs,\", \"2 BRAM36\"])",
+  "new": "d.block(\"mrg\", 3 + c, 1, \"Merger\", [\"and time base:\", \"1,500 LUTs,\", \"2 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"p1\", 1 + c, 2, \"Snippets\", [\"400 LUTs,\", \"2.5 BRAM36\"])",
+  "new": "d.block(\"p1\", 1 + c, 2, \"Snippets\", [\"450 LUTs,\", \"2.5 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"hist\", 3 + c, 2, \"Histograms\", [\"1,600 LUTs,\", \"13 BRAM36\"])",
+  "new": "d.block(\"hist\", 3 + c, 2, \"Histograms\", [\"1,800 LUTs,\", \"13 BRAM36\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "histograms and snippets, at 76 % of the LUTs and \"",
+  "new": "histograms and snippets, at 77 % of the LUTs and \""
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "block RAM binds at 79 BRAM36 (83 %), LUTs at 77 %\"",
+  "new": "block RAM binds at 79 BRAM36 (83 %), LUTs at 78 %\""
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "verdict=\"Adopted: 1,350 LUTs, 2,100 flip-flops and 2 BRAM36; one tag per clock, i.e. 156 M tags/s\",",
+  "new": "verdict=\"Adopted: 1,500 LUTs, 2,300 flip-flops and 2 BRAM36; one tag per clock, i.e. 156 M tags/s\","
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"aux\", 2, 0, \"AUX OUT logic\", [\"coincidence\", \"pulse\"])",
+  "new": "d.block(\"aux\", 2, 0, \"AUX OUT logic\", [\"coincidence of\", \"16-bit counts,\", r\"$W$ = 0–255 clocks\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "def histograms():\n    d = Diagram(6, 3, cell_w=1.02, cell_h=0.70, gap_x=0.24, gap_y=0.36,\n                verdict=\"Adopted: 1,600 LUTs and 13 BRAM36; they see every detected event up to 156 M events/s\",\n                verdict_kind=\"good\")\n    d.block(\"mo\", 0, 0, \"Merger output\", [\"every tag,\", \"before the\", \"elastic FIFO\"], rowspan=3)\n    d.block(\"hs\", 1, 0, \"History\", [\"of 64 starts\"], role=\"memory\")\n    d.block(\"df\", 2, 0, \"Difference\", [\"58 bit\"])\n    d.block(\"bs\", 3, 0, \"Binning\", [\"shifter\"])\n    d.block(\"inc\", 4, 0, \"Increment\", [\"32 bit, with\", \"forwarding\"])\n    d.block(\"bins\", 5, 0, \"Bins\", [\"4,096 × 32 bit\", \"in each of\", \"three units\"], role=\"memory\")\n    d.block(\"rate\", 1, 1, \"Rate counters\", [])\n    d.block(\"host\", 5, 1, \"Host software\", [\"reads through\", \"the DMA\"], role=\"soft\")\n    d.block(\"aux\", 1, 2, \"AUX OUT logic\", [\"coincidences;\", \"in the merger\", \"block\"])\n    d.block(\"auxo\", 2, 2, \"AUX OUT\", [\"pulse\"], role=\"port\")\n    d.link(\"mo\", \"hs\", fb=0.5, fa=_fr(d, \"mo\", _cy(d, 0)))\n    for a, b in ((\"hs\", \"df\"), (\"df\", \"bs\"), (\"bs\", \"inc\")):\n        d.link(a, b)\n    d.link(\"inc\", \"bins\", both=True)\n    d.link(\"bins\", \"host\", sa=\"b\", sb=\"t\")\n    d.link(\"mo\", \"rate\", fa=_fr(d, \"mo\", _cy(d, 1)))\n    d.link(\"rate\", \"host\")\n    d.link(\"mo\", \"aux\", fa=_fr(d, \"mo\", _cy(d, 2)))\n    d.link(\"aux\", \"auxo\")\n    return d\n",
+  "new": "def histograms():\n    d = Diagram(6, 4, cell_w=1.02, cell_h=0.70, gap_x=0.24, gap_y=0.30,\n                verdict=\"Adopted: 1,800 LUTs and 13 BRAM36; they see every detected event up to 156 M events/s\",\n                verdict_kind=\"good\")\n    d.block(\"mo\", 0, 0, \"Merger output\", [\"every tag,\", \"before the\", \"elastic FIFO\"], rowspan=4)\n    d.block(\"ss\", 1, 0, \"Start–stop units\", [\"two: each stop with the latest\", \"start, held in a 58-bit register\"],\n            colspan=2)\n    d.block(\"cc\", 1, 1, \"Cross-correlation unit\", [\"each stop with every start in range,\",\n                                                   \"from a history of 64 starts; a pair\",\n                                                   \"walker behind a FIFO of 16 stops\"], colspan=2)\n    d.block(\"df\", 3, 0, \"Difference\", [\"58 bit, in\", \"each unit\"], rowspan=2)\n    d.block(\"bi\", 4, 0, \"Binning\", [r\"bins $2^{s}\\tau_0$,\", r\"$s$ = 0–15;\", \"32-bit increment\", \"with forwarding\"],\n            rowspan=2)\n    d.block(\"bins\", 5, 0, \"Bins\", [\"4,096 × 32 bit\", \"in each of\", \"three units\"], role=\"memory\", rowspan=2)\n    d.block(\"rate\", 1, 2, \"Rate counters\", [])\n    d.block(\"host\", 5, 2, \"Host software\", [\"reads through\", \"the DMA\"], role=\"soft\")\n    d.block(\"aux\", 1, 3, \"AUX OUT logic\", [r\"$W$ = 0–255 clocks\", \"counted with the\", \"merger block\"])\n    d.block(\"auxo\", 2, 3, \"AUX OUT\", [\"pulse\"], role=\"port\")\n    for r, k in enumerate((\"ss\", \"cc\", \"rate\", \"aux\")):\n        d.link(\"mo\", k, fa=_fr(d, \"mo\", _cy(d, r)))\n    d.link(\"ss\", \"df\", fb=_fr(d, \"df\", _cy(d, 0)))\n    d.link(\"cc\", \"df\", fb=_fr(d, \"df\", _cy(d, 1)))\n    d.link(\"df\", \"bi\")\n    d.link(\"bi\", \"bins\", both=True)\n    d.link(\"bins\", \"host\", sa=\"b\", sb=\"t\")\n    d.link(\"rate\", \"host\")\n    d.link(\"aux\", \"auxo\")\n    return d\n"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "verdict=\"Fits beside the scope (T1): 400 LUTs and 2.5 BRAM36, for selected events only\",",
+  "new": "verdict=\"Fits beside the scope (T1): 450 LUTs and 2.5 BRAM36, for selected events only\","
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"ro\", 3, 0, \"Read-out\", [\"16-bit samples:\", \"72 B or 264 B\", \"with the tag\"])",
+  "new": "d.block(\"ro\", 3, 0, \"Read-out\", [\"16-bit samples:\", \"72, 136 or 264 B\", \"with the tag\"])"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "    d.block(\"tag\", 1, 2, \"Main tag\", [\"snippet bit set\"])\n",
+  "new": "    d.block(\"tag\", 1, 2, \"Main tag\", [\"snippet bit set\", \"if both FIFOs\", \"have room\"])\n    d.block(\"drop\", 2, 2, \"No room\", [\"dropped, bit left\", \"clear; counted in\", \"the heartbeats\"])\n"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "    d.link(\"sel\", \"tag\", sa=\"b\", sb=\"t\", kind=\"control\")\n    return d\n",
+  "new": "    d.link(\"sel\", \"tag\", sa=\"b\", sb=\"t\", kind=\"control\")\n    dr = d.blocks[\"drop\"]\n    ym = sel.y - d.gy / 2\n    d.link(\"sel\", \"drop\", sa=\"b\", sb=\"t\", fa=0.85, kind=\"control\",\n           via=[(sel.x + 0.85 * sel.w, ym), (dr.x + dr.w / 2, ym)])\n    return d\n"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "cell_h=0.74, gap_x=0.24, gap_y=0.40, top_extra=0.26,\n                verdict=\"Optional: 800 LUTs, 600 flip-flops and 8 DSP slices, one multiplier per sample; T2 with it \"\n                        \"still fits\", verdict_kind=\"good\")",
+  "new": "cell_h=0.74, gap_x=0.24, gap_y=0.40, top_extra=0.26,\n                verdict=\"Optional: 650 LUTs, 1,000 flip-flops and 8 DSP slices, one multiplier per sample; T2 with it \"\n                        \"fits at 78 %\", verdict_kind=\"good\")"
+ },
+ {
+  "script": "scripts_archive/flow_tagging.py",
+  "old": "d.block(\"dly\", 1, 0, \"Delay select\", [\"eight of 16 : 1,\", r\"gives $v_{k-D}$\"])",
+  "new": "d.block(\"dly\", 1, 0, \"Delay lines\", [\"one per position,\", \"host-set tap,\", \"8 : 1 selection:\",\n                                        r\"$D$ = 1–16\"])"
+ },
+ {
+  "script": "scripts_archive/flow_ddc.py",
+  "old": "\"Fits: 79 % of the LUTs (36,718), at the edge; 43 DSP slices, 27 %; 72 BRAM36, 76 %\", \"good\")",
+  "new": "\"Tight: 80 % of the LUTs (37,118); 43 DSP slices, 27 %; 72 BRAM36, 76 %; fits at 73.5 % with the \"\n                      \"digitizer's adders in DSP slices\", \"limited\")"
+ }
+]

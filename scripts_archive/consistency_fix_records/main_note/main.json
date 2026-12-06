@@ -1,0 +1,326 @@
+[
+ {
+  "id": "M1",
+  "find": "| generator output; the DDS itself is in the FPGA (56-bit phase step at 156.25 MHz, 8192-sample wave RAM) | generator board traced in the hacking thread (Section 5.11); OOS drives it |",
+  "replace": "| generator output; the DDS itself is in the FPGA (phase step at 156.25 MHz with $2^{52}$ steps per cycle, written as 56 bits; 8192-sample wave RAM) | generator board traced in the hacking thread (Section 5.11); OOS drives it (dekajoule `docs/protocols/afg.md`, section 2) |",
+  "why": "dekajoule docs/protocols/afg.md (snapshot 81158008), Short answer and section 2.3: 'a 56-bit phase increment at a 156.25 MHz DDS clock (2^52 = one cycle)'; inc = trunc(f/156.25 MHz * 2^52), 'written as 56 bits'. hal/src/dho/afg.rs lines 52-70: increment() multiplies by 4,503,599,627,370,496 = 2^52; set_freq writes 0x3048 (bits 0-15), 0x304c (16-31), 0x3050 (32-47), 0x3054 (48-55, masked 0xff). Worked example afg.md section 9: 1 kHz -> 28823037615 = 1000/156.25e6 * 2^52. So the register is 56 bits wide but one cycle is 2^52: step = 156.25e6/2^52 = 3.47e-8 Hz, the value Section 5.9 gives; a true 56-bit cycle would give 2.2e-9 Hz, which no source supports."
+ },
+ {
+  "id": "M1",
+  "find": "- The frequency is a 56-bit phase increment at the 156.25 MHz DDS clock, and there is a 16-bit start phase.",
+  "replace": "- The frequency is a phase increment at the 156.25 MHz DDS clock, with $2^{52}$ to one table cycle, so one step is\n  $156.25\\ \\text{MHz}/2^{52} = 3.5\\times10^{-8}$ Hz. The register is 56 bits wide and is written in four pieces of\n  16, 16, 16 and 8 bits, low bits first (registers 0x3048–0x3054; `afg.md`, sections 2.2 and 2.3). There is also a\n  16-bit start phase.",
+  "why": "Same evidence as the table row: afg.md section 2.2 lists 0x3048/0x304c/0x3050/0x3054 = inc bits 0-15/16-31/32-47/48-55; section 2.3 gives the 2^52 cycle; hal/src/dho/afg.rs set_freq writes them low first. Arithmetic: 156.25e6 / 4.5036e15 = 3.47e-8 Hz -> 3.5e-8 Hz."
+ },
+ {
+  "id": "M1",
+  "find": "the 56-bit phase increment at 156.25 MHz and the amplitude and offset words;",
+  "replace": "the phase increment at 156.25 MHz, $2^{52}$ to a cycle and written as 56 bits, and the amplitude and offset words;",
+  "why": "Figure 28 caption follows the text of Section 5.4 (afg.md sections 2.2-2.3: 56-bit register, 2^52 per cycle)."
+ },
+ {
+  "id": "M1",
+  "find": "2. **A software-driven oscillator.** Rewriting the phase increment (six writes) retunes the DDS while the phase\n   accumulator keeps running, so the scope can run a slow digital PLL (Figure 30) that tracks a resonance or a drifting beat\n   note. The increment is written in 16-bit pieces. Unless the FPGA takes the new value only when the bank is\n   closed (unknown), the frequency is briefly wrong between the writes.",
+  "replace": "2. **A software-driven oscillator.** Rewriting the phase increment retunes the DDS while the phase accumulator keeps\n   running, so the scope can run a slow digital PLL (Figure 30) that tracks a resonance or a drifting beat note. An\n   update takes six writes: the bank select, the four pieces of the increment and the deselect (`afg.md`,\n   section 2.4). By Eq. (12) with $n_w = 6$ that is $1/(6 \\times 65\\ \\mu\\text{s}) \\approx 2.6$ kHz of updates with\n   today's write pause. Unless the FPGA takes the new value only when the bank is closed (unknown), the frequency is\n   briefly wrong between the writes.",
+  "why": "afg.md section 2.4: 'Set frequency (f, noise): B=1, 0x3048, 0x304c, 0x3050, 0x3054, B=0' = six 32-bit writes, of which four carry the increment (16, 16, 16 and 8 bits). So 'six writes' was right and '16-bit pieces' is right for three of the four; the caption's 'six 16-bit writes' is not. Update rate from the note's own Eq. (12) with n_w = 6 and t_w = 65 us: 1/(6 x 65e-6 s) = 2564 Hz ~ 2.6 kHz; this also replaces the caption's 'the note gives no update rate'."
+ },
+ {
+  "id": "M1",
+  "find": "rewrites the phase increment in six 16-bit writes while the DDS accumulator keeps running",
+  "replace": "rewrites the phase increment in six register writes, the bank select, four pieces of 16, 16, 16 and 8 bits and the deselect, while the DDS accumulator keeps running",
+  "why": "Figure 30 caption: afg.md section 2.4 (six writes, B=1 ... B=0) and section 2.2 (bits 0-15/16-31/32-47/48-55)."
+ },
+ {
+  "id": "M1",
+  "find": "the frequency is briefly wrong between the writes; the note gives no update rate. Script:",
+  "replace": "the frequency is briefly wrong between the writes. With today's write pause the six writes allow about 2.6 kHz of updates (Eq. 12). Script:",
+  "why": "Figure 30 caption: the rate now given in Section 5.4 item 2, Eq. (12) with n_w = 6: 1/(6 x 65 us) = 2.6 kHz."
+ },
+ {
+  "id": "M1",
+  "find": "for $B = 48$; the stock DDS, with $2^{52}$ steps per cycle, has $3.5\\times10^{-8}$ Hz. Two effects limit the purity\nof the sine. A table addressed by $P$ phase bits puts its truncation spurs at about $6.02\\,P$ dB below the carrier.",
+  "replace": "for $B = 48$; the stock DDS, with $2^{52}$ steps per cycle in a 56-bit register (`afg.md`, section 2.3), has\n$3.5\\times10^{-8}$ Hz. Two effects limit the purity of the sine. A table addressed by $P$ phase bits puts its\ntruncation spurs at about $6.02\\,P$ dB below the carrier.",
+  "why": "Section 5.9's value was already right (156.25e6/2^52 = 3.47e-8 Hz); the change adds the citation (afg.md section 2.3) and states the 56-bit register so that it matches Sections 2.2 and 5.4. The three lines are re-wrapped."
+ },
+ {
+  "id": "M2",
+  "find": "   load, and a power cycle brings back the stock system. On the DHO, the only routes are a flash write through the\n   boot monitor, where one malformed command erases the chip, or untested JTAG.",
+  "replace": "   load, and a power cycle brings back the stock system. On the DHO, an own image needs either a flash write through\n   the boot monitor, where one malformed command erases the chip, or JTAG, which loads it into the FPGA alone without\n   any flash write but needs a JTAG adapter on the board, as the maintainer uses it (Sections 5.3 and 6.3).",
+  "why": "OOS thread msg6412633 (dj2280, 25 Nov 2026, fetched 26 Nov): 'These are early experiments with test images, all loaded over JTAG into the FPGA only, without touching the flash'. Sections 5.3 and 6.3 already say so; 'untested' contradicts them. The MHO900's remaining advantage is that it needs neither flash write nor JTAG adapter."
+ },
+ {
+  "id": "M2",
+  "find": "**FPGA.** No post reports a custom bitstream, a decoded or modified stock bitstream, bitstream encryption, Project\nX-Ray, or pinout extraction. The only JTAG mention is a plan to check for \"JTAG pads\".",
+  "replace": "**FPGA.** Apart from the maintainer's own test images, loaded over JTAG and reported on 25 November (msg6412633;\nSection 6.3), no post reports a custom bitstream, a decoded or modified stock bitstream, bitstream encryption, Project\nX-Ray, or pinout extraction. The only other JTAG mention is a plan to check for \"JTAG pads\".",
+  "why": "Same JTAG inconsistency inside Section 6.1: msg6412633 (in this thread) reports own bitstreams loaded over JTAG, so 'no post reports a custom bitstream' and 'the only JTAG mention' no longer hold for the OOS thread. Added to item 2 because it states the same wrong fact; drop it if only Section 7.2 should change."
+ },
+ {
+  "id": "M3",
+  "find": "  - writes into the 512 MiB of DRAM that the stock image does not use, at the full ADC rate of 2.5 GB/s, with a\n    64 MiB capture of a test pattern coming back bit-exact;",
+  "replace": "  - writes at the full ADC rate of 2.5 GB/s into the 512 MiB of DRAM that the DHO900 carries beside the acquisition\n    chip and the stock image does not use, the two extra chips of Section 6.1, with a 64 MiB capture of a test\n    pattern coming back bit-exact;",
+  "why": "Sources (forum pages fetched 26 Nov 2026; GitHub API): msg6412633 (dj2280, DHO924S): 'The DHO900 has 512 MiB of DRAM on the FPGA side that the stock image doesn't use. An own image can write to it at the full ADC rate of 2.5 GB/s.' msg6410313 (fumingcaps): 'not the two DDR3 chips on the top tier models that are completely unused'; msg6410393 (dj2280): 'the 0.1.15 change only touches the acquisition memory behind the FPGA, not the two extra DDR3 chips on the bigger models. I'm aware of those and already working out possible uses'. DHO800 teardown msg4965292 (Azusa, 17 Jul 2023): one 4 Gbit GigaDevice DDR3L 'and the two empty dram for DHO900?'. Hacking thread msg5332838 (13 Feb 2024): a DHO914 has '3* K4B4G1646E-BYMA'; msg5413268 (26 Mar 2024): a DHO814 rebuilt as a DHO924 with three K4B4G1646E. msg5480500 (aXit, 2 May 2024): the DDR3L on bank 13 is behind a fabric controller, and 'The DHO800 unpopulated memory devices ... are specifically for the PS / ARM SoC part of the zynq chip'. dekajoule docs/protocols/fpga-image.md section 3.4: the stock FSBL sets up the PS DDR as 32 bit, DDR3-1066, 14 row/10 column/8 banks = 512 MiB, and the monitor runs in OCM and does not use it. Issue #532 (API, created 22 Nov): 'two more DDR3 chips beside the FPGA ... This is not the acquisition memory behind the FPGA (#488, and #530)'. Conclusion: the maintainer wrote to the DHO900's PS-side pair as the stock FSBL maps it (512 MiB), not to the acquisition chip, whose upper 256 MiB mirror the lower under the stock interface."
+ },
+ {
+  "id": "M3",
+  "find": "And the yottabyte copy of\n   the document doubts that the Zynq-side DDR is fitted on every board; without it, the monitor has to feed the\n   bitstream in pieces through on-chip memory.",
+  "replace": "And the Zynq-side DDR that\n   such a monitor would load bitstreams from is the pair of extra chips that only the DHO900 carries (Section 6.1);\n   on a DHO800 the monitor has to feed the bitstream in pieces through on-chip memory.",
+  "why": "The yottabyte copy of fpga-image.md calls PS DDR fitting 'open' (footprints empty on DHO800 boards, 'assumed to be the PS DDR, not checked against the board traces'). msg5480500 (aXit) matched them to the PS pins, msg4965292 shows them empty on a DHO800, msg5332838 shows them fitted on a DHO914, and msg6412633 reports the DHO900's 512 MiB used by an own image. So the doubt resolves by model."
+ },
+ {
+  "id": "M3",
+  "find": "No slot is known to be free, and without Zynq-side DDR the monitor has to feed the bitstream in pieces through on-chip memory.",
+  "replace": "No slot is known to be free, and on a DHO800, which lacks the Zynq-side DDR that the DHO900's two extra chips provide, the monitor has to feed the bitstream in pieces through on-chip memory.",
+  "why": "Figure 25 caption follows the Section 5.3 text (same evidence: msg4965292, msg5480500, msg5332838, msg6412633)."
+ },
+ {
+  "id": "M3",
+  "find": "writes at 2.5 GB/s into 512 MiB of DRAM that the stock image does not use, a first edge trigger",
+  "replace": "writes at 2.5 GB/s into the 512 MiB of the DHO900's two extra DRAM chips, which the stock image does not use, a first edge trigger",
+  "why": "Sources (forum pages fetched 26 Nov 2026; GitHub API): msg6412633 (dj2280, DHO924S): 'The DHO900 has 512 MiB of DRAM on the FPGA side that the stock image doesn't use. An own image can write to it at the full ADC rate of 2.5 GB/s.' msg6410313 (fumingcaps): 'not the two DDR3 chips on the top tier models that are completely unused'; msg6410393 (dj2280): 'the 0.1.15 change only touches the acquisition memory behind the FPGA, not the two extra DDR3 chips on the bigger models. I'm aware of those and already working out possible uses'. DHO800 teardown msg4965292 (Azusa, 17 Jul 2023): one 4 Gbit GigaDevice DDR3L 'and the two empty dram for DHO900?'. Hacking thread msg5332838 (13 Feb 2024): a DHO914 has '3* K4B4G1646E-BYMA'; msg5413268 (26 Mar 2024): a DHO814 rebuilt as a DHO924 with three K4B4G1646E. msg5480500 (aXit, 2 May 2024): the DDR3L on bank 13 is behind a fabric controller, and 'The DHO800 unpopulated memory devices ... are specifically for the PS / ARM SoC part of the zynq chip'. dekajoule docs/protocols/fpga-image.md section 3.4: the stock FSBL sets up the PS DDR as 32 bit, DDR3-1066, 14 row/10 column/8 banks = 512 MiB, and the monitor runs in OCM and does not use it. Issue #532 (API, created 22 Nov): 'two more DDR3 chips beside the FPGA ... This is not the acquisition memory behind the FPGA (#488, and #530)'. Conclusion: the maintainer wrote to the DHO900's PS-side pair as the stock FSBL maps it (512 MiB), not to the acquisition chip, whose upper 256 MiB mirror the lower under the stock interface."
+ },
+ {
+  "id": "M3",
+  "find": "Which DRAM the 512 MiB are is not fully clear in the note (Sections 5.5 and 6.1). Script:",
+  "replace": "These 512 MiB sit on the Zynq processing system's DDR interface, apart from the acquisition chip (Section 6.1). Script:",
+  "why": "Figure 20 caption: the open point is settled by msg6412633 together with msg6410393, msg5480500 and fpga-image.md section 3.4 (see the first M3 entry)."
+ },
+ {
+  "id": "M3",
+  "find": "For Linux scheduling latencies of 10 ms or more, the FIFO belongs in the FPGA-side DDR3. Its 512 MiB, per the OOS\n0.1.15 measurement, buffers $512\\ \\text{MiB} / 312.5\\ \\text{MB/s} \\approx 1.7$ s. A non-repeating sequence of up to\nabout 1.7 s, i.e. $2.7 \\times 10^{8}$ samples, could even be preloaded and played without streaming at all (Figure 34). The DDR3\nis shared with acquisition if both run at once, so the memory bandwidth budget has to include both. The FIFO has to",
+  "replace": "For Linux scheduling latencies of 10 ms or more, the FIFO belongs in DRAM on the FPGA side. The S models are DHO900\nmodels, which carry two DDR3 chips beside the acquisition chip; the stock image leaves them unused, and the\nmaintainer's own image wrote their 512 MiB at 2.5 GB/s (Section 6.1). They buffer\n$512\\ \\text{MiB} / 312.5\\ \\text{MB/s} = 536.9\\ \\text{MB} / 312.5\\ \\text{MB/s} \\approx 1.7$ s. A non-repeating\nsequence of up to about 1.7 s, i.e. $2.7 \\times 10^{8}$ samples, could even be preloaded and played without streaming\nat all (Figure 34). The acquisition chip also holds 512 MiB, but the stock memory interface reaches only 256 MiB of\nit, 0.86 s at this rate (Section 6.1). If acquisition writes into the same memory as the FIFO, as the maintainer's\nring buffer does, the memory bandwidth budget has to include both. The FIFO has to",
+  "why": "The 0.1.15 '512 MiB' was the acquisition chip, whose upper half mirrors the lower (msg6410313; #533; dekajoule horizontal-config.md 1.8), so it cannot be the source. The usable 512 MiB on an S model is the PS-side pair (msg6412633; DHO914S/DHO924S are DHO900 models: DHO900 data sheet DSA37101-1110 p. 23 note [7]). Arithmetic: 512 MiB = 536,870,912 B; 536.87e6/312.5e6 = 1.718 s ~ 1.7 s; samples 536,870,912/2 = 2.68e8 ~ 2.7e8. Acquisition chip under the stock interface: 256 MiB = 268,435,456 B; /312.5e6 = 0.859 s ~ 0.86 s. The ring buffer 'in that memory' is from msg6412633."
+ },
+ {
+  "id": "M3",
+  "find": "so longer Linux latencies need the FIFO in the FPGA-side DDR3, unless the driver keeps its transfers queued ahead;",
+  "replace": "so longer Linux latencies need the FIFO in the FPGA-side DDR3, where the 512 MiB of the DHO900's two extra chips, which every S model carries, last 1.7 s, unless the driver keeps its transfers queued ahead;",
+  "why": "Figure 33 caption follows Section 5.5 (512 MiB / 312.5 MB/s = 1.7 s in the PS-side pair; see the M3 entry for Section 5.5)."
+ },
+ {
+  "id": "M3",
+  "find": "The DAC's pins and clock routing are unknown and the host-to-card rate needs a test design; the note sizes the DDR3 FIFO from a 512 MiB measurement that Section 6.1 reports as a mirror, so the figure gives no size. Script:",
+  "replace": "The DAC's pins and clock routing are unknown and the host-to-card rate needs a test design. Script:",
+  "why": "Figure 33 caption: the size question is settled (see the previous entry), so the sentence about the mirror goes."
+ },
+ {
+  "id": "M3",
+  "find": "The note gives up to about 1.7 s for 512 MiB, from the OOS 0.1.15 measurement whose upper half Section 6.1 reports as a mirror, so the figure gives no length. Script:",
+  "replace": "The 512 MiB of the DHO900's two extra DDR3 chips, which every S model carries, hold up to about 1.7 s, $2.7 \\times 10^{8}$ samples. Script:",
+  "why": "Figure 34 caption: 536.87e6 B / 312.5e6 B/s = 1.72 s; 536.87e6/2 = 2.68e8 samples; memory per msg6412633."
+ },
+ {
+  "id": "M3",
+  "find": "| 512 MiB of unused DRAM written at 2.5 GB/s; 64 MiB captured bit-exact |",
+  "replace": "| 512 MiB of DRAM unused by the stock image, the DHO900's two extra chips, written at 2.5 GB/s; 64 MiB captured bit-exact |",
+  "why": "Sources (forum pages fetched 26 Nov 2026; GitHub API): msg6412633 (dj2280, DHO924S): 'The DHO900 has 512 MiB of DRAM on the FPGA side that the stock image doesn't use. An own image can write to it at the full ADC rate of 2.5 GB/s.' msg6410313 (fumingcaps): 'not the two DDR3 chips on the top tier models that are completely unused'; msg6410393 (dj2280): 'the 0.1.15 change only touches the acquisition memory behind the FPGA, not the two extra DDR3 chips on the bigger models. I'm aware of those and already working out possible uses'. DHO800 teardown msg4965292 (Azusa, 17 Jul 2023): one 4 Gbit GigaDevice DDR3L 'and the two empty dram for DHO900?'. Hacking thread msg5332838 (13 Feb 2024): a DHO914 has '3* K4B4G1646E-BYMA'; msg5413268 (26 Mar 2024): a DHO814 rebuilt as a DHO924 with three K4B4G1646E. msg5480500 (aXit, 2 May 2024): the DDR3L on bank 13 is behind a fabric controller, and 'The DHO800 unpopulated memory devices ... are specifically for the PS / ARM SoC part of the zynq chip'. dekajoule docs/protocols/fpga-image.md section 3.4: the stock FSBL sets up the PS DDR as 32 bit, DDR3-1066, 14 row/10 column/8 banks = 512 MiB, and the monitor runs in OCM and does not use it. Issue #532 (API, created 22 Nov): 'two more DDR3 chips beside the FPGA ... This is not the acquisition memory behind the FPGA (#488, and #530)'. Conclusion: the maintainer wrote to the DHO900's PS-side pair as the stock FSBL maps it (512 MiB), not to the acquisition chip, whose upper 256 MiB mirror the lower under the stock interface. The derived column (26.8 ms, 215 ms) is unchanged: 67.1e6/2.5e9 = 26.8 ms, 536.9e6/2.5e9 = 215 ms."
+ },
+ {
+  "id": "M3",
+  "find": "- *DDR3 controllers.* AMD's DS176 gives 14,016 LUTs and 9,019 flip-flops for a 72-bit DDR3 controller. A user report\n  puts a ×16 controller at about 14 % of an XC7S50, i.e. 4,560 LUTs. The ×32 controller for the two extra chips is\n  interpolated in data width, giving about 7,300 LUTs.",
+  "replace": "- *DDR3 memories.* AMD's DS176 gives 14,016 LUTs and 9,019 flip-flops for a 72-bit DDR3 controller. A user report\n  puts a ×16 controller at about 14 % of an XC7S50, i.e. 4,560 LUTs, for the acquisition chip. The DHO900's two extra\n  chips hang on the processing system's own 32-bit DDR interface, whose controller sits in the processing system with\n  dedicated I/Os and shares the memory with the fabric through four high-performance AXI ports (DS190 v1.11.1,\n  pp. 8 and 12; Section 6.1). An own image therefore needs no controller for them in the fabric, only write and read\n  paths to those ports. What these paths cost has not been estimated; the budget holds their place with the\n  7,300 LUTs that a ×32 fabric controller would take, interpolated in data width.",
+  "why": "msg5480500 (aXit): the empty sites are 'specifically for the PS / ARM SoC part of the zynq chip'; fpga-image.md 3.4: the FSBL configures the PS DDR controller for 32 bit. DS190 v1.11.1 p. 8: the PS's DDR controller has 'its own set of dedicated I/Os' and 'enables the processing system and the programmable logic to have shared access'; p. 12: 'The high-performance AXI ports provide access from the PL to DDR and OCM in the PS.' A fabric ×32 MIG for these chips is therefore not possible. No source gives the LUT cost of the HP-port paths, so no number is invented: the 7,300 LUTs (4,564 + 16/56 x (14,016 - 4,564) = 7,265) stay as a placeholder and every table and Figure 64 keep their values."
+ },
+ {
+  "id": "M3",
+  "find": "a ×16 DDR3 controller of about 4,560 LUTs and a ×32 controller of about 7,300 LUTs for the two extra DRAM chips.",
+  "replace": "a ×16 DDR3 controller of about 4,560 LUTs for the acquisition chip, and 7,300 LUTs, the size of a ×32 fabric controller, held for the path through the processing system to the DHO900's two extra DRAM chips.",
+  "why": "Figure 55 caption follows the Section 5.8 bullet (DS190 pp. 8 and 12; msg5480500)."
+ },
+ {
+  "id": "M3",
+  "find": "| Scope image (PCIe ×4, both DDR3 controllers, ADC, trigger, generator) |",
+  "replace": "| Scope image (PCIe ×4, both DDR3 memories, ADC, trigger, generator) |",
+  "why": "The second memory is served by the PS's own controller (see the 'DDR3 memories' entry); numbers unchanged."
+ },
+ {
+  "id": "M3",
+  "find": "stock image drives only one of the two DDR3 controllers counted here;",
+  "replace": "stock image uses only one of the two DDR3 memories counted here;",
+  "why": "Same wording change; the stock image uses only the acquisition chip (msg6410313, msg6412633)."
+ },
+ {
+  "id": "M3",
+  "find": "Unlike the scope image above, the scope part leaves out the controller for\nthe two extra DRAM chips.",
+  "replace": "Unlike the scope image above, the scope part leaves out the path to\nthe two extra DRAM chips.",
+  "why": "Same wording change (no fabric controller for the PS-side pair)."
+ },
+ {
+  "id": "M3",
+  "find": "fumingcaps also pointed to two further DDR3 chips on the larger models that no\n  firmware uses. The maintainer has since written to them with an own test image (Section 6.3).",
+  "replace": "fumingcaps also pointed to two further DDR3 chips on the larger models that no\n  firmware uses, and the maintainer confirmed them as a memory apart from the acquisition chip (msg6410393). They are\n  the DHO900's: a DHO800 has two empty sites there, wired to the Zynq's processing system and its built-in DDR\n  controller, and a DHO914 carries three DDR3L chips (Section 6.2). The stock boot loader sets that interface up as\n  32-bit DDR3-1066 with 14 row bits, i.e. 512 MiB, and the stock image does not use it (dekajoule\n  `docs/protocols/fpga-image.md`, short answer item 2 and section 3.4). These are the 512 MiB that the maintainer's\n  own test image wrote at 2.5 GB/s (Section 6.3). That rate fits the 32-bit bus, whose peak is\n  $2 \\times 533.3\\ \\text{MHz} \\times 4\\ \\text{B} = 4.27$ GB/s, and exceeds the\n  $2 \\times 600\\ \\text{MHz} \\times 2\\ \\text{B} = 2.4$ GB/s of the ×16 acquisition chip at the stock image's clock.\n  The chips reported are 4 Gbit parts, so the pair holds 1 GiB, within the 1 GB that the processing system's\n  controller addresses (DS190 v1.11.1, p. 8); whether an own boot image can reach more than the stock 512 MiB has\n  not been tried.",
+  "why": "Sources (forum pages fetched 26 Nov 2026; GitHub API): msg6412633 (dj2280, DHO924S): 'The DHO900 has 512 MiB of DRAM on the FPGA side that the stock image doesn't use. An own image can write to it at the full ADC rate of 2.5 GB/s.' msg6410313 (fumingcaps): 'not the two DDR3 chips on the top tier models that are completely unused'; msg6410393 (dj2280): 'the 0.1.15 change only touches the acquisition memory behind the FPGA, not the two extra DDR3 chips on the bigger models. I'm aware of those and already working out possible uses'. DHO800 teardown msg4965292 (Azusa, 17 Jul 2023): one 4 Gbit GigaDevice DDR3L 'and the two empty dram for DHO900?'. Hacking thread msg5332838 (13 Feb 2024): a DHO914 has '3* K4B4G1646E-BYMA'; msg5413268 (26 Mar 2024): a DHO814 rebuilt as a DHO924 with three K4B4G1646E. msg5480500 (aXit, 2 May 2024): the DDR3L on bank 13 is behind a fabric controller, and 'The DHO800 unpopulated memory devices ... are specifically for the PS / ARM SoC part of the zynq chip'. dekajoule docs/protocols/fpga-image.md section 3.4: the stock FSBL sets up the PS DDR as 32 bit, DDR3-1066, 14 row/10 column/8 banks = 512 MiB, and the monitor runs in OCM and does not use it. Issue #532 (API, created 22 Nov): 'two more DDR3 chips beside the FPGA ... This is not the acquisition memory behind the FPGA (#488, and #530)'. Conclusion: the maintainer wrote to the DHO900's PS-side pair as the stock FSBL maps it (512 MiB), not to the acquisition chip, whose upper 256 MiB mirror the lower under the stock interface. Arithmetic: PS bus 2 x 533.3e6 x 4 B = 4.27e9 B/s (fpga-image.md 3.1/3.4: DDR_3x 533.3 MHz, 32 bit); acquisition chip 2 x 600e6 x 2 B = 2.4e9 B/s (600 MHz per fumingcaps msg6404027, as in Section 6.1; x16 per dekajoule docs/hardware/datasheets.md and the 22-pin interface of msg6410313). Capacity: 2 x 4 Gbit = 8 Gbit = 1 GiB (K4B4G1646E, msg5332838/msg5413268); DS190 p. 8: '1 GB address space using a single rank'."
+ },
+ {
+  "id": "M3",
+  "find": "- **Parts and architecture.** The teardown thread identified the parts in July 2023: the XC7Z015, one 4 Gbit DDR3L\n  with two empty DRAM sites, and the RT8847IQ, the same ADC as in the DHO1000/4000 (Azusa, teardown thread\n  msg4965292 and msg4965307). EEVblog's HDO4000 teardown photo shows two chips marked RT8847IQ on that board",
+  "replace": "- **Parts and architecture.** The teardown thread identified the parts of a DHO800 in July 2023: the XC7Z015, one\n  4 Gbit DDR3L with two empty DRAM sites, which the poster guessed were for the DHO900, and the RT8847IQ, the same\n  ADC as in the DHO1000/4000 (Azusa, teardown thread msg4965292 and msg4965307). On the DHO900 the sites are filled:\n  a DHO914 carries three DDR3L chips, all K4B4G1646E (hacking thread msg5332838, February 2024), and a DHO814\n  rebuilt as a DHO924 received three K4B4G1646E among its added parts (msg5413268, March 2024). EEVblog's HDO4000\n  teardown photo shows two chips marked RT8847IQ on that board",
+  "why": "msg4965292 (thread 'Rigol's New DHO800 Oscilloscope unbox & teardown', 17 Jul 2023): 'a 4Gbits ddr3l dram from gigadevice,and the two empty dram for DHO900?'. msg5332838 (13 Feb 2024): DHO914 'yes, 3* K4B4G1646E-BYMA'. msg5413268 (26 Mar 2024): DHO814 upgraded 'to DHO924 ... The memory chips installed were all three identical K4B4G1646E', list '3x K4B4G1646E-BMA'. The rest of the bullet is re-wrapped unchanged."
+ },
+ {
+  "id": "M3",
+  "find": "  - an unpopulated DRAM site seems to belong to the processing system.",
+  "replace": "  - the DHO800's unpopulated memory sites belong to the processing system, which therefore has no DDR memory on\n    that model.",
+  "why": "msg5480500 (aXit, 2 May 2024): 'The DHO800 unpopulated memory devices (orange) are specifically for the PS / ARM SoC part of the zynq chip' and 'there's no system memory on the DHO800 series'. The note's 'seems to' and the singular 'site' understate the post."
+ },
+ {
+  "id": "M3",
+  "find": "- **Memory:** the DHO900's 512 MiB of FPGA-side DRAM that the stock image does not use takes writes at the full ADC\n  rate of 2.5 GB/s. A 64 MiB capture of a test pattern came back bit-exact.",
+  "replace": "- **Memory:** the DHO900's 512 MiB of FPGA-side DRAM that the stock image does not use takes writes at the full ADC\n  rate of 2.5 GB/s. A 64 MiB capture of a test pattern came back bit-exact. This memory is the pair of extra DDR3\n  chips on the processing system's DDR interface, not the acquisition chip (Section 6.1).",
+  "why": "Sources (forum pages fetched 26 Nov 2026; GitHub API): msg6412633 (dj2280, DHO924S): 'The DHO900 has 512 MiB of DRAM on the FPGA side that the stock image doesn't use. An own image can write to it at the full ADC rate of 2.5 GB/s.' msg6410313 (fumingcaps): 'not the two DDR3 chips on the top tier models that are completely unused'; msg6410393 (dj2280): 'the 0.1.15 change only touches the acquisition memory behind the FPGA, not the two extra DDR3 chips on the bigger models. I'm aware of those and already working out possible uses'. DHO800 teardown msg4965292 (Azusa, 17 Jul 2023): one 4 Gbit GigaDevice DDR3L 'and the two empty dram for DHO900?'. Hacking thread msg5332838 (13 Feb 2024): a DHO914 has '3* K4B4G1646E-BYMA'; msg5413268 (26 Mar 2024): a DHO814 rebuilt as a DHO924 with three K4B4G1646E. msg5480500 (aXit, 2 May 2024): the DDR3L on bank 13 is behind a fabric controller, and 'The DHO800 unpopulated memory devices ... are specifically for the PS / ARM SoC part of the zynq chip'. dekajoule docs/protocols/fpga-image.md section 3.4: the stock FSBL sets up the PS DDR as 32 bit, DDR3-1066, 14 row/10 column/8 banks = 512 MiB, and the monitor runs in OCM and does not use it. Issue #532 (API, created 22 Nov): 'two more DDR3 chips beside the FPGA ... This is not the acquisition memory behind the FPGA (#488, and #530)'. Conclusion: the maintainer wrote to the DHO900's PS-side pair as the stock FSBL maps it (512 MiB), not to the acquisition chip, whose upper 256 MiB mirror the lower under the stock interface."
+ },
+ {
+  "id": "M3",
+  "find": "It first asks which models carry them and how\n  they are wired. The MHO900 acquisition preview, pull request #575, carries the label \"hold\" and waits for the\n  maintainer.",
+  "replace": "It first asks which models carry them and how\n  they are wired. The posts of Section 6.2 answer both: the DHO900 models carry them, on the processing system's DDR\n  interface. The MHO900 acquisition preview, pull request #575, carries the label \"hold\" and waits for the\n  maintainer.",
+  "why": "Issue #532 (GitHub API, created 2026-11-22, no comments): 'Before anything else: which models have the chips fitted (not yet verified on hardware); how they are wired to the FPGA.' Answered by msg4965292, msg5332838, msg5413268 (models) and msg5480500 (PS side). Not archived in sources/; fetched on 26 Nov."
+ },
+ {
+  "id": "M4",
+  "find": "**What remains unknown:** the FPGA pins and the clock routing of the DAC, whether four PCIe lanes are routed, and\nthe actual host-to-card rate of the RK3399 root complex with a streaming driver. The first two can be read from the\nunencrypted stock bitstream with a suitable bitstream database. The third needs a test design.",
+  "replace": "**What remains unknown:** the FPGA pins and the clock routing of the DAC, and the actual host-to-card rate of the\nRK3399 root complex with a streaming driver. The first can be read from the unencrypted stock bitstream once a\nbitstream database for the XC7Z015 exists (Section 5.6). The second needs a test design. The four lanes it can use\nare wired: an own image trained Gen2 ×4 and streamed 752 MiB/s card-to-host (msg6412633).",
+  "why": "msg6412633: 'With all four lanes (the board connects two more than stock uses), it reached Gen2 x4 and 752 MiB/s.' Sections 5.3, 5.5 (earlier paragraph) and 6.3 already report it, so the lane routing is no longer unknown. Section 5.6: no XC7Z015 database in openXC7 or F4PGA, hence 'once ... exists'."
+ },
+ {
+  "id": "M5",
+  "find": "Reading it requires a bitstream database for the\n  XC7Z015 die of the Project X-Ray kind; I have not checked whether one exists. Tracing a BGA board by hand is not\n  realistic.",
+  "replace": "Reading it requires a bitstream database for the\n  XC7Z015 of the Project X-Ray kind. Neither the openXC7 nor the F4PGA database covers the part, and producing one\n  means running Project X-Ray's fuzzers with Vivado (Section 5.6). Tracing a BGA board by hand is not realistic.",
+  "why": "Section 5.6 (table read from the two repositories on 2026-11-22): openXC7 zynq7 covers 7z007s, 7z010, 7z020, 7z030, 7z035, 7z045, 7z100; F4PGA 7z010, 7z020; no XC7Z015. Also removes the first person."
+ },
+ {
+  "id": "M6",
+  "find": "dekajoule/oos has started a port to the\nMHO900 series: the `mho-dev-1` to `mho-dev-7` tags boot and reach the FPGA and both ADCs, but have no acquisition yet.",
+  "replace": "dekajoule/oos is porting OOS to the\nMHO900 series. Its test builds `mho-dev-1` to `mho-dev-7` boot and reach the FPGA and both ADCs. From `mho-dev-14`\non, the board measures, started by replaying each unit's own recording of the stock system's cold start, and by\n`mho-dev-53` (24 November) several channels, peak detect, the logic analyser and both generators work on owners'\nunits. The JESD204 link and the ADC set-up are replayed rather than understood (Sections 6.3 and 7.1).",
+  "why": "Section 7.1, 'State of the port' and the 2026-11-24 list (mho-dev-31 to mho-dev-53: several channels, offset, AC/GND, bandwidth limit, 50 ohm, peak detect, memory depths, counter, roll, LA, both generators, verified on owners' units); Section 6.3: first measurement 2026-11-22 (issue #4), mho-dev-29 one channel at every recorded scale. Section 9: mho-dev-53 dated 2026-11-24 22:06 +0100."
+ },
+ {
+  "id": "M6",
+  "find": "- **The MHO900 port** (dekajoule `mho-dev-*` tags, issues #4, #248, #491): the JESD204 link, the first record, the\n  measured read rate over ×4, the identity of the \"FMK230T\" part and its tools, and anything on the Bode block at\n  0x5000 (Section 7).",
+  "replace": "- **The MHO900 port** (dekajoule `mho-dev-*` tags, issues #4, #248, #491, pull request #575): the JESD204 link and the\n  ADC set-up, which are replayed rather than understood, the ADC alignment measured at each start, the measured read\n  rate over ×4, the identity of the \"FMK230T\" part and its tools, and anything on the Bode block at 0x5000\n  (Section 7).",
+  "why": "Section 8 still watched for 'the first record', which Sections 6.3 and 7.1 report (2026-11-22 onwards). The open points are those of Section 7.1: the XOR mask of the JESD204/ADC set-up and the per-start ADC alignment (0x1020). Same wrong fact as Section 2.1, so included in item 6."
+ },
+ {
+  "id": "M7",
+  "find": "Or it can come from the trigger timestamps of segmented memory, once those\nare verified, which would allow phase-continuous stitching of short segments (Figure 17).",
+  "replace": "Or it can come from the trigger timestamps of segmented memory,\nwhich count in 0.8 ns steps and are verified on the yottabyte unit (Section 2.3, item 7). They place every short\nsegment on one time axis, so that its phase follows from its time stamp and short segments can be stitched\nphase-continuously (Figure 17). One step of 0.8 ns is $360° \\times 1\\ \\text{MHz} \\times 0.8\\ \\text{ns} = 0.29°$ of\na 1 MHz reference.",
+  "why": "yottabyte docs/fork/specs/03-segmented-timestamps.md section 8 (unit 2026-11-13): 'the latch counts 0.8 ns ... the header stamp of segment k is the latch of segment k - 1 ... the unit captured all segments at N = 10, 100 and 1000 ... The steps were 1.000 ms'; yottabyte docs/hardware/fpga.md: '1 ms trigger spacing read as 1 250 000 ticks', 'Verified on the unit'. Arithmetic: 360 x 1e6 x 0.8e-9 = 0.288 deg."
+ },
+ {
+  "id": "M7",
+  "find": "which would allow phase-continuous stitching of short segments. Section 5.1 makes this conditional on the time stamps being verified, while Section 2.3 reports the 48-bit time stamp as verified on the yottabyte unit. Script:",
+  "replace": "which count in 0.8 ns steps and are verified on the yottabyte unit (Section 2.3, item 7), so that short segments can be stitched phase-continuously. Script:",
+  "why": "Figure 17 caption follows the Section 5.1 text (03-segmented-timestamps.md section 8)."
+ },
+ {
+  "id": "M7",
+  "find": "- **Hardware tests of the stock FPGA units:** the Bode I/Q unit (`09-bode-iq.md`), the position of the FIR relative\n  to the decimator (`02-hires-fir.md`, test 4), hardware averaging (`01-hw-averaging.md`) and segmented memory with\n  timestamps (`03-segmented-timestamps.md`). The yottabyte tree tracks the verification of FPGA units in its issue #121.",
+  "replace": "- **Hardware tests of the stock FPGA units:** the Bode I/Q unit (`09-bode-iq.md`), the position of the FIR relative\n  to the decimator (`02-hires-fir.md`, test 4) and hardware averaging (`01-hw-averaging.md`). Segmented memory with\n  timestamps (`03-segmented-timestamps.md`) works on the yottabyte unit (its section 8; Section 2.3, item 7). The\n  yottabyte tree tracks the verification of FPGA units in its issue #121.",
+  "why": "Section 8 listed the segmented time stamps among open hardware tests, the same conditional as Section 5.1; the spec's section 8 reports them run on the unit on 2026-11-13."
+ },
+ {
+  "id": "M8",
+  "find": "   with today's write pause. Without the pause, the limit is the raw MMIO write time and the settling of the control\n   DAC, neither of which is measured. The output gear must not change, because relay switching glitches and needs\n   3 ms. This is enough for an $X$ output, or a slow servo (temperature, piezo drift; Figure 29), driven from the I/Q unit's\n   roughly 1 kHz readings or from the software lock-in. It is not enough for a fast lock such as Pound–Drever–Hall.",
+  "replace": "   with today's write pause. The output cannot follow at that rate. The offset word sets the control voltage\n   `Offsets` on the generator board's connector J1; OOS computes it with a factor of 0.11 instead of 1.1 when the ×10\n   stage after the injection is in the path (`afg.md`, section 4.2). That voltage passes the offset injection of\n   Section 5.11 (item 7), whose feedback pole at 3.96 Hz limits the output to about 4 Hz. A step of the word appears\n   within about a millisecond at a fifth of its size, since U7's gain well above that pole is one instead of 5.02,\n   and the rest follows with the time constant $40.2\\ \\text{k}\\Omega \\times 1\\ \\mu\\text{F} = 40$ ms. The output gear\n   must not change, because relay switching glitches and needs 3 ms. With the stock FPGA this output suits static\n   offsets and levels that change slowly against 40 ms, such as a temperature set point (Figure 29) or an $X$ output\n   with a time constant long against 40 ms, driven from the I/Q unit's readings or from the software lock-in. It is\n   too slow for faster outputs and for a lock such as Pound–Drever–Hall. With own gateware the DAC codes carry such\n   signals at full speed, and the offset path is best left to static offsets (Section 5.11).",
+  "why": "Does the word drive that path? afg.md 4.2: 'The x10 stage sits after the offset injection: with bit 2 set the offset DAC is scaled by 0.11 instead of 1.1'; 5.2: offset_code from O' x (h ? 0.11 : 1.1); the generator board has one offset input, J1 pin 28 'Offsets' (AFG_DHO914S_V2.pdf). So yes. Circuit read from AFG_DHO914S_V2.pdf: R38 1 k and C62 1 uF at U7's + inputs; U7.1/U7.2 TP1282 non-inverting with R39/R40 10 k to ground, R41/R42 40.2 k and C63/C64 1 uF in feedback; R43/R44 10 ohm each into C65 10 uF + C66 1 uF; R45 10 + R46 249 ohm to the node. Arithmetic: DC gain 1 + 40.2/10 = 5.02; feedback pole 1/(2 pi x 40.2e3 x 1e-6) = 3.96 Hz, zero at 5.02 x 3.96 = 19.9 Hz (gain -> 1 above it); input RC 1/(2 pi x 1e3 x 1e-6) = 159 Hz; smoothing 1/(2 pi x 5 x 11e-6) = 2.89 kHz. -3 dB of the whole path ~4.1 Hz; step: 1/5.02 = 20 % at once (settling with the 1 ms input RC), the rest with tau = R41 x C63 = 40.2 ms. Eq. (12)'s 5 kHz is the update rate only. The 'raw MMIO write time' sentence is dropped because the analog path, not the write rate, sets the bandwidth."
+ },
+ {
+  "id": "M8",
+  "find": "which gives about 5 kHz with today's write pause (Eq. 12); in DC mode the output spans ±2 V on the offset-only gear or ±5 V on the high gear, and the gear must not change, because relay switching glitches and needs 3 ms. The note finds it enough for an $X$ output or a slow servo, but not for a fast lock such as Pound–Drever–Hall. Sections 5.9 and 5.11 put a 4 Hz pole in the analog offset path; the note does not say whether that limits this output, so the figure leaves it out. Script:",
+  "replace": "which gives about 5 kHz of updates with today's write pause (Eq. 12). The word sets the generator board's `Offsets` voltage, and the offset injection's feedback pole at 3.96 Hz limits the output to about 4 Hz: a step appears at once at a fifth of its size and settles with a 40 ms time constant (Section 5.11). In DC mode the output spans ±2 V on the offset-only gear or ±5 V on the high gear, and the gear must not change, because relay switching glitches and needs 3 ms. It suits static offsets and slowly changing levels such as a temperature set point, not faster outputs or a lock such as Pound–Drever–Hall. Script:",
+  "why": "Figure 29 caption follows the new Section 5.4 item 1 (same circuit values and arithmetic)."
+ },
+ {
+  "id": "M8",
+  "find": "7. **The offset injection.** The `Offsets` voltage is filtered and amplified 5.02 times by both halves of a second\n   TP1282 working in parallel (U7). Their feedback capacitors put a pole at 4 Hz. The result is smoothed by 11 µF\n   behind 5 Ω and fed through 259 Ω (R45 + R46) into the node after the attenuators.",
+  "replace": "7. **The offset injection.** The `Offsets` voltage passes a low-pass of 1 kΩ and 1 µF (R38, C62), with its corner at\n   $1/(2\\pi \\times 1\\ \\text{k}\\Omega \\times 1\\ \\mu\\text{F}) = 159$ Hz, and is amplified $1 + 40.2/10 = 5.02$ times by\n   both halves of a second TP1282 working in parallel (U7). Their feedback capacitors of 1 µF across 40.2 kΩ put a\n   pole at $1/(2\\pi \\times 40.2\\ \\text{k}\\Omega \\times 1\\ \\mu\\text{F}) = 3.96$ Hz, above which the gain falls from\n   5.02 towards one. The result is smoothed by 11 µF behind 5 Ω, a corner at\n   $1/(2\\pi \\times 5\\ \\Omega \\times 11\\ \\mu\\text{F}) = 2.9$ kHz, and fed through 259 Ω (R45 + R46) into the node\n   after the attenuators.",
+  "why": "Gives the component values behind the 4 Hz and 2.9 kHz that Sections 5.4, 5.9 and 5.11 use, read from AFG_DHO914S_V2.pdf (R38 1k, C62 1uF, R39 10k, R41 40.2k, C63 1uF, R43/R44 10 ohm, C65 10uF + C66 1uF, R45 10, R46 249). Arithmetic as in the Section 5.4 entry. 'falls towards one': non-inverting gain 1 + Z_f/R_g with Z_f = R41 || C63, so the gain is 5.02 at DC and 1 well above 19.9 Hz."
+ },
+ {
+  "id": "M9",
+  "find": "- **The resources suffice.** The stock data path processes several samples per clock: 4 lanes per clock according to\n  the FIR's polyphase layout. A DDC at 1.25 GSa/s therefore needs a polyphase NCO and mixer. The mixer multiplies a",
+  "replace": "- **The resources suffice.** The FPGA receives several samples per clock: at 1.25 GSa/s the eight ADC cores deliver\n  8 samples per 156.25 MHz clock. The stock FIR's polyphase layout has 4 branches (yottabyte `02-hires-fir.md`,\n  section 1.3), so it either runs at twice that clock, 312.5 MHz, or sees at most half the full rate, for example\n  behind the decimator; which of the two holds is not known. A DDC at 1.25 GSa/s therefore needs a polyphase NCO and\n  mixer. The mixer multiplies a",
+  "why": "02-hires-fir.md 1.3: 0x109c bits 31:30 'lane (polyphase branch) 0..3', 'the polyphase split of the 4-lane SPU data path (4 samples per clock)'. 1.25 GSa/s / 156.25 MHz = 8 samples per clock (Eq. 20; Section 5.14; yottabyte fpga.md: 156.25 MSa/s per core, one sample per core per 156.25 MHz clock). 4 per clock carries 1.25 GSa/s only at 312.5 MHz (4 x 312.5e6 = 1.25e9); otherwise the FIR sees 625 MSa/s, e.g. after the decimator, whose position Section 2.3 item 5 calls unknown."
+ },
+ {
+  "id": "M9",
+  "find": "- **Clocking and deserialising** about 24 data lanes at an estimated 625 Mb/s each (15 Gb/s of 12-bit data spread\n  over the lanes) with IDELAY and ISERDES calibration per lane. That is standard work for an FPGA engineer, but it is\n  work.",
+  "replace": "- **Clocking and deserialising** the 28 LVDS lanes with IDELAY and ISERDES calibration per lane (`adc-spu-init.md`).\n  The samples carry $1.25\\ \\text{GSa/s} \\times 12\\ \\text{bit} = 15$ Gb/s. Spread over all 28 lanes that is\n  $15\\ \\text{Gb/s}/28 = 536$ Mb/s each; at 625 Mb/s, four bits per 156.25 MHz clock, the samples fill 24 lanes and\n  leave four for framing or extra bits. Which of the two holds is part of the lane protocol that has to be worked out.\n  That is standard work for an FPGA engineer, but it is work.",
+  "why": "dekajoule docs/protocols/adc-spu-init.md: 'Eye scan of the 28 LVDS lanes', delays buf[28], lanes 0-13 and 14-27; msg6412633: 'All 28 ADC lanes are captured'. No source gives the lane rate or format. Arithmetic: 1.25e9 x 12 = 15e9 b/s; 15e9/28 = 535.7e6 -> 536 Mb/s; 4 bit x 156.25 MHz = 625 Mb/s; 15e9/625e6 = 24 lanes, leaving 4 of 28."
+ },
+ {
+  "id": "M9",
+  "find": "lanes deserialised with IDELAY and ISERDES at an estimated 625 Mb/s each,",
+  "replace": "the 28 lanes deserialised with IDELAY and ISERDES at 536–625 Mb/s each, by the unknown lane format,",
+  "why": "Figure 19 caption follows the Section 5.3 bullet (536-625 Mb/s, 28 lanes)."
+ },
+ {
+  "id": "M9",
+  "find": "analysis than Vivado. For links at 625 Mb/s per lane (DHO) or JESD204 at several Gb/s (MHO), that is the practical\nrisk. LiteScope, an open logic analyser that runs over PCIe or a UART, would take the place of Vivado's integrated\nlogic analyzer.",
+  "replace": "analysis than Vivado. For links at 536–625 Mb/s per lane (DHO) or JESD204 at several Gb/s (MHO), that is the\npractical risk. LiteScope, an open logic analyser that runs over PCIe or a UART, would take the place of Vivado's\nintegrated logic analyzer.",
+  "why": "Section 5.6 used the same 625 Mb/s; made to agree with Section 5.3 (15 Gb/s over 28 lanes = 536 Mb/s, or 625 Mb/s on 24 lanes)."
+ },
+ {
+  "id": "M10",
+  "find": "port: its 248 MB/s of payload is 84 % of it. Two ways deliver it (Figure 51):",
+  "replace": "port: its 248.8 MB/s of frame data, status pixels included, is 85 % of it. Two ways deliver it (Figure 51):",
+  "why": "What crosses the 2.5GbE port is the whole 16-bit frame data, status pixels included: 1920 x 1080 x 60 = 124.416e6 pixel/s x 2 B = 248.83 MB/s (the RK3588 board 'drops the unused byte' of 373.2 MB/s BGR24 -> 248.8 MB/s). Port: 312.5 MB/s x 1448/1538 = 294.21 MB/s. 248.83/294.21 = 0.8458 -> 85 %. The 84 % came from the payload net of the 8 status pixels: 248.83 x 1912/1920 = 247.80 MB/s, /294.21 = 0.842. Section 5.7's RK3588 list already says '248.8 MB/s, 85 % of the port'."
+ },
+ {
+  "id": "M10",
+  "find": "the 16-bit variant's 248 MB/s is 84 % of the 294 MB/s that a 2.5GbE port carries,",
+  "replace": "the 16-bit variant's 248.8 MB/s, status pixels included, is 85 % of the 294 MB/s that a 2.5GbE port carries,",
+  "why": "Figure 51 caption: same arithmetic, 248.83/294.21 = 84.6 % -> 85 %."
+ },
+ {
+  "id": "M11",
+  "find": "**It is not a digital data path.** The generator only makes a voltage at the GI/GO BNC. To get data off the scope,\nthe paths are the 100 Mbit Ethernet (about 11.7 MB/s measured over SSH) and the USB ports. The front USB-A port sits\non the RK3399's DWC3 controller at fe900000, and its link speed is not documented. The OOS kernel has no driver for\nUSB network adapters (`CONFIG_USB_RTL8152` and `CONFIG_USB_USBNET` are off in `kernel/config`), so a gigabit USB\nEthernet adapter would need a kernel change.",
+  "replace": "**It is not a digital data path.** The generator only makes a voltage at the BNC `AFG OUT` on the rear panel (DHO900\ndata sheet DSA37101-1110, p. 20), which OOS's documents call GI/GO. To get data off the scope, the paths are the\n100 Mbit Ethernet (about 11.7 MB/s measured over SSH) and the USB ports. The front USB-A port sits on the RK3399's\nDWC3 controller at fe900000, and its link speed is not documented. The OOS kernel has no driver for USB network\nadapters (`CONFIG_USB_RTL8152` and `CONFIG_USB_USBNET` are off in `kernel/config`), so a gigabit USB Ethernet adapter\nwould need a kernel change.",
+  "why": "DHO900 data sheet DSA37101-1110, printed p. 20 (PDF p. 23), I/O table: 'AFG OUT[7] | Waveform Output | 1 on the rear panel, BNC connector'; note [7] (printed p. 23): only DHO914S and DHO924S have the AFG. OOS's 'GI/GO' is its own name: dekajoule afg.md title 'Built-in generator (AFG, \"GI/GO\" BNC, DHO924S)', the front key is 'GI' (frontpanel.md: 0x03 'GI (generator, AFG)', 'G1 (GI)'), the UI page 'Generator (GI/GO)'; no OOS document says the panel is printed GI/GO. Section 5.12 already uses `AFG OUT`. Paragraph re-wrapped, rest unchanged."
+ },
+ {
+  "id": "M12",
+  "find": "- **PCIe:** an own design trains Gen2 ×2 like stock and streams up to 575 MiB/s to the RK3399, against about\n  200 MB/s for OOS today. With all four lanes, which the board wires although the stock image uses two, it trained\n  Gen2 ×4 and reached 752 MiB/s. The limit then seems to lie on the RK3399's side.",
+  "replace": "- **PCIe:** an own design trains Gen2 ×2 like stock and streams up to 575 MiB/s to the RK3399. For comparison the\n  post says that OOS reads \"about 200 MB/s today\", with no record size or method; the deep reads of 80 MB that the\n  yottabyte fork measured on its DHO804 reach 280–340 MB/s (Section 2.3). With all four lanes, which the board wires\n  although the stock image uses two, it trained Gen2 ×4 and reached 752 MiB/s. The limit then seems to lie on the\n  RK3399's side.",
+  "why": "msg6412633: 'Streaming to the RK3399 reached up to 575 MiB/s. For comparison, OOS reads about 200 MB/s today.' The post gives no record size or method. Section 2.3's 280-340 MB/s is yottabyte docs/hardware/fpga.md 'Throughput and what limits it': 4 ch, 10 M points, 80 MB per read, p50 236-283 ms, 'Measured on the unit (2026-11-15 and 2026-11-16)'; that document's unit is 'a DHO804 with the stock FPGA image ... unless named otherwise'. 80e6/0.283 = 283 MB/s, 80e6/0.236 = 339 MB/s."
+ },
+ {
+  "id": "M12",
+  "find": "   on the unit, i.e. 280 to 340 MB/s. Small batches are dominated by per-read cost: 775 kB took 8.6 ms. The link\n   is not the limit: the rate is the same at 2.5 and 5 GT/s, and the authors attribute it to the XDMA driver pinning\n   and mapping the user pages of every read. A persistent DMA mapping is an open improvement that could raise the\n   rate (yottabyte `docs/hardware/fpga.md`, section \"Throughput and what limits it\").",
+  "replace": "   on the yottabyte fork's DHO804, i.e. 280 to 340 MB/s. Small batches are dominated by per-read cost: 775 kB took\n   8.6 ms. The link is not the limit: the rate is the same at 2.5 and 5 GT/s, and the authors attribute it to the XDMA\n   driver pinning and mapping the user pages of every read. A persistent DMA mapping is an open improvement that could\n   raise the rate (yottabyte `docs/hardware/fpga.md`, section \"Throughput and what limits it\"). The maintainer's\n   \"about 200 MB/s\" for OOS's reads comes without a record size or method (Section 6.3).",
+  "why": "Names the unit of the 280-340 MB/s (yottabyte fpga.md header: 'Unless named otherwise the unit is a DHO804') and points to the other figure, so each number says what it is. Lines re-wrapped."
+ },
+ {
+  "id": "M13",
+  "find": "the work. It followed Mechatrommer's attempt to build a generator module for his DHO804 (Figure 77): the module worked but kept\n5–10 mVpp of noise and crosstalk, which he blamed on his own switching regulators\n([msg5635515](https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5635515/#msg5635515),\n9 September 2024).",
+  "replace": "the work. It followed Mechatrommer's attempt to build a generator module for a DHO804 (Figure 77): the module worked\nbut kept 5–10 mVpp of noise and crosstalk, which Mechatrommer suspects comes from economising on the module's\nswitching regulators\n([msg5635515](https://www.eevblog.com/forum/testgear/hacking-the-rigol-dho800900-scope/msg5635515/#msg5635515),\n9 September 2024).",
+  "why": "msg5635515 (Mechatrommer, 9 Sep 2024, fetched 26 Nov): 'yes its working but noise spec is not really nice ... i'm still at 5-10mVpp noise/crosstalk ... i might need to do total components reshuffling to move away smps noise ... (i tried to be cheap on smps i think this is what shot me back)'. So it is the builder's suspicion ('i think'), about the module's own SMPS. DHO804 confirmed on the same page ('the aim is an upgrade from DHO804 to DHO924S'; ebastler: 'added the logic analyser port to his 804'). No gendered pronoun for the forum user."
+ },
+ {
+  "id": "M13",
+  "find": "It came during Mechatrommer's own generator module for a DHO804, which\n  worked but kept 5–10 mVpp of noise and crosstalk from its switching regulators (msg5635515, 9 September 2024).",
+  "replace": "It came during Mechatrommer's work on a generator module for a DHO804,\n  which worked but kept 5–10 mVpp of noise and crosstalk; Mechatrommer suspects the module's inexpensive switching\n  regulators (msg5635515, 9 September 2024).",
+  "why": "Section 6.2 stated the cause as fact; msg5635515 gives it as the builder's suspicion (see the previous entry)."
+ },
+ {
+  "id": "M13",
+  "find": "which its builder blamed on the module's own switching regulators (Sections 5.11 and 6.2).",
+  "replace": "which its builder suspects comes from the module's inexpensive switching regulators (Sections 5.11 and 6.2).",
+  "why": "Figure 77 caption attributed the same way (msg5635515)."
+ },
+ {
+  "id": "M13",
+  "find": "the stock DDS and its 8192-entry table (Section 5.4), the DAC clock, and the layout and supplies, the problem that\nstopped Mechatrommer's module. Rigol's figures may also just be cautious. The generator-to-ADC test of OOS already\nshows −49 dBc harmonics and −46.5 dBc noise for generator and ADC together (Section 5.10), better than Rigol's figures\nfor the generator alone. Only a measurement with a spectrum analyser can settle it.",
+  "replace": "the stock DDS and its 8192-entry table (Section 5.4), the DAC clock, and the layout and supplies, which Mechatrommer\nsuspects in the home-built module of Figure 77. Rigol's figures may also just be cautious. The generator-to-ADC test\nof OOS already shows −49 dBc harmonics and −46.5 dBc noise for generator and ADC together (Section 5.10), better\nthan Rigol's figures for the generator alone. Only a measurement with a spectrum analyser can settle it.",
+  "why": "Same attribution in Section 5.11's conclusion: the post does not say the module was stopped (it 'is working', a third PCB revision waits to be populated) and gives the supplies as a suspicion. Lines re-wrapped."
+ },
+ {
+  "id": "M14",
+  "find": "  rules exclude vendor bitstreams, decompiled code, netlists and copied tables from pull requests and the thread. The\n  goals are a persistence histogram in the FPGA, hardware min/max decimation, triggers evaluated on every sample,\n  hardware averaging and high-resolution modes, and measurements without a round trip.\n- *Its project board.* The [FPGA firmware](https://github.com/orgs/yottabytesolutions/projects/1) board lists ten\n  items, all \"Todo\": the interface model, the memory timing budget, a capture-path simulation harness, the toolchain\n  choice (vendor free edition or open toolchain), a reproducible bitstream build in CI, safe test loading with a way\n  back, and then the four features.",
+  "replace": "  rules exclude vendor bitstreams, decompiled code, netlists and copied tables from pull requests and the thread. It\n  lists what an open design could change: a persistence histogram in the FPGA, hardware min/max decimation, triggers\n  evaluated on every sample, hardware averaging and high-resolution modes, measurements per acquisition without a\n  round trip, and a clean, documented interface between FPGA and software. Its plan ends with the features one by\n  one, \"histogram first, then decimation, triggers, averaging\".\n- *Its project board.* The [FPGA firmware](https://github.com/orgs/yottabytesolutions/projects/1) board lists ten\n  items, all \"Todo\": the interface model, the memory timing and bandwidth budget, a capture-path simulation harness,\n  the toolchain choice (vendor free edition or open toolchain), a reproducible bitstream build in CI, safe test\n  loading with a documented way back, and four features: the persistence histogram, min/max decimation for deep\n  memory, trigger evaluation on every sample, and hardware averaging and high-resolution modes. The measurements\n  without a round trip have no item of their own.",
+  "why": "Not archived in sources/; fetched 26 Nov 2026 (public pages). Discussion #2 (ichnograph, Nov 17, 2026, 0 comments), 'What an open FPGA design could change': persistence histogram; min/max decimation; triggers on every sample; 'Averaging and high-resolution modes in hardware'; 'Measurements per acquisition without a round trip'; 'A clean, documented interface between FPGA and software'. Plan stage 4: 'Feature by feature: histogram first, then decimation, triggers, averaging.' Project board (embedded memex data, totalCount 10, all status 'Todo'): Model the FPGA interface the software uses today; Memory timing and bandwidth budget; Simulation harness for the capture path; Choose the FPGA toolchain; Reproducible bitstream build in CI; Safe test loading with a documented way back; Persistence histogram on the FPGA; Min/max decimation for deep memory; Trigger evaluation on every sample; Hardware averaging and high-resolution modes. So four board features = the first four goals; the round-trip measurements have no item."
+ },
+ {
+  "id": "M14",
+  "find": "its project board lists the interface model, the memory timing budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a way back, and then the features. The goals are a persistence histogram, hardware min/max decimation, triggers on every sample, hardware averaging and high-resolution modes, and measurements without a round trip; all ten items are Todo and no HDL is public (Section 6.3).",
+  "replace": "its project board lists the interface model, the memory timing and bandwidth budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a documented way back, and then four features: a persistence histogram, hardware min/max decimation, triggers on every sample, and hardware averaging and high-resolution modes. The discussion's further goal of measurements without a round trip has no item on the board; all ten items are Todo and no HDL is public (Section 6.3).",
+  "why": "Figure 132 caption made exact with the board's ten item titles (see the previous entry)."
+ }
+]

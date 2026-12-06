@@ -1,0 +1,32 @@
+[
+ {
+  "id": "TABLE3",
+  "find": "| Clip monitor, in every image | ours | every sample against two thresholds per lane, sticky flags, counters and header bits per channel, peak hold |",
+  "replace": "| Clip monitor, in every image | ours | every sample against two thresholds per lane, sticky flags, counters and header bits per channel, peak hold, a clip bit per lane to the feature core |",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ },
+ {
+  "id": "ROW",
+  "find": "| Sample stream | eight samples per 156.25 MHz clock in every channel mode, $8/m$ per channel for $m$ = 1, 2 or 4 channels; 12-bit codes | DDC plan 2; tagging plan 2 | the word format at the capture's output |\n",
+  "replace": "| Sample stream | eight samples per 156.25 MHz clock in every channel mode, $8/m$ per channel for $m$ = 1, 2 or 4 channels; 12-bit codes | DDC plan 2; tagging plan 2 | the word format at the capture's output |\n| Clip bits | one bit per lane and clock beside the sample stream, set when that sample lies beyond either of the clip monitor's thresholds | this sketch (proposal; clip monitor below) | — |\n",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ },
+ {
+  "id": "BULLET",
+  "find": "frames of the main note's Section 5.7 can carry the bits in their status\n  pixels.\n",
+  "replace": "frames of the main note's Section 5.7 can carry the bits in their status\n  pixels.\n- *Clip bits to the feature core (proposal).* The monitor passes its comparisons on beside the samples: one bit per\n  lane and clock, set when that sample lies beyond either threshold. A feature core that must know which of its own\n  results a clipped sample touched reads them, and the others leave them unused. The MCA needs them most, since a\n  pulse whose peak reaches the rail has a wrong height. It ORs the bits of each channel per clock, and in each\n  channel a window timer that every clipped clock reloads with the shaping span marks the pulse sampled at its flat\n  top if any sample of its span clipped; the mark keeps the pulse out of the histogram, sets a flag in its list-mode\n  record and counts it apart, the role of an upper-level discriminator or an over-range count in other MCAs. The MCA\n  plan's record already carries an overflow flag, whose meaning it does not state.\n",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ },
+ {
+  "id": "COST",
+  "find": "\n\nThe monitor can be checked with an overdriven sine.",
+  "replace": "\n\nPassing the clip bits on takes one OR of each lane's two comparisons and a register of 8 bits that keeps them in step\nwith the samples, 8 LUTs and 8 flip-flops raw: $1.5 \\times (608 + 8) = 924$ LUTs, rounded up to 950 as before, or 700\nwithout the peak hold, and $1.5 \\times (464 + 8) = 708$, i.e. 750 flip-flops. The MCA's detection of clipped pulses,\nthe OR of each channel's lanes and per channel the window timer, its span register, the histogram gate and a 32-bit\ncounter of clipped pulses, adds 550 LUTs and 500 flip-flops for four channels and 300 LUTs and 300 flip-flops for\ntwo. With the monitor and the detection the MCA's design point M1 comes to 66.7 % of the LUTs and M5 to 77.2 %, and\nno verdict changes (`scripts_archive/clip_monitor_budget.py`).\n\nThe monitor can be checked with an overdriven sine.",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ },
+ {
+  "id": "CAPTION",
+  "find": "takes the eight 12-bit samples of every clock straight from the mainline capture and passes them on unchanged to the feature core; it compares",
+  "replace": "takes the eight 12-bit samples of every clock straight from the mainline capture and passes them on unchanged to the feature core, with one clip bit per lane and clock beside them as a proposal, which the MCA would use to keep pulses that reach the rail out of its spectrum; it compares",
+  "why": "clip bits to the feature cores for the MCA (user: \"Yes, propose it\")"
+ }
+]

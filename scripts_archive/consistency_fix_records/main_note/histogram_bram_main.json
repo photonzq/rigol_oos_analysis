@@ -1,0 +1,20 @@
+[
+ {
+  "id": "E46",
+  "find": "*Histograms.* A pulse-height or time-interval histogram of $N_\\text{bins}$ counters of $w$ bits needs\n\n$$\nN_\\text{BRAM36} = \\frac{N_\\text{bins}\\,w}{36{,}864\\ \\text{bit}} = \\frac{16{,}384 \\times 32\\ \\text{bit}}{36{,}864\\ \\text{bit}} = 14.2 , \\tag{46}\n$$\n\ni.e. 15 of the 95 BRAM36, which fits even beside the scope image of Figure 68 with its 47.\n",
+  "replace": "*Histograms.* A BRAM36 can be shaped as 32K × 1, 16K × 2, 8K × 4, 4K × 9, 2K × 18, 1K × 36 or, with one read and one\nwrite port, 512 × 72 ([UG473 v1.14](https://docs.amd.com/v/u/en-US/ug473_7Series_Memory_Resources), p. 11, and its\nTables 1-13 and 1-14 on p. 30). Only the widths of 9, 18, 36 and 72 bits carry parity bits (p. 12 and Table 1-14), so\nonly they use all 36,864 bits; the narrower shapes hold 32,768. A 32-bit counter leaves the 4 parity bits of a 36-bit\nword unused, and in every shape a BRAM36 holds at most 1,024 such counters, or 512 sums of 64 bits. A pulse-height or\ntime-interval histogram of $N_\\text{bins}$ counters of $w$ = 32 or 64 bits in one shape therefore needs\n\n$$\nN_\\text{BRAM36} = \\left\\lceil \\frac{N_\\text{bins}}{1024} \\right\\rceil \\frac{w}{32\\ \\text{bit}} = \\frac{16{,}384}{1024} \\times 1 = 16 , \\tag{46}\n$$\n\ni.e. 16 of the 95 BRAM36, which fits even beside the scope image of Figure 68 with its 47. Splitting each counter\nacross shapes reaches 15, the least possible (`scripts_archive/bram_histogram_count.py`): the lower 27 bits in 4K × 9\nprimitives take $3 \\times 4 = 12$ BRAM36, and the upper 5 bits, too few to fill a 9-bit slice, take three narrow ones\n(two 16K × 2 and one 32K × 1). The bit count $16{,}384 \\times 32\\ \\text{bit}/36{,}864\\ \\text{bit} = 14.2$ is not\nreachable, because the narrow shapes that hold those 5 bits have no parity bits.\n",
+  "why": "AMD UG473 v1.14: RAMB36E1 shapes p. 11 and Tables 1-13, 1-14 (p. 30); parity bits only at x9, x18, x36 (p. 12) and x72 (Table 1-14); 32-bit counters: at most 1,024 per BRAM36 in every shape"
+ },
+ {
+  "id": "ROW",
+  "find": "15 BRAM36 per 16k × 32-bit histogram (Eq. 46; Figure 98)",
+  "replace": "16 BRAM36 per 16k × 32-bit histogram (Eq. 46; Figure 98)",
+  "why": "the count of Eq. (46) in primitives"
+ },
+ {
+  "id": "F98",
+  "find": "a 16k × 32-bit histogram takes 15 BRAM36 by Eq. (46)",
+  "replace": "a 16k × 32-bit histogram takes 16 BRAM36 by Eq. (46)",
+  "why": "the count of Eq. (46) in primitives"
+ }
+]

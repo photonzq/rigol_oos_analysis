@@ -1,0 +1,12 @@
+[
+ {
+  "script": "scripts_archive/lockin_extref_block_diagram.py",
+  "old": "the default: two narrowband chains sharing one NCO.",
+  "new": "the default: two narrowband chains sharing one NCO for n = 1 (for n >= 2 the signal's mixer takes a second\naccumulator at n f0)."
+ },
+ {
+  "script": "scripts_archive/lockin_extref_budget.py",
+  "old": "  A. two narrowband chains in the two-channel mode, four samples per clock and channel, sharing one NCO: the mixers",
+  "new": "  A. two narrowband chains in the two-channel mode, four samples per clock and channel, sharing one NCO for n = 1\n     (a harmonic n >= 2 adds a second accumulator, counted in the note's Section 6 text): the mixers"
+ }
+]

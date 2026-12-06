@@ -1,0 +1,6 @@
+[
+ {"key": "tt_block_diagram (Figure 6)", "script": "scripts_archive/tt_block_diagram.py", "function": "main",
+  "old": "    tag = box(ax, xs[4], y, w, h, \"Merger, elastic\nFIFO, overflow\nmarks,\nAUX OUT pulse\", c_main)",
+  "new": "    tag = box(ax, xs[4], y, w, h, \"Merger, elastic\nFIFO, overflow\nmarks, pulse\non AUX OUT\", c_main)",
+  "why": "visual check: 'AUX OUT pulse' touched both edges of the box"}
+]

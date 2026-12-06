@@ -1,0 +1,37 @@
+[
+ {
+  "key": "mn_5_15_oos",
+  "anchor": "(DHO900 data sheet DSA37101, p. 17).",
+  "image": "figures/flow/mn_5_15_oos.png",
+  "caption": "OOS's spectrum analyser as it is (Section 5.15), every step in software on the RK3399: the stock writer fills a record, which is read over PCIe only after it is complete, at 280–340 MB/s and at most $2^{23}$ samples; a band far below the sample rate is decimated by binomial halving steps whose droop is divided out afterwards; Welch segments with windows of up to $2^{17}$ samples, zero-padded up to eight times, go through a scalar radix-2 FFT in double precision, at most $2^{19}$ points an update; detectors, holds, the line search, markers and the waterfall follow. The record's own duration, its reading and the transform bound the update rate (Eq. 62), and the aliases that the stock divider leaves in a slow record cannot be taken out afterwards. Script: `scripts_archive/flow_main_c.py`.",
+  "cite": [["OOS has a full spectrum-analyser mode, all of it in software on the RK3399", "OOS has a full spectrum-analyser mode (Figure @mn_5_15_oos@), all of it in software on the RK3399"]]
+ },
+ {
+  "key": "mn_5_15_sw",
+  "anchor": "as the square root of the number of segments.",
+  "image": "figures/flow/mn_5_15_sw.png",
+  "caption": "The steps that need no gateware (Section 5.15): all segments of a long record, with an RBW matched to the display instead of the finest one the record allows; a faster transform, with NEON as RustFFT has used it since its version 6.1, real input and single precision, whose rounding lies near −132 dB for $N = 2^{17}$; and both A72 cores, transforming segments in parallel while the next record is read. They help every DHO today; none of the gains has been measured on the A72. Script: `scripts_archive/flow_main_c.py`.",
+  "cite": [["**Improvements in software, with the stock FPGA.**", "**Improvements in software, with the stock FPGA** (Figure @mn_5_15_sw@)."]]
+ },
+ {
+  "key": "mn_5_15_gpu",
+  "anchor": "shaders already do for the traces, and the better use of the GPU in the spectrum mode.",
+  "image": "figures/flow/mn_5_15_gpu.png",
+  "caption": "The GPU route (Section 5.15): the RK3399's Mali-T860 MP4 could run an FFT as GLES 3.1 compute shaders in the `oos-gpu` helper; OpenCL would need Rusticl built into the image, and Mesa has no Vulkan driver for this GPU. Every pass reads and writes all $N$ points through the LPDDR4 that the cores and the display share (Eq. 63), and the GPU already spends 9–13 ms of each 33 ms frame drawing the panel, so a GPU FFT promises no large gain over NEON on the A72 cores; the waterfall's colouring is the better use of the GPU. Script: `scripts_archive/flow_main_c.py`.",
+  "cite": [["**The GPU.** The RK3399's Mali-T860 MP4 already works for OOS, but only for drawing.", "**The GPU** (Figure @mn_5_15_gpu@). The RK3399's Mali-T860 MP4 already works for OOS, but only for drawing."]]
+ },
+ {
+  "key": "mn_5_15_a",
+  "anchor": "  without its density map.",
+  "image": "figures/flow/mn_5_15_a.png",
+  "caption": "Design A, a record co-processor beside the whole scope part (Section 5.15): a record reader (500 LUTs) takes the captured record through the scope part's read path into the spectrum analyser's FFT engine, which windows half-overlapping segments and forms $|X|^2$, and an accumulator (350 LUTs, 1–8 BRAM36) adds the power and keeps the maximum of every bin. The host receives $N/2$ bins a record instead of the record, and OOS keeps everything after the transform. A record of $M$ samples takes $2M/f_\\text{clk}$ (Eq. 64), 12.8 ms for 1 Mpts with every segment averaged. A fits at 75–76 % of the LUTs for $N$ up to 4,096 and is tight at 8,192, where block RAM reaches 84 %; with the high-resolution mode of Section 5.14 in front, slow time bases get spectra free of aliases. Script: `scripts_archive/flow_main_c.py`.",
+  "cite": [["- *A, a record co-processor.* The engine reads", "- *A, a record co-processor* (Figure @mn_5_15_a@). The engine reads"]]
+ },
+ {
+  "key": "mn_5_15_b",
+  "anchor": "  without its density map.",
+  "image": "figures/flow/mn_5_15_b.png",
+  "caption": "Design B, a live zoom FFT beside the scope part (Section 5.15): the wideband front of `DDC_and_hires_implementation_plan.md` (an oscillator at $f_c$, the polyphase CIC and a half-band filter, 78.125 MSa/s complex) feeds the FFT engine without gaps, so a span of 62.5 MHz anywhere in the input's range is transformed in real time, 38,147 spectra a second for $N$ = 4,096 (Eq. 65) with a Hann RBW of 28.6 kHz; the FPGA averages or holds them and sends a few tens of traces a second. Beside the scope part it fits only with the front's adders in DSP slices, at 78–79 % of the LUTs for $N$ up to 4,096; with them in LUTs the image takes 86 %. B is the spectrum analyser of `RTSA_implementation_plan.md` without its density map, which a dedicated image does better. Script: `scripts_archive/flow_main_c.py`.",
+  "cite": [["- *B, a live zoom FFT.* The wideband front", "- *B, a live zoom FFT* (Figure @mn_5_15_b@). The wideband front"]]
+ }
+]

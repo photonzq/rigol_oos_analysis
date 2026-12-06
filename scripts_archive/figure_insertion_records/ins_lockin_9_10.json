@@ -1,0 +1,16 @@
+[
+ {
+  "key": "lockin_pll_full",
+  "anchor": "By the allowance that is 400 LUTs, 300 flip-flops and 1 DSP slice, no block RAM.",
+  "image": "figures/flow/lockin_pll_full.png",
+  "caption": "The PLL mode as Section 9 counts it: the vectoring CORDIC's angle $\\hat\\theta_r$ is the phase detector, linear over ±π; a proportional-integral filter with $K_p = f_c$ and its zero at $f_c/4$, whose 96-bit integrator sits in two DSP48 accumulators, corrects the NCO's step $K$ once per output sample, and the four lanes' offsets are recomputed at every update. With the loop's delay of 3.13 µs the crossover for 45° of phase margin is 27.5 kHz (Eq. 21), and above about 1.5 MHz the loop locks in 0.12 ms. The crossing counter and the FLL acquire first and hand over with the integrator preset; while $\\lvert R\\rvert$ is below the lock level the integrator is frozen and the NCO holds its frequency; the lock indicator adds the error's rms, and a 16-bit turn counter flags slips. The mode adds 400 LUTs, 300 flip-flops and 1 DSP slice: L1 with it takes 70 % of the LUTs, and L3, whose DDS takes the NCO's phase, 72 %. Script: `scripts_archive/flow_lockin.py`.",
+  "cite": [["**What it costs.** The proportional-integral path is already in the core (Section 6).", "**What it costs** (Figure @lockin_pll_full@). The proportional-integral path is already in the core (Section 6)."]]
+ },
+ {
+  "key": "lockin_fraction_osc",
+  "anchor": "the marker or the host sets it again.",
+  "image": "figures/flow/lockin_fraction_osc.png",
+  "caption": "Demodulation at a fraction $m f_r/k$ (Section 10): whenever the main NCO's step $S$ changes, a radix-4 divider forms $q = \\lfloor mS/k \\rfloor$ and $r = mS - qk$ in 29 clocks, and a rational accumulator $A$, which grows by $q$ per clock and by one more whenever its remainder $\\rho$ passes $k$, keeps $kA + \\rho = mU$ exactly (Eq. 25). The signal is mixed with $e^{-iA}$, decimated in its chain and rotated by $(m/k)(\\hat\\theta_r + 2\\pi w)$ (Eq. 26), where the PLL keeps $\\hat\\theta_r$ within ±π and its turn counter supplies the wraps $w$; the result lies on one of $k$ branches (Eq. 27), which a marker edge at $f_r/k$ fixes by latching $A$ and the turn count. The fractions run in the PLL mode, and with it L1 takes 72 % of the LUTs with front A and 75 % with front B. Script: `scripts_archive/flow_lockin.py`.",
+  "cite": [["**A rational oscillator.** The signal's mixer needs the phase", "**A rational oscillator** (Figure @lockin_fraction_osc@). The signal's mixer needs the phase"]]
+ }
+]

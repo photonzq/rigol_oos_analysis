@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORG1",
+  "find": "or 73 % with the real front for wide records below 28 MHz.\n\n**On the MHO900** the same arithmetic",
+  "replace": "or 73 % with the real front for wide records below 28 MHz.\n\n**How the own images would be organised.** A fifth note, `Own_images_organisation_plan.md`, sketches how the images\nof the four plans would be built: one image per feature on the mainline platform, with the ADC capture and its\nequalization, the PCIe DMA and the DDR path taken from the maintainer's own image once it is public, and the stream\nformatter, the preview scope, the DAC stage and AUX OUT written once for every image. It fixes the interfaces between\nthese parts (eight 12-bit samples per 156.25 MHz clock into every feature core, 64-bit words into the formatter,\nnumbered packets to one parser on the RK3399), shows where the clock domains would cross, keeps the correction of the\nanalog response in each feature's compensation filter until mainline equalizes at the full rate, and orders the work\nso that models, interfaces, cores simulated alone and the host's parser come first while the images wait for the\nmainline image.\n\n**On the MHO900** the same arithmetic",
+  "why": "new note Own_images_organisation_plan.md (user: 'sketch out the planned organization of our unique images for non-scope function'), linked where Section 5.8 introduces the other plan notes"
+ }
+]

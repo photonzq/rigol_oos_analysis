@@ -1,0 +1,30 @@
+[
+ {
+  "anchor": "**An external generator has to be estimated.**",
+  "key": "fra_ext",
+  "image": "figures/flow/mn_3_6_a.png",
+  "caption": "An external generator with long fits (Section 3.6): OOS steps the generator over SCPI on the front USB-A port, the device's input and output go to CH1 and CH2, and the records are fitted as a ratio. Neither instrument can take the other's reference, so the stimulus frequency in the scope's time base is off by the unknown ratio of the two clocks, and a fit of length $T$ at frequency $f$ needs it to within $0.1/(fT)$ for a loss below 0.14 dB, $10^{-6}$ at 1 MHz with $T$ = 0.1 s; the analysis has to estimate it from CH1, and a multisine from such a generator leaks. The stepped sweep itself is Figure 133. Script: `scripts_archive/flow_main_a.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "**The built-in generator is exact by construction.**",
+  "key": "fra_coh",
+  "image": "figures/flow/mn_3_6_b.png",
+  "caption": "A coherent stepped sweep with the built-in generator (Section 3.6): the stock DDS runs on the 156.25 MHz clock that the LMX2582 derives for the ADC, with $2^{52}$ steps per cycle, so the stimulus frequency is exact in the ADC's time base; OOS sets each frequency in six register writes, about 0.4 ms, and fits records of any length, averaged as complex ratios, at the exact frequency over whole periods, with no estimate. S models only. Script: `scripts_archive/flow_main_a.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "**One record for all frequencies.**",
+  "key": "fra_ms",
+  "image": "figures/flow/mn_3_6_c.png",
+  "caption": "A coherent multisine from the stock table (Section 3.6): OOS writes a multisine into the 8192-entry carrier table once, about 0.5 s, and sets the increment to $2^{39-p}$, so each entry is held $2^p$ clocks and the output repeats exactly every $8192 \\cdot 2^p$ clocks, at $f_0 = 19{,}073.5\\ \\text{Hz}/2^p$; records of whole periods, $32{,}768 \\cdot 2^p$ samples of each channel at 625 MSa/s, give the ratio at every tone from the FFT bins of both channels, without a window or an estimate, and the device settles only once. S models only. Script: `scripts_archive/flow_main_a.py`.",
+  "cite": []
+ },
+ {
+  "anchor": "**What own gateware adds is the demodulation, not the generator.**",
+  "key": "fra_bank",
+  "image": "figures/flow/mn_3_6_d.png",
+  "caption": "A gap-free multisine analyser in an own image (Section 3.6): an own DDS plays a multisine from a longer table, the ADC capture of the maintainer's own image (mainline, as `Own_images_organisation_plan.md` calls it) delivers eight samples per 156.25 MHz clock, and a bank of demodulators on both channels, the time-shared back ends of the DDC plan's Section 6.8, sends I/Q per tone through the formatter and the DMA, so OOS forms the ratio at every tone without gaps. Its gain over Figure @fra_ms@ lies in the demodulators, not in the DDS; the stepped version is Figure 69. Script: `scripts_archive/flow_main_a.py`.",
+  "cite": []
+ }
+]

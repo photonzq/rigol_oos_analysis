@@ -1,0 +1,8 @@
+[
+ {
+  "script": "scripts_archive/lockin_extref_numbers.py",
+  "old": "    tl = lat + 32 / F_CLK\n    print(f\"  PLL loop delay chain + angle {tl * 1e6:.2f} us -> f_c = 1/(8 tau) = {1 / (8 * tl) / 1e3:.1f} kHz\")",
+  "new": "    tl = 13 / f_out(16) + 0.26e-6 + 32 / F_CLK  # chain and one angle; the output filter is outside the loop\n    print(f\"  PLL loop delay, the chain without the output filter plus one angle: {tl * 1e6:.2f} us -> \"\n          f\"f_c = 1/(8 tau) = {1 / (8 * tl) / 1e3:.1f} kHz\")",
+  "why": "'lat' is the DAC path's latency, 13/f_out + 0.26 µs + 14 ns (DDC plan Eq. 15), so 'lat + 32 clocks' put the output filter's 14 ns into the PLL loop: 3.14 µs and 39.8 kHz. The loop is 13/f_out + 0.26 µs + 32/f_clk = 2.6624 + 0.26 + 0.2048 = 3.1272 µs; the new lines print '3.13 us -> f_c = 1/(8 tau) = 40.0 kHz', matching Section 2 and Figure 9. The latency line above it (3.55 µs to the DAC) is unchanged."
+ }
+]

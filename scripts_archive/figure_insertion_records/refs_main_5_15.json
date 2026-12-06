@@ -1,0 +1,27 @@
+[
+ {
+  "script": "scripts_archive/README.md",
+  "old": "for that note's Figures 1–17, 19–53, 127 and 149;",
+  "new": "for that note's Figures 1–17, 19–53, 133 and 155;"
+ },
+ {
+  "script": "scripts_archive/README.md",
+  "old": "for that note's Figures 54–63, 65–78, 80, 82, 83, 85–114, 123–126 and 128–148;",
+  "new": "for that note's Figures 54–63, 65–78, 80, 82, 83, 85–114, 129–132 and 134–154;"
+ },
+ {
+  "script": "scripts_archive/scope_fft_budget.py",
+  "old": "OOS_lockin_watch.md, Section 5.15 (Eqs. 60-65), and its Figure 123.",
+  "new": "OOS_lockin_watch.md, Section 5.15 (Eqs. 60-65), and its Figure 128."
+ },
+ {
+  "script": "scripts_archive/scope_fft_budget.py",
+  "old": "\"\"\"Figure 123 of OOS_lockin_watch.md (Section 5.15)",
+  "new": "\"\"\"Figure 128 of OOS_lockin_watch.md (Section 5.15)"
+ },
+ {
+  "script": "scripts_archive/README.md",
+  "old": "For the main note's Section 5.15 (Eqs. 60–65), draws its Figure 123:",
+  "new": "For the main note's Section 5.15 (Eqs. 60–65), draws its Figure 128:"
+ }
+]

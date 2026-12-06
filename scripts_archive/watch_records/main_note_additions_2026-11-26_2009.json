@@ -1,0 +1,38 @@
+[
+ {
+  "id": "W1",
+  "find": "  any integration with oos-ui. None of it is public.",
+  "replace": "  any integration with oos-ui. None of it is public. The maintainer's post of 26 November adds that the image now\n  configures the ADC itself and that a local test build of OOS showed a first live picture from its triggered frames;\n  whether the start-up synchronisation is solved is not stated (msg6413267; Section 6.3).",
+  "why": "msg6413267: 'All 28 data lanes are received and aligned, and the ADC is configured from the image.' and 'A first edge trigger and triggered frames, read by OOS over PCIe, and a first live picture in a local test build.'"
+ },
+ {
+  "id": "W2",
+  "find": "(msg6412671).",
+  "replace": "(msg6412671).\n\n**The maintainer's update of 26 November** (msg6413267, posted with release 0.2.2). The own images now also configure\nthe ADC from the image, record into the processing system's DDR at the full rate, 512 MiB \"on a path of its own\",\nwhich confirms the reading of Section 6.1, and give triggered frames that OOS reads over PCIe, with a first live\npicture in a local test build. They still run only on the maintainer's bench, loaded over JTAG, and the protocol and\nthe design are left to the roadmap discussion's question on stock and own FPGA images.",
+  "why": "msg6413267, section 'Our own FPGA image: what already works'."
+ },
+ {
+  "id": "W3",
+  "find": "   (`DDC_and_hires_implementation_plan.md`, Section 4). No hardware change is needed.",
+  "replace": "   (`DDC_and_hires_implementation_plan.md`, Section 4). No hardware change is needed. In release 0.2.2 (26 November)\n   the rear port offers only the network link (ECM or RNDIS, off by default): the USBTMC function was taken out again\n   until OOS has a USB product ID of its own, and the maintainer expects it in the next release (pull request #615;\n   msg6413267). The 14.4 MB/s above was measured on a development build that had it.",
+  "why": "PR #615 (merged 2026-11-26 14:19 UTC) reverts #569 because the gadget used pid.codes' test product ID; release notes v0.2.2 list the USB network (off by default); msg6413267: 'waiting for a pid.codes - next release USBTMC'."
+ },
+ {
+  "id": "W4",
+  "find": "- The FPGA plays the table into the AD9744 DAC. Relays, attenuators and the output-stage supply are switched from\n  RK3399 GPIOs.",
+  "replace": "- The FPGA plays the table into the AD9744 DAC. Relays, attenuators and the output-stage supply are switched from\n  RK3399 GPIOs.\n- The DAC runs at 156.25 MSa/s, so a square's edges fall at different phases of its clock unless the frequency divides\n  156.25 MHz. rdtsc saw two edge shapes at 100 kHz (10–90 % rise 9.9 and 12.8 ns through a 1× probe), one at\n  125 kHz and four at 200 kHz, the same on 0.1.14 (msg6413403). That fits the period in DAC samples:\n  $156.25\\ \\text{MHz}/100\\ \\text{kHz} = 1562.5$ alternates between two phases, 1250 at 125 kHz keeps one, and 781.25\n  at 200 kHz cycles through four. A clean, repeatable edge from the generator needs such a whole-number ratio.",
+  "why": "msg6413403 (rdtsc, 26 Nov): two edge classes at 100 kHz, one at 125 kHz, four at 200 kHz; DAC at 156.25 MSa/s. Arithmetic: 156.25e6/1e5 = 1562.5 (phase steps of 0.5 sample: two classes), /1.25e5 = 1250 (one), /2e5 = 781.25 (steps of 0.25: four)."
+ },
+ {
+  "id": "W5",
+  "find": "- both generators (generator 1 also verified on a second MHO98).",
+  "replace": "- both generators (generator 1 also verified on a second MHO98).\n\nThe maintainer's summary of 26 November counts the logic analyser, 50 Ω and a fixed depth as not yet verified, and on\none MHO934 CH3 and CH4 read a few per cent low; the plan is to bring the MHO900 into `main` as a preview with stated\ncriteria (msg6413267). The first map of an MHO954 under the stock system (issue #4, 26 November) matches the others:\nthe same FPGA version 0x20260110 and hardware code 3.",
+  "why": "msg6413267, section 'MHO900: where we are'; dekajoule/oos issue #4 comments of 2026-11-26 05:40 and 05:41 UTC."
+ },
+ {
+  "id": "W6",
+  "find": "- Nothing about own FPGA images, the pin map or open gateware. GitHub's web pages, among them the discussions, could\n  not be reached for this check; its API could.",
+  "replace": "- Nothing about own FPGA images, the pin map or open gateware. GitHub's web pages, among them the discussions, could\n  not be reached for this check; its API could.\n\nState of 2026-11-26, read at 20:09 UTC:\n- dekajoule `main` was at `090f5670` (2026-11-26 15:03 UTC), 14 commits after `4eac59e1`, and release v0.2.2 came\n  out at 15:18 UTC, the first since v0.1.15. Its notes credit many waveform-rate changes to fumingcaps' fork: oos-ui\n  built for the Cortex-A53 cores, the acquisition thread at real-time priority, Average, Peak, High res and zoom drawn\n  on the four drawing cores, short time bases interpolated in fixed point, and the GPU helper allowed on every core.\n  The rear USB port can be a network link (off by default); the USBTMC function was taken out again until OOS has a\n  USB product ID of its own (pull request #615; Section 5.7). Hardware segments use the lower 256 MiB again. A known\n  issue: after a STOP at 10 M to 125 M points, `:WAVeform:MODE RAW` sometimes answers the 3600 points of the screen.\n- New issues were #618 (CPU compositing beats the GPU path with several channels) and #611 to #613 (installation).\n  The only open pull request was #575, still on `7358cc74`; there was no `mho-dev` tag after `mho-dev-53`, and\n  `mho/port` and `oos-mho` had not moved since 2026-11-24. Issue #4 received the first stock map of an MHO954\n  (Section 7.1).\n- Discussion #586 was readable this time: eight questions, among them question 5 on stock and own FPGA images and how\n  FPGA work is coordinated. The weekly \"scout\" script that listed news from the forum and forks stays paused. One\n  reply, by ichnograph (the yottabyte fork's author) on 26 November, promises a fuller answer later.\n- yottabytesolutions was unchanged at `18d31638` (its v0.2.2). dekajoule/oos had 15 forks and 201 stars;\n  `Mandarancio/oos` `dho1000` was unchanged at `71146613`.\n- The OOS thread had 9 pages and 204 posts. Reply #202 by dj2280, msg6413267 (26 November, 13:26 forum time, edited\n  14:00), sets 0.2.2 against fumingcaps' v0.2.1 (ahead in 14 of 18 views) and reports the state of the own FPGA\n  images (Section 6.3) and of the MHO900 (Section 7.1). Reply #203 by rdtsc, msg6413403 (16:00 forum time), fixes the\n  image build (pull request #617) and reports the generator's edge shapes (Section 5.4). The hacking thread had one new\n  post, reply #4591 by Wolffy, msg6413549, about options lost after a firmware update.",
+  "why": "GitHub API answers of 2026-11-26 20:09 UTC (gh_news.py, gh_get.py), the discussion page #586, and the forum pages of the same evening; archived in sources/."
+ }
+]

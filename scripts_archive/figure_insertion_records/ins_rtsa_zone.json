@@ -1,0 +1,14 @@
+[
+ {
+  "anchor": "scope's own zone trigger is drawn on the waveform.",
+  "key": "zone",
+  "image": "figures/flow/rt_zone.png",
+  "caption": "The MXR-style zone trigger (Section 14): the level of every FFT bin, as a 12-bit copy taken before it is clipped to the map's rows, goes to the zone tests, which compare the bin index with each zone's two bin edges and the level with its two level edges and keep one hit flag per zone until the end of the spectrum. Once per spectrum the trigger forms the AND of Eq. (30) over the enabled zones, each hit for \"must intersect\" and not hit for \"must not intersect\", and fires the I/Q capture and, as an option, `AUX OUT`, as the mask trigger of Figure 41 does. The host, OOS on the RK3399, converts the zones the user draws on the density display into bin indices and level codes and writes them into the zone registers, 32-bit host registers like the snapshot's of Section 3. Eight zones cost 700 LUTs at the 62.5 MHz span with one bin per clock (750 at $N$ = 8192) and 1,250–1,300 LUTs at the 125 MHz span with two bins per clock, and no DSP slice or block RAM; the trigger fits in every design point of Section 3. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "rectangles in frequency and level, each marked \"must intersect\" or \"must not intersect\", combined with AND. Tested on\nevery FFT bin rather than on the column levels, the zones also catch a strong signal's skirt crossing a zone below\nthe column's maximum, which a test on that maximum would miss. Zone $z$ spans the bins $k_{z,1} \\le k \\le k_{z,2}$ and\nthe levels $L_{z,1} \\le L \\le L_{z,2}$. With $L_k$ the level of bin $k$ by Eq. (6) in one spectrum, the zone is hit,\nand the spectrum triggers, when\n",
+    "rectangles in frequency and level, each marked \"must intersect\" or \"must not intersect\", combined with AND\n(Figure @zone@). Tested on every FFT bin rather than on the column levels, the zones also catch a strong signal's\nskirt crossing a zone below the column's maximum, which a test on that maximum would miss. Zone $z$ spans the bins\n$k_{z,1} \\le k \\le k_{z,2}$ and the levels $L_{z,1} \\le L \\le L_{z,2}$. With $L_k$ the level of bin $k$ by Eq. (6) in\none spectrum, the zone is hit, and the spectrum triggers, when\n"
+   ]
+  ]
+ }
+]

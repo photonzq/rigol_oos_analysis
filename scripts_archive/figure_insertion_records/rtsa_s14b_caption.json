@@ -1,0 +1,8 @@
+[
+ {
+  "id": "F52",
+  "find": "It does not select frequencies within the span. Threshold, comparison, hold-off and selection take 100 LUTs. Script: `scripts_archive/flow_rtsa.py`.*",
+  "replace": "It does not select frequencies within the span. Threshold, comparison, hold-off and selection take 100 LUTs. The MXR's version has two modes, both set in dBm: the level mode is this comparison, and the edge mode (dotted) compares with a second, re-arming threshold while the trigger is disarmed, a hysteresis in dB, for 100 LUTs and 100 flip-flops more with the allowance, which the cost table leaves out (`scripts_archive/rtsa_interface_costs.py`). Script: `scripts_archive/flow_rtsa.py`.*",
+  "why": "the MXR's two IF-magnitude modes, as the level-trigger paragraph of Section 14 states them"
+ }
+]

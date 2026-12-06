@@ -1,0 +1,254 @@
+[
+ {
+  "id": "T1",
+  "find": "- Fill histograms in the FPGA that see every detected event whatever the output rate: start–stop intervals and the\n  cross-correlation of two channels (a $g^{(2)}$ measurement), with rate counters and a pulse on AUX OUT for\n  coincidences.",
+  "replace": "- Fill histograms in the FPGA that see every detected event whatever the output rate: start–stop intervals and the\n  cross-correlation of two channels (a $g^{(2)}$ measurement), with rate counters. The merger, which feeds the\n  histograms, also gives a pulse on AUX OUT for each coincidence of events on chosen channels.",
+  "why": "The AUX OUT logic is counted in the merger and time base (tt_budget.py: 'Gate, markers and the AUX OUT pulse', lump 80/80, in the merger block), not in the histograms. The merger's output is the time-ordered stream of every detected event, before the elastic FIFO, so it is the stream that can feed a coincidence pulse; this names which events feed it. 'Chosen channels' is the minimal implied choice (a coincidence needs two channels)."
+ },
+ {
+  "id": "T5",
+  "find": "- Run as an image of its own with a basic preview scope in place of the full scope part (design point D2 of",
+  "replace": "- Run as an image of its own with a basic preview scope in place of the scope's own blocks (design point D2 of",
+  "why": "'Scope part' keeps the main note's meaning, the fixed part of an image that keeps the scope (29,382 LUTs). D2 keeps the DMA, ADC capture and registers (18,818 LUTs), so the preview replaces only the difference, 10,564 LUTs, named 'the scope's own blocks' and defined in Section 6.1."
+ },
+ {
+  "id": "T8",
+  "find": "crossing per clock and has its own interpolator. Two crossings at least two sample intervals apart therefore always",
+  "replace": "crossing per clock and has its own interpolator, to which a pair multiplexer, set by the lane selection, passes the\ntwo samples $v_k$, $v_{k+1}$ that straddle the lane's first crossing. Two crossings at least two sample intervals\napart therefore always",
+  "why": "tt_budget.py, detector block: 'Pair multiplexer into each lane, 2:1 of 2 x 12 bit, 4 lanes' (4 x mux(2, 24)) and 'Lane selection: first of two pairs and polarity'. A lane covers two intervals, i.e. two candidate pairs; the 2:1 selects the pair of the first crossing, which the lane selection decides. The text and table named the item without its function."
+ },
+ {
+  "id": "T8",
+  "find": "The plan names the pair multiplexers without describing them; the figure places them where each lane's samples meet its interpolator.",
+  "replace": "Each lane's pair multiplexer, set by the lane selection, passes the two samples that straddle the lane's first crossing to its interpolator.",
+  "why": "Caption gap closed by the function now stated in Section 2 (from tt_budget.py's detector items)."
+ },
+ {
+  "id": "T8",
+  "find": "for the last sample of the previous clock). A table indexed by the interval and by $x$ then corrects $t$ for the\ninterpolation's bias and for the cores' timing (Section 3, Eq. 12).",
+  "replace": "for the last sample of the previous clock). A table indexed by the interval and by the top 9 bits of $x$ then corrects\n$t$ for the interpolation's bias and for the cores' timing (Section 3, Eq. 12). As a plain look-up it rounds the\ncalibrated time to steps of $T_s/512$, 1.56 ps in the one-channel mode or $1.56/\\sqrt{12} = 0.45$ ps rms, small beside\nthe noise term of Section 3.",
+  "why": "The table holds 2 intervals x 512 values (tt_budget.py: bram(1024, 18), 0.5 BRAM36) and x has 12 bits, so 9 bits address it. No multiplier or second table read for interpolating between entries is counted (the lane's only DSP forms x), so plain look-up is the plan's implied choice. Step: 0.8 ns/512 = 1.5625 ps; rms 1.5625/sqrt(12) = 0.451 ps; against 1.4-1.8 ps noise (Section 3 table) it adds sqrt(1.8^2+0.45^2) - 1.8 = 0.06 ps. Two-/four-channel steps are 3.1/6.25 ps (0.9/1.8 ps rms), small beside 2.6/19 ps."
+ },
+ {
+  "id": "T8",
+  "find": "The plan does not say how the 12-bit $x$ addresses the 512 table values or what the 16-bit correction add adds.",
+  "replace": "The top 9 bits of $x$ address the 512 table values per interval, a plain look-up with steps of $T_s/512$ (Section 2); what the 16-bit correction add adds is open (Section 9).",
+  "why": "Caption follows the addressing written into Section 2; the correction add's purpose cannot be settled from the plan or the scripts and goes to Section 9."
+ },
+ {
+  "id": "T1",
+  "find": "*Figure 6. The time tagger and its edge previews. Middle row: the tagging path, which sees every sample. Top: the\nscope part kept in the same image (preview P3). Bottom: the delay line and the snippets of selected events (preview\nP1), the equivalent-time edge map (preview P2), the histograms with the AUX OUT pulse, and the host. Solid arrows\ncarry samples or tags; the dashed line is read by the host through the DMA. Script:\n`scripts_archive/tt_block_diagram.py`.*",
+  "replace": "*Figure 6. The time tagger and its edge previews. Middle row: the tagging path, which sees every sample; the merger,\nwhich never stalls, also drives the AUX OUT pulse. Top: the scope's own blocks, kept in the same image (preview P3).\nBottom: the delay lines of the raw samples, tapped before the optional CFD, one for the snippets of selected events\n(preview P1) and one for the equivalent-time edge map (preview P2); the histograms; and the host. P1 takes each\nselected event from the detection and a copy of its tag from the interpolators, and sets the snippet bit in that tag.\nSolid arrows carry samples or tags; the dashed line is read by the host through the DMA. Script:\n`scripts_archive/tt_block_diagram.py`.*",
+  "why": "Items 1, 3, 4 and 5 together: AUX OUT is in the merger block (tt_budget.py); P1 and P2 each count their own 96-bit delay line (srl(96, 16) and srl(96, 32)); both need raw v (pulse height, baseline, bias template), so the tap is at the ADC capture, before the CFD; P1's tag FIFO needs the event's tag, which is assembled in the interpolator (time assembly item), and P1 sets bit 58 there. The top box shows the trigger, DDR3 record and read path only, i.e. the scope's own blocks. Matches the tt_block_diagram.py change in tagging_figures.json."
+ },
+ {
+  "id": "T9",
+  "find": "armed when $v$ exceeds an arming level. This costs one multiplier per sample (Section 6). Alternatively (Figure 14), software can",
+  "replace": "armed when $v$ exceeds an arming level. This costs one multiplier per sample and a 16:1 selection of the delayed\nsample per position (Section 6), which offers 16 delays, $D$ = 1 to 16 samples or 0.8–12.8 ns in the one-channel mode;\nthe fraction $f$ and the delays used in the two- and four-channel modes are open (Section 9). Alternatively\n(Figure 14), software can",
+  "why": "tt_budget.py, CFD block: 'Delayed sample v(k-D): 16:1 selection per position, 8 x 12 bit' and 'Delay and fraction registers'. 16 inputs give 16 values of D; D = 0 gives y = (f-1)v without a usable zero crossing, so 1-16 is the implied range: 16 x 0.8 ns = 12.8 ns. In the other modes the 16 inputs span fewer samples of one channel unless more history is held, and neither f nor the history is given, so both go to Section 9."
+ },
+ {
+  "id": "T9",
+  "find": "The plan states neither $f$ nor the range of $D$.",
+  "replace": "The 16:1 selection offers 16 delays, $D$ = 1 to 16 samples (0.8–12.8 ns in the one-channel mode); $f$ and the delays used in the other channel modes are open (Section 9).",
+  "why": "Caption follows Section 3 and the new open item."
+ },
+ {
+  "id": "T6",
+  "find": "is then lost, and counted. For events",
+  "replace": "is then lost, and counted by the merger's lost-event counter of that channel, which the heartbeats report\n(below). For events",
+  "why": "Two counter sets exist: one 32-bit lost-event counter per lane (interpolator item, feeding the overflow records of a full lane FIFO) and the merger's 'Counters of detected (48 bit) and lost (32 bit) events, 4 channels' (feeding the heartbeats). A lane-sharing loss happens in the lane selection, before the interpolator and its FIFO, and is a single lost event, not a gap, so the per-channel merger counter is the one that can count it without an overflow record. Design choice named in the reply."
+ },
+ {
+  "id": "T2",
+  "find": "overflow records from the lanes' lost-event counters, the AUX OUT logic,",
+  "replace": "overflow records from the lanes' lost-event counters and from the elastic FIFO's drops, the AUX OUT logic,",
+  "why": "Under the chosen behaviour the elastic FIFO also produces overflow records."
+ },
+ {
+  "id": "T2",
+  "find": "The plan counts the AUX OUT logic here without saying which events feed it, and does not say whether the merger stalls or drops at the elastic FIFO when the link falls behind (Section 4).",
+  "replace": "The merger never stalls: when the link falls behind, the elastic FIFO drops the event tags it cannot take, the merger counts them per channel and marks them with an overflow record, and the histograms and the AUX OUT logic, which watches the same output for coincidences of chosen channels, still see every tag (Section 4).",
+  "why": "Resolves both caption gaps with the behaviour chosen in the brief and written into Section 4."
+ },
+ {
+  "id": "T2",
+  "find": "provided the software keeps up. Bursts above the link rate fill the FPGA's FIFOs, 3,072 tags in\nall, within 38 µs at the merger's full rate.",
+  "replace": "provided the software keeps up. The FPGA's FIFOs hold\n$4\\times512 + 1{,}024 = 3{,}072$ tags in all, but since the merger never stalls, only the elastic FIFO's 1,024 take up\na burst above the link rate. Against the ×2 link, which drains $575 \\times 2^{20}\\ \\text{B/s} / 8\\ \\text{B} = 75.4$ M\ntags/s, the merger's full rate of 156.25 M tags/s fills it at 80.9 M tags/s, i.e. within\n$1{,}024 / 80.9\\ \\text{M/s} = 12.7$ µs. The lane FIFOs fill only when the detected rate exceeds one tag per clock.",
+  "why": "tt_budget.py rates(): fifo = 4*512 + 1024 = 3,072, fill time = 3072/(156.25e6 - 575*2^20/8) = 3072/80.88e6 = 37.98 us, i.e. the 38 us assumes the x2 DMA drain 575 MiB/s / 8 B = 75.37 M tags/s and lets all four lane FIFOs back up behind the link, which needs a stalling merger. With the merger never stalling, the lane FIFOs drain at one tag per clock whatever the link does, so only the elastic FIFO buffers the link: 1024/80.88e6 = 12.66 us (x4 link: 1024/(156.25e6 - 98.57e6) = 17.8 us). The 38 us figure therefore cannot stay; see the tt_budget.py printout change in tagging_figures.json."
+ },
+ {
+  "id": "T2",
+  "find": "Buffering from the merger to the destinations (Eq. 17): the FPGA's FIFOs hold 3,072 tags in all, PCIe Gen2 ×2 or ×4 carries",
+  "replace": "Buffering from the merger to the destinations (Eq. 17): the merger never stalls, so a burst above the link rate fills the elastic FIFO, 1,024 of the FPGA's $4\\times512 + 1{,}024 = 3{,}072$ tags, within 12.7 µs at the merger's full rate against the ×2 link's 75.4 M tags/s; PCIe Gen2 ×2 or ×4 carries",
+  "why": "Same arithmetic as the Section 4 sentence; the tt_buffering image change relabels the FIFO block to match."
+ },
+ {
+  "id": "T2",
+  "find": "**Losses are marked, not hidden.** When a lane's FIFO is full, its lost-event counter runs, and an overflow record\nfollows as soon as there is room, with the time of the first lost event and the count (Figure 18). Heartbeats carry each\nchannel's counts of detected and of lost events. For any interval, the host can therefore check that the tags\nreceived plus the losses reported equal the events detected, and so know which intervals are complete. The FPGA's\nhistograms (Figure 19) are filled at the merger's output, before the elastic FIFO and the DMA, so they see every detected event\nup to 156 M events/s even when the link drops tags.",
+  "replace": "**Losses are marked, not hidden.** The merger never stalls: it takes one tag per clock from the lane FIFOs whatever\nthe link does. A lane's FIFO therefore fills only when the detected rate exceeds one tag per clock; its lost-event\ncounter then runs, and an overflow record follows as soon as there is room, with the time of the first lost event and\nthe count (Figure 18). When the link or the host falls behind and the elastic FIFO is full, the elastic FIFO drops the\nevent tags it cannot take, and the merger counts them and marks them with an overflow record in the same way;\noverflow records and heartbeats wait for room rather than being dropped. The merger's counters, one pair per channel,\ncount every crossing that the detector finds and every loss: the lane-sharing losses of Eq. (16), the lane FIFOs'\nlosses and the elastic FIFO's drops. Heartbeats carry these counts. For any interval, the host can therefore check\nthat the tags received plus the losses reported equal the events detected, and so know which intervals are complete.\nThe FPGA's histograms (Figure 19) are filled at the merger's output, before the elastic FIFO and the DMA, and so is\nthe AUX OUT logic of the merger, which pulses for each coincidence of events on chosen channels. Both see every\ndetected event up to 156 M events/s even when the link drops tags.",
+  "why": "Writes the never-stall behaviour chosen in the brief, which keeps the promise that the histograms see every detected event up to 156 M events/s when the link drops tags. Counted where: lane FIFO losses in the lane's 32-bit counter; elastic drops and lane-sharing losses in the merger's per-channel lost counters (tt_budget.py 'Counters of detected (48 bit) and lost (32 bit) events, 4 channels'); reported: heartbeats for all per-channel counts, overflow records (merger item 'Overflow records: time of the first lost event and the count') for FIFO losses. Design choices named in the reply: elastic drops also get overflow records; records wait for room. No item was added, so the block figures and design points are unchanged."
+ },
+ {
+  "id": "T2",
+  "find": "and overflow records with the time of the first lost event, followed by a count word, all merged",
+  "replace": "and overflow records from a full lane FIFO or the full elastic FIFO with the time of the first lost event, followed by a count word, all merged",
+  "why": "Figure 18 caption follows Section 4: overflow records come from both FIFOs."
+ },
+ {
+  "id": "T2",
+  "find": "The plan gives one heartbeat per millisecond only as an example.",
+  "replace": "Heartbeats and overflow records wait for room in the elastic FIFO, and the heartbeats' counts include the lane-sharing losses, which have no overflow record. The plan gives one heartbeat per millisecond only as an example.",
+  "why": "Caption states where the lane-sharing losses are reported (item 6) and that records are not dropped (item 2)."
+ },
+ {
+  "id": "T1",
+  "find": "all fed from the merger's output before the elastic FIFO, plus the AUX OUT pulse for coincidences.",
+  "replace": "all fed from the merger's output before the elastic FIFO, beside the AUX OUT pulse for coincidences, which reads the same output but is counted in the merger and time base (Figure 16).",
+  "why": "AUX OUT logic is itemised in the merger block of tt_budget.py; the figure draws it here because it reads the same stream."
+ },
+ {
+  "id": "T1",
+  "find": "the bin width or the coincidence window, and it counts the AUX OUT logic in the merger and time base block.",
+  "replace": "the bin width or the coincidence window.",
+  "why": "The AUX OUT placement is no longer a gap; the other gaps in this sentence are outside the listed items and stay."
+ },
+ {
+  "id": "T5",
+  "find": "same kind of dead time, for 1,750 LUTs and 5.5 BRAM36 instead of the scope part's 10,564 LUTs and 14 BRAM36.",
+  "replace": "same kind of dead time, for 1,750 LUTs, 1,600 flip-flops, no DSP slice and 5.5 BRAM36 instead of the 10,564 LUTs,\n11,137 flip-flops, 10 DSP slices and 14 BRAM36 of the scope's own blocks (Section 6.1).",
+  "why": "Item 5 rename and item 9 counts. Preview scope: tt_budget.py block (1144, 1047, 0, 5.5) raw -> LUTs ceil50(1.5 x 1144 = 1716) = 1,750, FFs ceil50(1.5 x 1047 = 1570.5) = 1,600, 0 DSP, 5.5 BRAM36; also D2 - D1 = 27,668 - 25,918 = 1,750 LUTs, 33,103 - 31,503 = 1,600 FFs, 13 - 13 = 0 DSP (BRAM 70 - 65 = 5 only through the rounding of 64.5 up to 65). Scope's own blocks: SCOPE_PART - INFRASTRUCTURE = (29,382 - 18,818, 34,090 - 22,953, 10 - 0, 45 - 31) = (10,564, 11,137, 10, 14); the DDC plan's Section 6.4 gives the same 1,750 LUTs and 1,600 FFs."
+ },
+ {
+  "id": "T5",
+  "find": "The preview scope takes 1,750 LUTs, no DSP slice and 5.5 BRAM36, against the scope part's 10,564 LUTs and 14 BRAM36 (Section 5).",
+  "replace": "The preview scope takes 1,750 LUTs, 1,600 flip-flops, no DSP slice and 5.5 BRAM36, against the 10,564 LUTs and 14 BRAM36 of the scope's own blocks (Section 6.1).",
+  "why": "Same rename and counts as Section 5. The shared image (flow_ddc.py preview_scope) carries no 'scope part' text, so no image change."
+ },
+ {
+  "id": "T3",
+  "find": "samples around the crossing go into a second FIFO together with the event's tag, and the tag's snippet bit tells the\nhost which events have one. Whole clocks are taken from a delay line: four clocks (32 samples, 25.6 ns) in the\none-channel mode, eight in the two-channel mode, and sixteen in the four-channel mode, where each snapshot then holds\nall four channels. With 16-bit samples, a snippet and its tag take 72 B in the one-channel mode and 264 B in the\nfour-channel mode, so $10^{4}$ snippets per second use 0.72–2.6 MB/s of the link.",
+  "replace": "samples around the crossing go into a second FIFO together with a copy of the event's tag. The selection is made on\nthe detector's crossings, so that the snippet bit can be set in the event's tag when its interpolator assembles it,\nand the host knows which events have a snippet. Whole clocks of the raw samples $v$, taken before the optional CFD\nsince the pulse height and the baseline need them, come from a delay line of 16 clocks that belongs to the snippets:\nfour clocks (32 samples, 25.6 ns) in the one-channel mode, eight in the two-channel mode, and sixteen in the\nfour-channel mode, where each snapshot then holds all four channels. With 16-bit samples, a snippet and its tag take\n$4 \\times 8 \\times 2\\ \\text{B} + 8\\ \\text{B} = 72$ B in the one-channel mode,\n$8 \\times 8 \\times 2\\ \\text{B} + 8\\ \\text{B} = 136$ B in the two-channel mode and\n$16 \\times 8 \\times 2\\ \\text{B} + 8\\ \\text{B} = 264$ B in the four-channel mode, so $10^{4}$ snippets per second use\n0.72–2.6 MB/s of the link.",
+  "why": "Items 3, 4 and 9. Delay line: tt_budget.py P1 item 'Delay line of the sample stream, 96 bit, 16 clocks' (one per preview; P2 counts its own). Raw v, not the CFD's y: the snippets give pulse height (walk correction, Figure 14) and baseline (Section 7, item 5). Tag and bit: the tag word is assembled in the interpolator ('Time assembly' item), and bit 58 must be in the main tag, so the selection has to act before assembly, i.e. on the detector's crossings (as the tt_snippets figure draws it); design choice named in the reply. Sizes from tt_budget.py rates(): blocks x 8 x 2 + 8 = 72, 136, 264 B; 136 B x 1e4/s = 1.36 MB/s lies inside 0.72-2.64 MB/s, so the range stands."
+ },
+ {
+  "id": "T4",
+  "find": "whole clocks from a 96-bit-wide delay line go into a snippet FIFO of 512 × 96 bit with the event's tag in a tag FIFO of 512 × 64 bit, and the tag's snippet bit is set. A snippet and its tag take 72 B in the one-channel mode and 264 B in the four-channel mode,",
+  "replace": "whole clocks of raw samples from the snippets' own 96-bit-wide delay line, tapped before the optional CFD, go into a snippet FIFO of 512 × 96 bit, a copy of the event's tag from its interpolator goes into a tag FIFO of 512 × 64 bit, and the snippet bit is set in the event's tag. A snippet and its tag take 72 B in the one-channel mode, 136 B in the two-channel mode and 264 B in the four-channel mode,",
+  "why": "Figure 21 caption follows the Section 5 text (items 3, 4, 9); the tt_snippets image change names the tag source."
+ },
+ {
+  "id": "T3",
+  "find": "selected ones: a map of 128 time bins by 128 level bins with 16-bit counts.",
+  "replace": "selected ones: a map of 128 time bins by 128 level bins with 16-bit counts, fed from a delay line of its own that\nholds 32 clocks of raw samples until the event's $x$ is known.",
+  "why": "tt_budget.py P2 item 'Delay line until x is known, 96 bit, 32 clocks' (srl(96, 32)); separate from P1's 16-clock line. Raw v: the map's mean edge is the bias template and its baseline tracks the offset (Section 7, item 5)."
+ },
+ {
+  "id": "T3",
+  "find": "a window of $W$ = 32 samples per event from a 96-bit-wide delay line is serialised 32:1",
+  "replace": "a window of $W$ = 32 samples per event from the map's own 96-bit-wide delay line of raw samples, 32 clocks deep, is serialised 32:1",
+  "why": "Figure 22 caption: one delay line per preview, as counted."
+ },
+ {
+  "id": "T9",
+  "find": "and a map of 128 × 64 cells, which brings T3 to 75 BRAM36 (Section 6.2).",
+  "replace": "and a map of 128 time bins by 64 level bins, which brings T3 to 75 BRAM36 (79 %, Section 6.2).",
+  "why": "Halved axis: the 128 time bins are W x M = 32 x 4 (Eq. 19 and the bin widths), so only the level axis, a chosen window of the range, is free to halve. Script: 'with a 128 x 64 map {ceil(t3[3]) - 4}': map bram(8192, 16) = 4 instead of bram(16384, 16) = 8, 79 - 4 = 75; 75/95 = 78.9 % -> 79 %."
+ },
+ {
+  "id": "T5",
+  "find": "the DMA, ADC capture and registers: 18,818 LUTs, 22,953 flip-flops, no DSP slice and 31 BRAM36.",
+  "replace": "the DMA, ADC capture and registers: 18,818 LUTs, 22,953 flip-flops, no DSP slice and 31 BRAM36. The difference of the\ntwo fixed parts is the scope's own blocks, the ×16 DDR3 controller, the trigger and read path and the generator's\nDDS: $29{,}382 - 18{,}818 = 10{,}564$ LUTs, $34{,}090 - 22{,}953 = 11{,}137$ flip-flops, 10 DSP48E1 and\n$45 - 31 = 14$ BRAM36.",
+  "why": "Defines the second term and how the two relate. 'Scope part' keeps the main note's meaning (29,382 LUTs; main note Section 5.8 table row 'Scope part', DDC plan Section 6.1). The 10,564 split: DDR3 4,564 + trigger and read path 5,000 + DDS 1,000 = 10,564 (tt_budget.py docstring and the 6.1 text)."
+ },
+ {
+  "id": "T8",
+  "find": "lane selection, pair multiplexers, sample pipeline",
+  "replace": "lane selection, pair multiplexers that pass each lane's sample pair to its interpolator, sample pipeline",
+  "why": "Function of the item from tt_budget.py (2:1 of 2 x 12 bit per lane)."
+ },
+ {
+  "id": "T8",
+  "find": "| Bias and core table, 2 intervals × 512 values of $x$, 18 bit |",
+  "replace": "| Bias and core table, 2 intervals × 512 values of $x$ addressed by its top 9 bits, 18 bit |",
+  "why": "Addressing as written into Section 2."
+ },
+ {
+  "id": "T8",
+  "find": "| Correction add, 16 bit |",
+  "replace": "| Correction add, 16 bit; what it adds is open (Section 9) |",
+  "why": "The item is counted (16 LUTs, 16 FFs) but its purpose is not stated anywhere; flagged, not removed, so the count is unchanged."
+ },
+ {
+  "id": "T6",
+  "find": "| Lost-event counter, 32 bit |",
+  "replace": "| Lost-event counter of the lane FIFO, 32 bit, for its overflow records |",
+  "why": "Separates the per-lane counter (FIFO losses, overflow records) from the merger's per-channel counters (heartbeats)."
+ },
+ {
+  "id": "T2",
+  "find": "time-ordered merge of four FIFOs, heartbeats, counters of detected and lost events, overflow records, AUX OUT logic, an elastic FIFO of 1,024 × 64 bit, 16 host registers",
+  "replace": "time-ordered merge of four FIFOs that never stalls, heartbeats, counters of detected and lost events per channel (lane sharing, lane FIFOs, elastic FIFO), overflow records, AUX OUT coincidence logic, an elastic FIFO of 1,024 × 64 bit that drops and counts when full, 16 host registers",
+  "why": "Item table states the chosen behaviour and what the merger's counters count (items 1, 2, 6). Counts unchanged."
+ },
+ {
+  "id": "T3",
+  "find": "| Snippet preview (P1) | 96-bit delay line, snippet FIFO",
+  "replace": "| Snippet preview (P1) | own 96-bit delay line of 16 clocks of raw samples, snippet FIFO",
+  "why": "As counted: srl(96, 16)."
+ },
+ {
+  "id": "T3",
+  "find": "| Edge map (P2) | 96-bit delay line, 32-sample window",
+  "replace": "| Edge map (P2) | own 96-bit delay line of 32 clocks of raw samples, 32-sample window",
+  "why": "As counted: srl(96, 32)."
+ },
+ {
+  "id": "T9",
+  "find": "  to 73 BRAM36 (77 %), and a map of 128 × 64 cells to 75.",
+  "replace": "  to 73 BRAM36 (77 %), and a map with 64 level bins instead of 128, keeping the 128 time bins that $W = 32$ and\n  $M = 4$ need, to 75 BRAM36 ($75/95 = 79$ %).",
+  "why": "Same derivation as the Figure 22 caption entry."
+ },
+ {
+  "id": "T5",
+  "find": "Design point T1: the tagger with histograms and snippets beside the full scope part (trigger, DDR3 record, read path and the normal display as preview P3), with the block costs",
+  "replace": "Design point T1: the tagger with histograms and snippets in an image that keeps the scope part, drawn as the scope's own blocks (trigger, DDR3 record, read path and the normal display as preview P3), the ADC capture and the shared DMA, with the block costs",
+  "why": "The figure's 'Scope part' box holds only the scope's own blocks; the caption's later 'fixed part of 29,382 LUTs' and 'the scope part's round estimates' keep the main note's meaning."
+ },
+ {
+  "id": "T9",
+  "find": "and a map of 128 × 64 cells to 75 (Section 6.2).",
+  "replace": "and a map of 128 time bins by 64 level bins to 75 (79 %; Section 6.2).",
+  "why": "Same as Section 6.2."
+ },
+ {
+  "id": "T5",
+  "find": "a basic preview scope (1,750 LUTs, 5.5 BRAM36) takes the place of the full scope part.",
+  "replace": "a basic preview scope (1,750 LUTs, 5.5 BRAM36) takes the place of the scope's own blocks.",
+  "why": "D2 keeps the 18,818-LUT fixed part; the preview replaces only the difference."
+ },
+ {
+  "id": "T7",
+  "find": "detected; the jitter of Step 0's check (a) is reproduced; a burst above the link rate produces overflow records with\nthe right counts.",
+  "replace": "detected; a burst above the link rate produces overflow records with the right counts.",
+  "why": "Step 0's check (a) needs one edge split into CH1 and CH2; Step 2's image tags one channel, so the check cannot run there."
+ },
+ {
+  "id": "T7",
+  "find": "run automatically after start-up. *Check:* split edges on all channels; skews\nand widths are stable across power cycles once recalibrated.",
+  "replace": "run automatically after start-up. *Check:*\nsplit edges on all channels reproduce the jitter of Step 0's check (a), and skews and widths are stable across power\ncycles once recalibrated.",
+  "why": "Moved to Step 3, the first step with several channels, whose check already uses split edges on all channels."
+ },
+ {
+  "id": "T1",
+  "find": "**Step 4: histograms and AUX OUT.** *Check:*",
+  "replace": "**Step 4: histograms and AUX OUT.** The histogram units and the merger's coincidence logic for AUX OUT both take the\nmerger's output. *Check:*",
+  "why": "Keeps the step but says where the AUX OUT logic lives (merger block) and what feeds both."
+ },
+ {
+  "id": "T8",
+  "find": "  digitally in the stock image decides which edge an own image sees on them.",
+  "replace": "  digitally in the stock image decides which edge an own image sees on them.\n- **The 16-bit correction add** of each interpolator (Section 6.1) has no stated purpose, and whether it puts back the\n  lower 3 bits of $x$ at the nominal slope, which would restore steps of $\\tau_0$ beside the plain look-up of\n  Section 2, is open.\n- **The CFD's settings** (Section 3): the fraction $f$, and which delays the 16:1 selection offers in the two- and\n  four-channel modes, are open.",
+  "why": "Two open items for what the plan and scripts cannot settle (items 8 and 9). Steps of tau_0: in the one-channel mode one x LSB is T_s/2^12 = 2^12 tau_0/2^12 = tau_0 (Eq. 4)."
+ }
+]

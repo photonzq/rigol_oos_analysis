@@ -1,0 +1,8 @@
+[
+ {
+  "id": "CLIPMCA",
+  "find": "digitizer decimate, the spectrum analyser shows only its span, and the tagger keeps only timestamps. A clipped input\ntherefore corrupts their outputs without a visible sign: a strong signal outside the band that clips folds its\nharmonics and intermodulation products into the band, a lock-in reads the reduced fundamental of a clipped sine as a\nsmaller amplitude, and a tagger misplaces the edges of clipped pulses. The stock scope shows clipping on its\nwaveform. Our images need a clip monitor of their own, in the shared part of every image and upstream of every\nfeature core, so that it sees every sample before any filter hides it (Figure 8):",
+  "replace": "digitizer decimate, the spectrum analyser shows only its span, the tagger keeps only timestamps, and the MCA only\npulse heights. A clipped input therefore corrupts their outputs without a visible sign: a strong signal outside the\nband that clips folds its harmonics and intermodulation products into the band, a lock-in reads the reduced\nfundamental of a clipped sine as a smaller amplitude, a tagger misplaces the edges of clipped pulses, and an MCA puts\na pulse whose peak reaches the rail into its spectrum at a wrong height. The stock scope shows clipping on its\nwaveform. Our images need a clip monitor of their own, in the shared part of every image and upstream of every\nfeature core, so that it sees every sample before any filter hides it (Figure 8):",
+  "why": "the MCA added as a feature image: its case in the list of what clipping corrupts"
+ }
+]

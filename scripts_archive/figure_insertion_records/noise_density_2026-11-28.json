@@ -1,0 +1,9 @@
+[
+  {
+    "anchor": "on 1 mV/div it has 121, 118, 113 and 103 dB",
+    "key": "nd",
+    "image": "figures/noise_density_measured.png",
+    "caption": "(a) The noise density measured on the user's unit at 1 mV/div and 1 V/div, digitized from its plot and shown as a running median over 11 pixel columns, which shortens the spectral lines; dashed, the white level that −49.2 dBFS per sample implies at 1 V/div (Eq. 33) and the 1 mV/div model of the MCA plan (3.16 nV/√Hz with a $1/f$ corner at 0.57 MHz). (b) The effective bits of a full-scale sine in a band from 0 to $B$, from the density with its lines removed (a running median over 41 columns), against the white model; squares, the boxcars of Section 5.14's table at 1 V/div, placed at $B = f_s/(2R)$; circles, the 100 MSa/s output (Section 5.13). Script: `scripts_archive/noise_density_figure.py`.",
+    "cite": []
+  }
+]

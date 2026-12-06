@@ -1,0 +1,275 @@
+[
+  {
+    "key": "rt_r8",
+    "anchor": "then set the floor, not the",
+    "image": "figures/flow/rt_r8.png",
+    "caption": "Decimation by $R_\\text{tot} = 8$ for the 125 MHz span: the polyphase CIC decimates by 4 and the 48-tap FIR by 2 (48 DSP slices), and because an FFT engine takes one sample per clock at 156.25 MHz and must see every sample twice, two engines share the output (Eq. 5), giving RBW from 114.4 kHz at $N$ = 2048 to 28.6 kHz at 8192 (Section 2). The plan does not say how the samples are split between the two engines, so the figure leaves that open. Section 3 finds that \"a 125 MHz span fits with two FFT engines (F3, H2) at about 64 % of the DSP slices\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["two for $R_\\text{tot} = 8$", "two for $R_\\text{tot} = 8$ (Figure @rt_r8@)"]]
+  },
+  {
+    "key": "rt_infra",
+    "anchor": "or a lighter DMA engine, would free part of its block RAM",
+    "image": "figures/flow/rt_infra.png",
+    "caption": "The infrastructure every image needs: ADC capture of the 28 lanes (3,000 LUTs, 2 BRAM36), registers and clocks (1,500 LUTs, 1 BRAM36), and the PCIe DMA, an XDMA Gen2 ×4 with 14,318 LUTs and 28 BRAM36 that writes into the RK3399's 4 GB of memory. Together they take 18,818 LUTs (41 %) and 31 BRAM36 (33 %) before any signal processing (Section 3). The dotted variant, an XDMA for the card-to-host direction only or a lighter DMA engine, would free part of the DMA's block RAM, but \"that has not been quantified\" (Sections 3 and 11). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["**The infrastructure every image needs**", "**The infrastructure every image needs** (Figure @rt_infra@)"]]
+  },
+  {
+    "key": "rt_nob",
+    "anchor": "1, 1, 2, 4 and 8 BRAM36 for",
+    "image": "figures/flow/rt_nob.png",
+    "caption": "The natural-order buffer: the pipelined radix-2² FFT delivers its bins in bit-reversed order, so each engine gets one buffer of $N$ levels of 16 bits after the level stage, written in one address order and read in the other, the two swapping every frame since bit reversal is its own inverse. It costs $\\lceil 16N/36{,}864 \\rceil$ = 1, 1, 2, 4 and 8 BRAM36 for $N$ = 1024 to 16384 (Section 3). It is required because \"the bins must come in natural order\": column peaks, vertical connection, the traces and the even/odd banks of option P all need neighbouring bins one after the other. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["levels of 16 bits after the level stage", "levels of 16 bits after the level stage (Figure @rt_nob@)"]]
+  },
+  {
+    "key": "rt_bitrev",
+    "anchor": "1, 1, 2, 4 and 8 BRAM36 for",
+    "image": "figures/flow/rt_bitrev.png",
+    "caption": "The alternative to the buffer: the levels go to the map in the bit-reversed order in which the FFT delivers them, with no reorder buffer. Section 3 sets it aside, since \"only a map with one point per bin could take them in that order\", while column peaks, vertical connection, the traces and option P's even/odd banks need neighbouring bins one after the other. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["could take them in that order", "could take them in that order (Figure @rt_bitrev@)"]]
+  },
+  {
+    "key": "rt_span250",
+    "anchor": "A 250 MHz span does not.",
+    "image": "figures/flow/rt_span250.png",
+    "caption": "A 250 MHz span at $R_\\text{tot} = 4$: the decimation FIR runs at 4 samples per clock and the FFT needs four engines (Eq. 5). With symmetric filters that is about 96 + 64 + 16 = 176 DSP slices, more than the 160 of the XC7Z015, so Section 3 concludes that \"a 250 MHz span does not\" fit. The plan does not assign the three terms to blocks or state the CIC's decimation at this rate, so the figure marks the FIR and the four engines together as the limit. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["176 DSP slices, more than the device has.", "176 DSP slices, more than the device has (Figure @rt_span250@)."]]
+  },
+  {
+    "key": "rt_fe_b",
+    "anchor": "That frees about 3,550 LUTs with the allowance",
+    "image": "figures/flow/rt_fe_b.png",
+    "caption": "The recommended front end: the CIC keeps its droop (−2.85 dB at the edge of the 62.5 MHz span, −2.72 dB at 125 MHz), the decimating filter becomes a 47-tap half-band with 25 non-zero taps (12 DSP slices instead of 24 at $R_\\text{tot} = 16$, 24 instead of 48 at 8), and a table of $C$ entries of 16 bits (about 200 LUTs, no DSP slice), which can also hold the analog front end's response, adds a fixed dB offset per column where Eq. (6) subtracts $L_\\text{bot}$. Captured I/Q keeps the droop, and the RK3399 corrects it when it analyses the record; whether the table also corrects the traces and the H-bins levels is not stated. Section 3 finds that it \"changes no verdict\" and \"needs no compensation design, so it is the front end to build from the start\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["about 200 LUTs, and no DSP slice", "about 200 LUTs, and no DSP slice (Figure @rt_fe_b@)"]]
+  },
+  {
+    "key": "rt_fe_d",
+    "anchor": "That frees about 3,550 LUTs with the allowance",
+    "image": "figures/flow/rt_fe_d.png",
+    "caption": "Dropping the decimate-by-2 filter: the CIC alone keeps 60 dB of alias rejection only up to 0.2 of its output rate (63.1 dB there, 29.7 dB at 0.4), so keeping 62.5 MHz of span would take an FFT at twice the rate and twice the length. At $N$ = 2048 that means two engines of 4096 points and 32 instead of 8 BRAM36, i.e. +24 BRAM36 to save 24 DSP slices, and +46 and +91 BRAM36 at $N$ = 4096 and 8192. Section 3 rejects it: \"dropping the decimating filter does not pay\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["it is +46 and +91 BRAM36", "it is +46 and +91 BRAM36 (Figure @rt_fe_d@)"]]
+  },
+  {
+    "key": "rt_fe_e",
+    "anchor": "That frees about 3,550 LUTs with the allowance",
+    "image": "figures/flow/rt_fe_e.png",
+    "caption": "The Hann window applied after the FFT as a three-tap kernel across neighbouring bins, which saves the window table and two DSP slices per engine; the plan implies but does not state that $|X|^2$ and the levels follow the kernel. The neighbours must then arrive in natural order as complex values, so the buffer holds 40-bit instead of 16-bit words, about 3 instead of 2 BRAM36 at $N$ = 2048 and 9 instead of 7 at 8192. Section 3 rejects it: \"windowing after the FFT does not pay either\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["and 9 instead of 7 at 8192", "and 9 instead of 7 at 8192 (Figure @rt_fe_e@)"]]
+  },
+  {
+    "key": "rt_fe_c",
+    "anchor": "That frees about 3,550 LUTs with the allowance",
+    "image": "figures/flow/rt_fe_c.png",
+    "caption": "The CIC adders moved into DSP slices on top of the half-band front end: in SIMD mode a DSP48E1 makes two 24-bit additions, so the polyphase CIC's 98 adders fit in 49 DSP slices at $R_\\text{tot} = 16$ and its 84 adders in 42 at 8. That frees about 3,550 LUTs with the allowance, 7.7 points of the device, and brings F2 and H1 to 74–75 % of the LUTs, at the price of 61–76 % of the DSP slices. Section 3 calls it worth doing \"if the synthesis shows the LUTs binding\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["7.7 points of the device", "7.7 points of the device (Figure @rt_fe_c@)"]]
+  },
+  {
+    "key": "rt_pv_snap",
+    "anchor": "528 of its 1,144 raw LUTs",
+    "image": "figures/flow/rt_pv_snap.png",
+    "caption": "The input preview: when the host arms it, the next 128 clocks of raw samples, taken before the NCO (1024 samples, 0.82 µs, 96 bits per clock), go into a record of 1.5 BRAM36 or 384 LUTs of distributed RAM, a done flag is set, and the host reads the record by DMA as one more packet type (46 kB/s at 30 snapshots per second) and draws minimum, maximum and mean with persistence. A counter of clocks in which any sample lies within 1/16 of either end of the range watches every sample; the dotted block is the fallback of Section 11, a threshold set by the host (16 comparisons of 8 bits, about 200 LUTs with the allowance). With the allowance the preview takes 300 LUTs, or 850 with the record in distributed RAM, 400 flip-flops and no DSP slice, and \"the snapshot changes no verdict\" (Section 3). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["\\text{B} = 46$ kB/s", "\\text{B} = 46$ kB/s (Figure @rt_pv_snap@)"]]
+  },
+  {
+    "key": "rt_pv_hop",
+    "anchor": "528 of its 1,144 raw LUTs",
+    "image": "figures/flow/rt_pv_hop.png",
+    "caption": "The FFT's hop buffer used as the preview: it holds $N$ samples at no extra cost, but they are complex samples after the NCO, mixer, CIC and FIR. The input's DC level sits at $-f_\\text{NCO}$, usually outside the span, and clipping caused by a signal outside the span does not show, so Section 3 concludes that \"the hop buffer cannot answer this question\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["so the hop buffer cannot answer this question", "so the hop buffer cannot answer this question (Figure @rt_pv_hop@)"]]
+  },
+  {
+    "key": "rt_rast_vc",
+    "anchor": "Both rules suit options F and H below",
+    "image": "figures/flow/rt_rast_vc.png",
+    "caption": "Rasterisation with vertical connection: for every spectrum, column $c$ takes the lowest and highest level among its $k = 0.8N/C$ bins and the previous column's last bin, and Eq. (6) turns them into $r_\\text{lo}$ and $r_\\text{hi}$, so that every spectrum is drawn as an unbroken line. On the noise floor such a run is 6.0–18.7 dB wide (Eq. 9), 16–49 rows of a 256-row map over 100 dB; it runs in the FPGA in option F and with H-pairs, and on the RK3399 with H-bins. It is \"a choice of this plan\" and suits options F and H, while option P can only use one point per column (Section 4). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["is a choice of this plan:", "is a choice of this plan (Figure @rt_rast_vc@):"]]
+  },
+  {
+    "key": "rt_rast_pt",
+    "anchor": "Both rules suit options F and H below",
+    "image": "figures/flow/rt_rast_pt.png",
+    "caption": "One point per column and spectrum, the rule of Tektronix's DPX: the run collapses to one row, $r_\\text{hi} = r_\\text{lo}$, and in option P that row comes from the largest of the column's bins so that a narrow signal is not lost (Sections 4 and 7). Both rules suit options F and H, while option P and the logarithmic counters of Section 5 can only use this one, because runs would need cell-by-cell updates (Eq. 9). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["writes one point per column and spectrum instead", "writes one point per column and spectrum instead (Figure @rt_rast_pt@)"]]
+  },
+  {
+    "key": "rt_cell",
+    "anchor": "21 to 49 at 1.6 to 12.8 bins",
+    "image": "figures/flow/rt_cell.png",
+    "caption": "Writing each run cell by cell: every row of every run is read, incremented and written back. With 100 dB over 256 rows a run covers 16 rows at one bin per column and 21 to 49 rows at 1.6 to 12.8 bins (Eq. 9), so this \"would multiply the update rate by that factor\", and Section 4 writes difference cells instead. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["would multiply the update rate by that factor", "would multiply the update rate by that factor (Figure @rt_cell@)"]]
+  },
+  {
+    "key": "rt_diff",
+    "anchor": "The running sum is linear, so this works only with linear counters",
+    "image": "figures/flow/rt_diff.png",
+    "caption": "Difference cells: each run becomes two updates, $+1$ at $r_\\text{lo}$ and $-1$ at $r_\\text{hi}+1$, into a difference map $D$, and a running sum down each column recovers the hit counts $h$ when the map is read (Eq. 10). The update rate is then $U = 2CS$ whatever the run length (Eq. 11), but the scheme \"works only with linear counters\" (Section 4). The roles are drawn as in option F, with the map in block RAM and the running sums on the RK3399; in option H every step runs on the RK3399. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["two updates into a difference map $D$", "two updates into a difference map $D$ (Figure @rt_diff@)"]]
+  },
+  {
+    "key": "rt_hostdisp",
+    "anchor": "per second even for a 1024 × 512 map at 60 frames per second",
+    "image": "figures/flow/rt_hostdisp.png",
+    "caption": "Persistence, density and colour on the RK3399 in options F and H: each display frame adds its hits $h_k$ and spectrum count $n_k$ into decaying sums $P_k$ and $N_k$ with $\\alpha = e^{-\\Delta t/\\tau}$, the density is $d = P_k/N_k$ (Eq. 12), and Eq. (13) maps it onto 256 logarithmic colour levels above $d_\\text{min}$; at 30 frames per second and $\\tau$ = 1 s, $\\alpha$ = 0.967, and $d_\\text{min} = 1.3\\times10^{-5}$ for one second at $N$ = 2048 keeps a single hit visible. One multiply-add, one table logarithm and one palette look-up per cell and frame make $3.1\\times10^{7}$ per second even for a 1024 × 512 map at 60 frames per second, \"light work for the A72 cores\" (Section 4). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["on the RK3399 in options F and H.", "on the RK3399 in options F and H (Figure @rt_hostdisp@)."]]
+  },
+  {
+    "key": "rt_hostlaw",
+    "anchor": "per second even for a 1024 × 512 map at 60 frames per second",
+    "image": "figures/flow/rt_hostlaw.png",
+    "caption": "Option P's brightness law, Eq. (21), applied on the RK3399 to the hit counts of option F or H: each cell is updated once per batch of spectra with the law's exact solution, then coloured and drawn. Section 4 states only that this can be done and that gr-fosphor does exactly that, with no verdict and no cost. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["can also be applied on the host to counted hits", "can also be applied on the host to counted hits (Figure @rt_hostlaw@)"]]
+  },
+  {
+    "key": "rt_f",
+    "anchor": "by holding it for one clock",
+    "image": "figures/flow/rt_f.png",
+    "caption": "Option F in detail: a three-stage read-modify-write pipeline applies $+1$ and $-1$ per column (Eq. 10) to a difference map of signed 9-bit cells in block RAM, and a sweep in the FPGA reads and clears every cell at $F_r \\ge S/255$ (Eq. 14), 299 Hz for F1 and F2 and 598 Hz for F3, sending two bytes per cell by DMA, 59–78 MB/s (Eq. 15). The RK3399 takes the stream from a ring buffer, forms the running sums ($CRF_r$ additions per second, 39 million for F1) and adds them into the persistence buffer of Eq. (12); a comparator over the pipeline's three stages handles a clear that meets an update, and the port load of Eq. (16), 0.75, 0.69 and 1.25 for F1 to F3, decides between one bank and two split by even and odd columns. F1 and F2 are tight and F3 fits (Section 3), and Section 9 picks F only \"when exact densities or vertical connection are wanted\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["of Eq. (10) sits in block RAM", "of Eq. (10) sits in block RAM (Figure @rt_f@)"]]
+  },
+  {
+    "key": "rt_f_coll",
+    "anchor": "by holding it for one clock",
+    "image": "figures/flow/rt_f_coll.png",
+    "caption": "Two ways to handle a clear from the read-and-clear sweep that meets an update to the same cell inside the pipeline: an address comparator over the three stages either lets the update count towards the next read (upper row) or holds it for one clock (lower row). Section 5 names both and does not choose between them. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["address comparator over its three stages handles that", "address comparator over its three stages handles that (Figure @rt_f_coll@)"]]
+  },
+  {
+    "key": "rt_flog",
+    "anchor": "so the map stays at one hit per column, without vertical connection",
+    "image": "figures/flow/rt_flog.png",
+    "caption": "Option F with logarithmic counters of the Morris kind (F-log), for when the PCIe link must carry I/Q at the same time and the map can be read only at the display rate: a pseudo-random number compared with a table increments a 9-bit cell $v$ with probability $2^{-v/a}$, and the cell stands for $\\hat n = (2^{v/a} - 1)/(2^{1/a} - 1)$ hits. With $a = 64$ and $v_\\text{max} = 511$ the relative error is 7.4 % and the range 23,000 hits (Eq. 17), enough for the 2,543 spectra of one frame at 30 frames per second, and the cell value maps to colour almost directly. The price is that \"the map stays at one hit per column, without vertical connection\" (Section 5); the plan gives no resources for F-log and does not say where the per-frame decay, a subtraction of $a\\log_2(e)\\,\\Delta t/\\tau$, is applied. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["**A variant with logarithmic counters (F-log).**", "**A variant with logarithmic counters (F-log; Figure @rt_flog@).**"]]
+  },
+  {
+    "key": "rt_hpairs",
+    "anchor": "The bin form does not depend on $N$.",
+    "image": "figures/flow/rt_hpairs.png",
+    "caption": "The H-pairs stream: the column logic sends the two row indices $r_\\text{lo}$ and $r_\\text{hi}$ of every column of every spectrum, one byte each for up to 256 rows and two bytes beyond, plus a spectrum number for loss detection. The link carries $2\\ \\text{B} \\times C\\,S$ (Eq. 18), 39 MB/s for H1 and 156 MB/s for H2 with 1024 columns, and the RK3399 applies two updates per column. Section 6 offers it as one of two forms without preferring either; Figure 1 draws this one. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["plus a spectrum number for loss detection", "plus a spectrum number for loss detection (Figure @rt_hpairs@)"]]
+  },
+  {
+    "key": "rt_hbins",
+    "anchor": "The bin form does not depend on $N$.",
+    "image": "figures/flow/rt_hbins.png",
+    "caption": "The H-bins stream: the FPGA sends one level byte per bin of the span, and the RK3399 forms the columns itself, so it can change $C$, zoom or rescale without touching the FPGA. The link carries $1.6\\ \\text{B} \\times f_{s,c}$ whatever $N$ and $C$ are (Eq. 18), 125 MB/s at 62.5 MHz and 250 MB/s at 125 MHz, both inside the 300 MB/s budget (Section 8), and the stream also serves as the test output of the front end in Step 2 (Section 10). Section 6 prefers neither form; how the level byte is coded, and where the per-column droop table of Section 3 acts with this form, are not stated. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["rescale without touching the FPGA", "rescale without touching the FPGA (Figure @rt_hbins@)"]]
+  },
+  {
+    "key": "rt_h",
+    "anchor": "it is the first number to measure",
+    "image": "figures/flow/rt_h.png",
+    "caption": "Option H in detail: the FPGA sends H-pairs through the column logic or H-bins straight from the levels, through a formatter of 500 LUTs and 2 BRAM36 that adds spectrum numbers, and the link carries 39–250 MB/s for H1 and H2 (Eq. 18). On the RK3399 a ring buffer rides out stalls (Eq. 27; 64 MiB covers 0.27 s at 250 MB/s), H-bins are first reduced to columns, and two scattered updates per column and spectrum go into a difference map of 16-bit cells within $U = 2CS \\le \\eta\\,n_c\\,r_s$ (Eq. 19), after which the running sums feed persistence, density and colour once per frame. H1 is tight and H2 fits (Section 3), and Section 9 chooses H \"if Eq. (19) holds with margin for the wanted $C$ and $S$ and no spectra are lost in a long run under full UI load\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["its own memory. With 16-bit cells", "its own memory (Figure @rt_h@). With 16-bit cells"]]
+  },
+  {
+    "key": "rt_rast_bin",
+    "anchor": "the link load drops from 2–294 MB/s to 0.5–4.4 MB/s",
+    "image": "figures/flow/rt_rast_bin.png",
+    "caption": "One point per bin, so that the columns are the bins, as gr-fosphor and fosphor's FPGA core write their maps (Section 7). In option P this raises the hits to $0.8NS$ per second, the \"every bin\" column of the table above, and Section 3 notes that only such a map could take the bins in bit-reversed order; the plan gives the rule no verdict of its own. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["raises the hits to $0.8NS$ per second", "raises the hits to $0.8NS$ per second (Figure @rt_rast_bin@)"]]
+  },
+  {
+    "key": "rt_p",
+    "anchor": "That is exactly the rate at 62.5 MHz span",
+    "image": "figures/flow/rt_p.png",
+    "caption": "Option P in detail, built from fosphor's FPGA modules: levels by the method of `f15_logpwr.v`, the bins in natural order, a column peak to be added in `f15_core.v`, the row from `f15_binmap.v`, and the map in even/odd banks of 4K × 9 block RAM (`f15_histo_mem.v`, fed by `f15_eoseq.v`), where `f15_rise_decay.v` raises a cell on a hit and lowers it when the decay scan visits it, one DSP48E1 per update with dither from `rng.v` (Eq. 20). The scan, a row every $m$ spectra, is also the readout: 8 bits per cell at the display rate, 0.5–4.4 MB/s (Eq. 22), coloured by the RK3399's GPU through `oos-gpu`; the traces come from `f15_avg.v` and `f15_maxhold.v`, whose path to the RK3399 is not stated. P1 is tight (Section 3), and Section 10 builds P after H, \"adapted from fosphor's FPGA core once its licence is cleared\". Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["most of fosphor's FPGA core can be reused as it is or with parameter changes", "most of fosphor's FPGA core can be reused as it is or with parameter changes (Figure @rt_p@)"]]
+  },
+  {
+    "key": "rt_p_log20",
+    "anchor": "That is exactly the rate at 62.5 MHz span",
+    "image": "figures/flow/rt_p_log20.png",
+    "caption": "Fosphor's log-power stage as it is (upper row) and widened (lower row): with the FFT output 16 bits wide, the noise per bin is 1.09, 0.77 and 0.38 LSB rms per I or Q at $N$ = 1024, 2048 and 8192, against 0.29 LSB from rounding alone, so the floor is mostly rounding. At 20 bits it is 17, 12 and 6 LSB; the squares then need about two more DSP slices and the normaliser one more stage, while the table of 2048 entries in one BRAM36 stays (Section 7). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["the normaliser one more stage; the table stays", "the normaliser one more stage; the table stays (Figure @rt_p_log20@)"]]
+  },
+  {
+    "key": "rt_p_wf",
+    "anchor": "That is exactly the rate at 62.5 MHz span",
+    "image": "figures/flow/rt_p_wf.png",
+    "caption": "Fosphor's waterfall module `f15_wf_agg.v` forms waterfall lines as the maximum or average over several spectra, which Section 7 lists as an optional spectrogram for the DHO. The plan gives no cost for it and does not say how the lines reach the screen. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["| optional spectrogram;", "| optional spectrogram (Figure @rt_p_wf@);"]]
+  },
+  {
+    "key": "rt_h_oosdep",
+    "anchor": "scheme it also offers is a published formula",
+    "image": "figures/flow/rt_h_oosdep.png",
+    "caption": "Option H's host side as OOS already has it for its waveforms: deposit workers on the A53 cores draw per-column spans from minimum/maximum pairs (`compress::deposit_pairs`) into \"phosphor maps\" of hit counts per pixel, 970 × 448 per channel, which a decay pass ages, and `oos-gpu` uploads 16-bit hit-count maps and colours them (Section 7). The plan says only that OOS \"has most of option H's host side\", gives no verdict, does not say outright that the maps `oos-gpu` colours are these phosphor maps, and budgets the host's updates on A72 cores (Eq. 19). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["OOS also has most of option H's host side for its waveforms", "OOS also has most of option H's host side for its waveforms (Figure @rt_h_oosdep@)"]]
+  },
+  {
+    "key": "rt_f18",
+    "anchor": "so any readout above 2.3 Hz suffices",
+    "image": "figures/flow/rt_f18.png",
+    "caption": "Option F with 18-bit cells: a BRAM36 then holds 2048 cells instead of 4096 (Eq. 25), so every map size of Section 8 halves, in exchange for a readout only at the display rate. Such a cell overflows only after $2^{17} - 1 = 131{,}071$ spectra, 0.43 s at the highest $S$ of 305,176 per second, so any readout above 2.3 Hz suffices; Section 8 states the trade without a verdict. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["With 18-bit cells every entry of the two cell columns halves", "With 18-bit cells (Figure @rt_f18@) every entry of the two cell columns halves"]]
+  },
+  {
+    "key": "rt_fpp",
+    "anchor": "so any readout above 2.3 Hz suffices",
+    "image": "figures/flow/rt_fpp.png",
+    "caption": "Option F with a ping-pong pair of maps, drawn with one map written while the other is read and cleared; the dotted paths are the roles after the two swap. Section 8 notes only that the pair \"avoids the read-and-clear arbitration\" and \"also halves\" the map, without describing the swap or giving a verdict. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["A ping-pong pair of maps, which avoids", "A ping-pong pair of maps (Figure @rt_fpp@), which avoids"]]
+  },
+  {
+    "key": "rt_rule",
+    "anchor": "which needs the least FPGA work",
+    "image": "figures/flow/rt_rule.png",
+    "caption": "The choice between the options as Section 9 states it: option H if Eq. (19) holds with margin for the wanted $C$ and $S$ and no spectra are lost in a long run under full interface load; if not, or if the map sizes of Section 8 are acceptable and the POI must hold whatever the host does, a map in the FPGA, with option P when the brightness of Eq. (21) is an acceptable display and option F when exact densities or vertical connection are wanted. The choice waits for the measurements M1–M4, of which $r_s$ (M3) and the interface's spare CPU time (M4) can be taken now, and the work order of Section 10 builds H first, then P, and F only if needed. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["The resulting rule:", "The resulting rule (Figure @rt_rule@):"]]
+  },
+  {
+    "key": "rt_bench",
+    "anchor": "whether the codes reach the ends of the range or stop short of them",
+    "image": "figures/flow/rt_bench.png",
+    "caption": "The first measurement of Step 0 (Section 10): a small program under OOS, with no own image, replays row pairs with the statistics of Eq. (9) into difference maps of 512 and 1024 columns (16-bit cells, 256 KiB to 1 MiB) on one and on two A72 cores, with and without the user interface running. It yields $r_s$ (M3) and the spare CPU time (M4) and checks whether Eq. (19) holds for H1 and H2; Section 9 describes the same benchmark as one that \"replays recorded spectra\", so what is replayed is not fixed. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["and the UI's spare CPU time (M4)* under OOS:", "and the UI's spare CPU time (M4)* under OOS (Figure @rt_bench@):"]]
+  },
+  {
+    "key": "rt_proto",
+    "anchor": "whether the codes reach the ends of the range or stop short of them",
+    "image": "figures/flow/rt_proto.png",
+    "caption": "The offline prototype of Step 0 (Section 10): raw records read with the stock FPGA, up to 125 Mpts or 0.1 s of contiguous samples at 1.25 GSa/s, pass through the mixer, CIC and FIR, window and FFT, Eq. (6), rasterisation, the difference map of Eq. (10) and Eqs. (12) and (13). The difference map's running sums must equal a direct cell-by-cell count exactly, a tone must appear at the right frequency and level, and the noise floor must sit where the RBW of Eq. (2) predicts; the outputs then become the reference for the FPGA. The plan does not say on which computer the prototype runs, so the legend calls it offline software. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["*Prototype the whole chain offline* on raw records", "*Prototype the whole chain offline* (Figure @rt_proto@) on raw records"]]
+  },
+  {
+    "key": "rt_poi",
+    "anchor": "the decay after a signal stops must follow",
+    "image": "figures/flow/rt_poi.png",
+    "caption": "The POI test of Step 3 (Section 10): bursts of known length, from the S models' own generator in burst mode or an external generator, pass through the analyser, and the bursts it shows are counted against the number sent; the plan does not say how they are counted. The detection probability must reach 1 for bursts longer than $T_\\text{100\\,\\%}$ of Eq. (4), and the same step checks the density of Eq. (12), or the brightness of Eq. (21) in option P, and the persistence. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["own generator in burst mode or an external generator", "own generator in burst mode or an external generator (Figure @rt_poi@)"]]
+  },
+  {
+    "key": "rt_traces",
+    "anchor": "the trigger fires on a mask violation within one spectrum",
+    "image": "figures/flow/rt_traces.png",
+    "caption": "The traces: the column levels feed a maximum hold and an average, kept at 72 bits per column (600 LUTs and one BRAM36 per 512 columns), and markers on the traces read levels finer than a row at the resolution of Eq. (6) (Sections 3 and 8). In option P, fosphor's per-bin `f15_avg.v` and `f15_maxhold.v` take this place (Section 7); how the traces reach the RK3399 is not stated. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["Traces, the frequency-mask", "Traces (Figure @rt_traces@), the frequency-mask"]]
+  },
+  {
+    "key": "rt_mask",
+    "anchor": "the trigger fires on a mask violation within one spectrum",
+    "image": "figures/flow/rt_mask.png",
+    "caption": "The frequency-mask trigger: it takes the column levels, costs 500 LUTs, 600 flip-flops and one BRAM36, triggers the I/Q capture, and can also leave the instrument on `AUX OUT`, a single FPGA output behind a 3.3 V buffer (Section 10; main note Section 5.12). Step 4 checks that it fires on a mask violation within one spectrum; what the mask holds and how it is set are not stated. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["frequency-mask trigger and the I/Q capture", "frequency-mask trigger (Figure @rt_mask@) and the I/Q capture"]]
+  },
+  {
+    "key": "rt_iq",
+    "anchor": "the trigger fires on a mask violation within one spectrum",
+    "image": "figures/flow/rt_iq.png",
+    "caption": "The I/Q capture: decimated complex samples, $4\\ \\text{B} \\times f_{s,c} = 312.5$ MB/s at $R_\\text{tot} = 16$, pass the capture logic (1,500 LUTs, 4 BRAM36) and the ×16 DDR3 controller (4,564 LUTs, 2 BRAM36) into the 512 MiB chip the scope image normally uses, which holds 1.7 s at $R_\\text{tot} = 16$ and 0.86 s at 8, with pre- and post-trigger lengths around the mask trigger (Section 10). With the half-band front end the record keeps the CIC droop, which the RK3399 corrects when it analyses it (Section 3); when the record is read out is not stated. The capture takes 6,064 LUTs and 6 BRAM36, and with it F2 and H1 are tight and the map of option F drops to 512 × 192 (Section 3). Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["I/Q capture. At $R_\\text{tot} = 16$ the I/Q", "I/Q capture (Figure @rt_iq@). At $R_\\text{tot} = 16$ the I/Q"]]
+  },
+  {
+    "key": "rt_image_swap",
+    "anchor": "a round trip scope → RTSA → scope leaves",
+    "image": "figures/flow/rt_image_swap.png",
+    "caption": "The analyser as its own image: OOS switches mode by swapping the FPGA image, about 5–15 s (main note Section 5.3), between the stock scope image and the analyser image, which has the whole fabric apart from the infrastructure, and in analyser mode it sets the centre, span, RBW, rows, level range and persistence and draws the results that arrive by DMA. The plan chooses this because \"the scope's own functions are not needed at the same time\" (Section 1), and Step 5 of Section 10 checks that a round trip scope → RTSA → scope leaves the scope working as before. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["(main note Section 5.3, about 5–15 s)", "(main note Section 5.3, about 5–15 s; Figure @rt_image_swap@)"]]
+  },
+  {
+    "key": "rt_mho",
+    "anchor": "Boards with the FMK230T need that vendor's tools",
+    "image": "figures/flow/rt_mho.png",
+    "caption": "The plan on the MHO900 (Section 12): 4 GSa/s at a 250 MHz fabric clock gives 16 samples per clock, and $R_\\text{tot} = 16$ gives $f_{s,c}$ = 250 MSa/s, about 200 MHz of real-time span and $T_\\text{100\\,\\%}$ = 6.1 µs at $N$ = 1024. The XC7K160T has 2.2 times the XC7Z015's LUTs, 3.4 times its block RAM and 3.75 times its DSP slices, so a map in the FPGA several times the DHO's size comes within reach, while option H runs unchanged on the same RK3399 and images load from a file in 3.0 s with no flash write. The plan does not give the number of FFT engines there, and boards with the FMK230T need that vendor's tools. Script: `scripts_archive/flow_rtsa.py`.",
+    "cite": [["(main note Sections 5.8 and 7.2)", "(main note Sections 5.8 and 7.2; Figure @rt_mho@)"]]
+  }
+]

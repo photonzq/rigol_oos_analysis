@@ -1,0 +1,42 @@
+[
+ {
+  "key": "rt_fe_e (Figure 10)",
+  "script": "scripts_archive/flow_rtsa.py",
+  "function": "fe_e",
+  "old": "verdict=r\"Rejected: does not pay; about 3 instead of 2 BRAM36 at $N$ = 2048, 9 instead of 7 at 8192\",",
+  "new": "verdict=r\"Rejected: does not pay; 3 and 9 BRAM36 at $N$ = 2048 and 8192, against 2 and 7 for buffer and table\",",
+  "why": "R1. The verdict line repeated the old comparison. The 40-bit buffer takes 3 and 9 BRAM36; the 16-bit buffer and the window table it replaces take 2 and 7 together (rtsa_frontend_merge.py). The new line is 97 characters as rendered, against 99 for the longest verdict already drawn on a canvas of the same width (hbins)."
+ },
+ {
+  "key": "rt_p_log20 (Figure 30)",
+  "script": "scripts_archive/flow_rtsa.py",
+  "function": "p_log20",
+  "old": "verdict=\"Required: widen the input to 20 bits, at about two more DSP slices and one more normaliser \"\n                        \"stage\", verdict_kind=\"good\")",
+  "new": "verdict=r\"Required: $|X|^2$ from the FFT engine, one more normaliser stage; the squares' width is \"\n                        \"open\", verdict_kind=\"good\")",
+  "why": "R3. Option P no longer widens f15_logpwr.v's own squares: it takes |X|^2 from the FFT engine and keeps the normaliser (one more stage) and the table; the width of the squares is an open question in Section 11. Shorter than the old verdict."
+ },
+ {
+  "key": "rt_p_log20 (Figure 30)",
+  "script": "scripts_archive/flow_rtsa.py",
+  "function": "p_log20",
+  "old": "    d.block(\"sq20\", 1, 1, \"Squares\", [\"about two more\", \"DSP slices\"], role=\"own\")",
+  "new": "    d.block(\"sq20\", 1, 1, \"Squares\", [\"in the FFT engine,\", \"for every option;\", \"two DSP each\", \"at 20 bits\"], role=\"own\")",
+  "why": "R3. The lower row's squares are the FFT engine's |X|^2, shared by all options; at 20 bits each square takes two DSP slices. Four lines of at most 18 characters, as in option_f's 4-line blocks in cells of the same 0.86 in height and the 18-character line \"0.38–1.09 LSB rms;\" of this figure."
+ },
+ {
+  "key": "rt_flog (Figure 23)",
+  "script": "scripts_archive/flow_rtsa.py",
+  "function": "flog",
+  "old": "    d.block(\"dma\", 4, 0, \"PCIe DMA\", [\"shared with\", \"the I/Q\"], role=\"port\")",
+  "new": "    d.block(\"dma\", 4, 0, \"PCIe DMA\", [\"to the\", \"RK3399\"], role=\"port\")",
+  "why": "R6. The plan never streams I/Q over the link (it captures into the DDR3); F-log's premise is now a read-and-clear stream close to the link budget, and the map goes to the RK3399 at the display rate (the \"Read\" block already says \"at the display rate only\")."
+ },
+ {
+  "key": "Figure 6 (figures/rtsa_budget.png)",
+  "script": "scripts_archive/rtsa_budget.py",
+  "function": "main (bars of DESIGNS, built by design())",
+  "old": "MAP_ENGINE_P = (1500, 2000, 2, 1)",
+  "new": "MAP_ENGINE_P = (1500, 2000, 3, 1)",
+  "why": "R3. No drawing code changes; the P1 bar for DSP48E1 moves from 62/160 = 38.8 % to 63/160 = 39.4 % once the constant changes (rtsa_scripts.json), so Figure 6 is to be redrawn with that script. Figures 34 and 35, drawn by the same run, do not change."
+ }
+]

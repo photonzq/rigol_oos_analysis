@@ -1,0 +1,20 @@
+[
+ {
+  "id": "D62",
+  "find": "Sine and cosine come from quarter-wave tables of 1,024 entries addressed by 12 phase bits, whose spurs lie about\n$6.02 \\times 12 = 72$ dB down (main note Eq. 21), below the ADC's own core spurs of −68 to −77 dBc (main note Section\n5.10).",
+  "replace": "Sine and cosine come from quarter-wave tables of 1,024 entries addressed by 12 phase bits, whose largest truncation\nspur lies $6.02 \\times 12 - 3.92 = 68.3$ dB down in the worst case (main note Eq. 21), level with the strongest of\nthe ADC's own core spurs, −68 to −77 dBc (main note Section 5.10).",
+  "why": "worst case of phase truncation, 20 log10(pi / 2^(P+1)) = 3.92 - 6.02 P dB, for an increment halfway between two addresses; checked by scripts_archive/dds_truncation_spurs.py (P = 10, 12, 13, 14 within 0.002 dB)"
+ },
+ {
+  "id": "D133",
+  "find": "the NCO's 72 dB set the spur-free range whenever a strong signal is present.",
+  "replace": "the NCO's 68 dB in the worst case set the spur-free range whenever a strong signal is present.",
+  "why": "worst case of phase truncation, 20 log10(pi / 2^(P+1)) = 3.92 - 6.02 P dB, for an increment halfway between two addresses; checked by scripts_archive/dds_truncation_spurs.py (P = 10, 12, 13, 14 within 0.002 dB)"
+ },
+ {
+  "id": "D1739",
+  "find": "the NCO's\nspurs stay near 72 dB down;",
+  "replace": "the NCO's\nspurs stay at least 68 dB down, the worst case of main note Eq. (21);",
+  "why": "worst case of phase truncation, 20 log10(pi / 2^(P+1)) = 3.92 - 6.02 P dB, for an increment halfway between two addresses; checked by scripts_archive/dds_truncation_spurs.py (P = 10, 12, 13, 14 within 0.002 dB)"
+ }
+]

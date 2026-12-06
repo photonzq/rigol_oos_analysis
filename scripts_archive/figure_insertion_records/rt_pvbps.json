@@ -1,0 +1,9 @@
+[
+ {
+  "key": "rt_pvbps",
+  "anchor": "Section 3 concludes that \"the hop buffer cannot answer this question\"",
+  "image": "figures/flow/ddc_preview_scope.png",
+  "caption": "The basic preview scope of the images of one feature each in `DDC_and_hires_implementation_plan.md`, Section 6.4, which this plan does not use for its input check: an edge trigger on one channel stops a record of 16 k samples in block RAM, written after decimation by one sample in $N$ or the minimum and maximum of $N$, and the read-out sends the record through the DMA with the 48-bit clock count at the trigger. It takes 1,750 LUTs, 1,600 flip-flops and 5.5 BRAM36 with the allowance (`scripts_archive/preview_scope_budget.py`), and 528 of its 1,144 raw LUTs are the minimum/maximum decimation, which the check of range, coupling and offset does not need; the snapshot of Figure 12 makes that check for 300 LUTs with the allowance (Section 3). Script: `scripts_archive/flow_ddc.py`.",
+  "cite": [["the minimum and maximum of $N$. It takes 1,750 LUTs, 1,600", "the minimum and maximum of $N$ (Figure @rt_pvbps@). It takes 1,750 LUTs, 1,600"]]
+ }
+]

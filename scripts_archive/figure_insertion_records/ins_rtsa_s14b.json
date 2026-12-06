@@ -1,0 +1,26 @@
+[
+ {
+  "anchor": "*Figure 59. Saving results",
+  "key": "rem",
+  "image": "figures/flow/rt_remote.png",
+  "caption": "Remote access (Section 14, lesson 13): a computer reaches every setting and every result through OOS's SCPI server (main note Section 5.7), which sets and reads the settings, answers for each one a query of its valid range, and returns the results that the FPGA image streams through the PCIe DMA: the density map, the traces, I/Q records and counts. The MXR's analyser offers only its mode, span and centre frequencies remotely (programmer's guide pp. 504–507, 1534). Host only. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "| OOS's SCPI server (main note Section 5.7) |",
+    "| OOS's SCPI server (main note Section 5.7; Figure @rem@) |"
+   ]
+  ]
+ },
+ {
+  "anchor": "*Figure 59. Saving results",
+  "key": "iqmag",
+  "image": "figures/flow/rt_iqmag.png",
+  "caption": "The captured I/Q's magnitude against time (Section 14, lesson 14): after an I/Q capture of Step 4 (design points F2 and H1), OOS reads the record through the PCIe DMA and draws $I^2 + Q^2$ in dBm against time, so that the level trigger's threshold (Figure 52) is set from what the instrument itself shows, and the trigger then starts the next record. The MXR leaves this view to the VSA software (programmer's guide p. 1599). Host only. Script: `scripts_archive/flow_rtsa.py`.",
+  "cite": [
+   [
+    "| the host, after an I/Q capture of Step 4 (F2, H1) |",
+    "| the host, after an I/Q capture of Step 4 (F2, H1; Figure @iqmag@) |"
+   ]
+  ]
+ }
+]

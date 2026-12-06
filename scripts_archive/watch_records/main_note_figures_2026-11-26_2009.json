@@ -1,0 +1,23 @@
+[
+ {"script": "scripts_archive/flow_main_a.py",
+  "old": "                verdict=\"Measured on a DHO924S: a minimal acquisition path; experiments, not public, far from usable\",\n",
+  "new": "                verdict=\"Measured on a DHO924S: a minimal path to a first live picture in a local OOS build; \"\n                        \"experimental, not public\",\n"},
+ {"script": "scripts_archive/flow_main_a.py",
+  "old": "    d.block(\"cap\", 1, 0, \"Capture\", [\"experimental:\", \"all 28 lanes,\", \"error-free\"], role=\"own\")\n",
+  "new": "    d.block(\"cap\", 1, 0, \"Capture\", [\"all 28 lanes,\", \"aligned and\", \"error-free;\", \"configures ADC\"], role=\"own\")\n"},
+ {"script": "scripts_archive/flow_main_a.py",
+  "old": "    d.block(\"pcie\", 4, 0, \"PCIe Gen2\", [\"575 MiB/s on ×2,\", \"752 MiB/s on ×4\"], role=\"port\")\n    d.block(\"rk\", 5, 0, \"RK3399\", [\"the limit is\", \"on its side\"], role=\"soft\")\n",
+  "new": "    d.block(\"pcie\", 4, 0, \"PCIe Gen2\", [\"575 MiB/s on ×2,\", \"752 MiB/s on ×4,\", \"limit on RK3399\"], role=\"port\")\n    d.block(\"rk\", 5, 0, \"RK3399, OOS\", [\"reads triggered\", \"frames; a first\", \"live picture in a\",\n                                        \"local test build\"], role=\"soft\")\n"},
+ {"script": "scripts_archive/flow_main_a.py",
+  "old": "    d.block(\"trig\", 2, 1, \"Edge trigger\", [\"experimental:\", \"ring buffer,\", \"exact placement\"], role=\"own\")\n    d.block(\"open\", 4, 1, \"Still open\", [\"ADC start-up\", \"sync, OOS\", \"integration\"], role=\"problem\")\n",
+  "new": "    d.block(\"trig\", 2, 1, \"Edge trigger\", [\"ring buffer,\", \"exact placement,\", \"triggered frames\"], role=\"own\")\n    d.block(\"open\", 4, 1, \"Open\", [\"lane alignment\", \"across power\", \"cycles; OOS\", \"integration\"], role=\"problem\")\n"},
+ {"script": "scripts_archive/flow_main_b.py",
+  "old": "         (\"word\", 2, 0, \"Alignment word\", [\"0x1020, now\", \"for both ADCs\"], \"stock\", {\"rowspan\": 2}),\n",
+  "new": "         (\"word\", 2, 0, \"Alignment word\", [\"0x1020, written\", \"to both ADCs\"], \"stock\", {\"rowspan\": 2}),\n"},
+ {"script": "scripts_archive/flow_main_b.py",
+  "old": "         (\"fr\", 4, 0, \"Frames\", [\"4 GSa/s: 50 of 50\", \"right at 100 Hz\", \"and 1 kHz\"], \"stock\", {\"rowspan\": 2}),\n         (\"todo\", 1, 2, \"Still to be done\", [\"the best value differs from start to start;\",\n                                             \"measure it at each start, as the stock system does\"],\n          \"problem\", {\"colspan\": 3})]\n",
+  "new": "         (\"fr\", 4, 0, \"Frames\", [\"no wrong-slope\", \"frames: 50 of 50\", \"right at 100 Hz\", \"and 1 kHz\"], \"stock\",\n          {\"rowspan\": 2}),\n         (\"todo\", 1, 2, \"Still open\", [\"at 4 GSa/s the ADCs sit 12–14 ns apart: fast edges not right;\",\n                                       \"the best value differs per start; measure it at each start\"],\n          \"problem\", {\"colspan\": 3})]\n"},
+ {"script": "scripts_archive/flow_main_b.py",
+  "old": "    d = fig(\"Works: since mho-dev-51 the word reaches both ADCs and 50 of 50 frames are right; per-start tuning is \"\n            \"open\", \"limited\", b, lk, rows=3, cell_h=0.55, gap_y=0.3, legend_rows=2)\n",
+  "new": "    d = fig(\"In part: since mho-dev-51 no frames on the wrong slope; the ADCs are still 12–14 ns apart at 4 GSa/s\",\n            \"limited\", b, lk, rows=3, cell_h=0.55, gap_y=0.3, legend_rows=2)\n"}
+]

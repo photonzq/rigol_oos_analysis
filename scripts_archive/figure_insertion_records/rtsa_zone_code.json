@@ -1,0 +1,26 @@
+[
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "options; the scattered-increment benchmark, the offline prototype and the POI test; the I/Q capture, the mask trigger\nand the traces; the MHO900. Drawn with flow_style.py; every figure passes its layout check before it is saved.\n",
+  "new": "options; the scattered-increment benchmark, the offline prototype and the POI test; the I/Q capture, the mask trigger\nand the traces; the MHO900; the MXR-style zone trigger of Section 14. Drawn with flow_style.py; every figure passes\nits layout check before it is saved. The zone trigger uses the labelled layout of flow_style.PRESETS, with the\ninterface of every connection on its arrow (the names of flow_interfaces.py where one applies).\n",
+  "why": "docstring lists the new figure"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "from flow_style import FONT_SIZE, LINES, ROLES, Diagram, preview  # noqa: E402\n",
+  "new": "import flow_interfaces as I  # noqa: E402\nfrom flow_style import FONT_SIZE, LINES, PRESETS, ROLES, Diagram, preview  # noqa: E402\n",
+  "why": "labelled preset and named interfaces"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    d.link(\"load\", \"cap\", sa=\"t\", sb=\"b\", kind=\"control\")\n    return d\n\n\nDIAGRAMS = {\n",
+  "new": "    d.link(\"load\", \"cap\", sa=\"t\", sb=\"b\", kind=\"control\")\n    return d\n\n\ndef _labelled(cols, rows, verdict, kind, **kw):\n    \"\"\"Diagram in the \"labelled\" layout of flow_style.PRESETS, which leaves room for a two-line interface label on\n    every arrow; the same helper as in flow_main_a.py.\"\"\"\n    p = dict(PRESETS[\"labelled\"])\n    p.update(kw)\n    return Diagram(cols, rows, verdict=verdict, verdict_kind=kind, **p)\n\n\ndef zone_trigger():\n    \"\"\"Section 14, the MXR-style zone trigger: eight zones in bin and level, each \"must intersect\" or \"must not\n    intersect\", tested on every bin with a 12-bit copy of the level taken before the row is clipped, and ANDed once\n    per spectrum. The host writes the zone edges as bin indices and level codes. Costs from rtsa_zone_trigger.py.\"\"\"\n    d = _labelled(4, 3, \"Fits in every design point: eight zones for 700–1,300 LUTs, no DSP or BRAM; decides once per \"\n                        \"spectrum\", \"good\", legend_rows=2)\n    d.block(\"fft\", 0, 1, \"FFT\", [\"one or two\", \"engines\"], role=\"own\")\n    d.block(\"lev\", 1, 1, \"Level in dB\", [r\"$10\\,\\log_{10}|X|^2$\", \"per bin\"], role=\"own\")\n    d.block(\"zt\", 2, 1, \"Zone tests\", [\"8 zones: bin and\", \"level in range,\", \"sticky hit flag\"], role=\"own\")\n    d.block(\"trig\", 3, 1, \"Trigger\", [\"AND over the\", \"enabled zones\"], role=\"own\")\n    d.block(\"map\", 1, 2, \"Density map\", [\"as in options\", \"F, H and P\"], role=\"own\")\n    d.block(\"iq\", 3, 2, \"I/Q capture\", [\"pre- and post-\", \"trigger record\"], role=\"own\")\n    d.block(\"reg\", 2, 0, \"Zone registers\", [\"bin and level\", \"edges, must or\", \"must not, enable\"], role=\"own\")\n    d.block(\"oos\", 1, 0, \"OOS\", [\"converts drawn\", \"zones to bins\", \"and level codes\"], role=\"soft\")\n    d.block(\"aux\", 3, 0, \"AUX OUT\", [\"FPGA output,\", \"3.3 V buffer\"], role=\"port\")\n    d.link(\"fft\", \"lev\", label=\"1 or 2 bins\\nper clock\")\n    d.link(\"lev\", \"zt\", label=\"12-bit copy\\nper bin\")\n    d.link(\"zt\", \"trig\", label=\"8 hit flags\\nper spectrum\")\n    d.link(\"lev\", \"map\", sa=\"b\", sb=\"t\", label=\"row, clipped\\nper bin\")\n    d.iface(\"oos\", \"reg\", I.REGS)\n    d.link(\"reg\", \"zt\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"edges, flags\\nper zone\")\n    d.link(\"trig\", \"iq\", sa=\"b\", sb=\"t\", kind=\"control\", label=\"trigger\\nper spectrum\", label_side=\"left\")\n    d.link(\"trig\", \"aux\", sa=\"t\", sb=\"b\", kind=\"optional\", label=\"trigger\\nper spectrum\", label_side=\"left\")\n    return d\n\n\nDIAGRAMS = {\n",
+  "why": "zone-trigger diagram, RTSA plan Section 14"
+ },
+ {
+  "script": "scripts_archive/flow_rtsa.py",
+  "old": "    \"rt_mho\": mho,\n}\n",
+  "new": "    \"rt_mho\": mho,\n    \"rt_zone\": zone_trigger,\n}\n",
+  "why": "register the figure as rt_zone"
+ }
+]

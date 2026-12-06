@@ -1,0 +1,8 @@
+[
+ {
+  "anchor": "On 10 mV/div the line keeps narrowing; on 100 mV/div, 1 V/div and 10 V/div it widens beyond 0.3 to",
+  "key": "n914rip",
+  "image": "figures/noise914_ripple.png",
+  "caption": "The ripple of the DHO914S's noise floor (Section 5.13). (a) The density per full scale on a linear frequency axis on 20 mV/div and 1 V/div, from a Welch density with its lines removed and smoothed over 1 MHz: it rises and falls with a period of 10.9 to 11.0 MHz, with sharp peaks and broad troughs. (b) The correlation of the noise with itself L samples earlier on 1 V/div, with the cores' static offsets removed and the record high-passed above 3 MHz, for the noisiest of the eight ADC cores and for the mean of the other seven: the noisiest core correlates with its own conversions 14, 28 and 42 conversions earlier (dotted, 112, 224 and 336 samples) with alternating signs, as a first-order recursion with a delay of 14 conversions would. Script: `scripts_archive/noise914_ripple_figure.py`."
+ }
+]

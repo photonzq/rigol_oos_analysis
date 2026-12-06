@@ -1,0 +1,32 @@
+[
+ {
+  "anchor": "at 100 kHz 138, 135 and 114 dB.",
+  "key": "n914dens",
+  "image": "figures/noise914_density_dbfs.png",
+  "caption": "Noise density per full scale of a DHO914S (CH1, 1.25 GSa/s, 50 Mpts, USB-PD supply) on 1 mV/div, 10 mV/div, 100 mV/div, 1 V/div and 10 V/div (Section 5.13), from the user's PSD viewer up to the 125 MHz bandwidth (dotted) and from the same estimator above it, against the −138.0 dBFS/Hz of −50 dBFS per sample spread white to 625 MHz (dashed). The converter's floor near −143 dBFS/Hz is the same on every range from 10 mV/div up and stays white to 625 MHz, with the cores' lines at multiples of 156.25 MHz on it; the hump near 10 kHz is largest on 100 mV/div, the lowest range of its input path, and absent on 10 mV/div; on 1 mV/div the input stage's 2.83 nV/√Hz falls off from about 177 MHz. Script: `scripts_archive/noise914_analysis.py`."
+ },
+ {
+  "anchor": "at 100 kHz 138, 135 and 114 dB.",
+  "key": "n914ps",
+  "image": "figures/noise914_per_sample.png",
+  "caption": "Noise per sample of the same DHO914S against the vertical scale (Section 5.13): the rms of the samples about their mean (circles), the density integrated from 1.79 kHz to 625 MHz (squares) and only to the 125 MHz bandwidth (diamonds), and −50 dBFS per sample (dashed); triangles, the rms with a power bank as the supply on 1, 50 and 100 mV/div. The density accounts for the rms, and 53 to 88 % of it lies above 125 MHz on the ranges from 10 mV/div up; below 5 mV/div the input stage's 40.9 µV rules. Script: `scripts_archive/noise914_analysis.py`."
+ },
+ {
+  "anchor": "at 100 kHz 138, 135 and 114 dB.",
+  "key": "n914pb",
+  "image": "figures/noise914_powerbank.png",
+  "caption": "Noise density of the same DHO914S with its USB-PD supply and with a power bank, on 1, 50 and 100 mV/div (Section 5.13). The power bank adds the same excess in volts, about 0.3 µV/√Hz from 3 to 10 kHz, on 1 and 50 mV/div, which hides under the hump of 100 mV/div; above 10 MHz the two supplies agree to within 0.7 dB. Script: `scripts_archive/noise914_analysis.py`."
+ },
+ {
+  "anchor": "at 100 kHz 138, 135 and 114 dB.",
+  "key": "n914lwr",
+  "image": "figures/noise914_linewidth_vs_range.png",
+  "caption": "Line width that the DHO914S's noise leaves after the MCA plan's plain trapezoid (flat top a quarter of the rise, 3 MeV over 90 % of the range, USB-PD supply), from the trapezoid run over each record, against the vertical scale at rises of 0.468, 1 and 4.68 µs, the rises for 100 k/s and 10 k/s by the MCA plan's Eq. (10) and one between; dashed, −50 dBFS of white noise at the same rise (Section 5.13). The highest range of input path 0, 50 mV/div, beats the white model at 0.468 and 1 µs and comes within 12 % of it at 4.68 µs; the lowest ranges of paths 1 to 3, 100 mV/div, 500 mV/div and 5 V/div, carry the hump. Script: `scripts_archive/noise914_analysis.py`."
+ },
+ {
+  "anchor": "at 100 kHz 138, 135 and 114 dB.",
+  "key": "n914lwt",
+  "image": "figures/noise914_mca_linewidth.png",
+  "caption": "Line width against the rise time of the MCA plan's plain trapezoid on five ranges of the DHO914S (flat top a quarter of the rise, 3 MeV over 90 % of the range, USB-PD supply), from the density times $|H|^{2}$ (lines) and from the trapezoid run over the records (circles at 0.1, 0.468, 1, 4.68 and 25.6 µs, within 1.6 % of the lines), against −50 dBFS of white noise (dashed) (Section 5.13). On 10 mV/div the line keeps narrowing; on 100 mV/div, 1 V/div and 10 V/div it widens beyond 0.3 to 1.3 µs as the trapezoid reaches the hump near 10 kHz. Script: `scripts_archive/noise914_analysis.py`."
+ }
+]

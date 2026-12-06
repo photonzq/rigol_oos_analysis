@@ -1,0 +1,380 @@
+[
+  {
+    "key": "mn_2_1_a",
+    "anchor": "OOS replaces the stock Android-based software",
+    "image": "figures/flow/mn_2_1_a.png",
+    "caption": "OOS as the platform on a DHO (Section 2.1): it boots from the scope's SD card beside the stock Android-based system, which it can switch back to, loads the stock FPGA image from the flash unchanged, reads the factory calibration files and never writes the FPGA flash. Hardware verification so far covers one DHO924S and one DHO804, plus user reports for a DHO802, while many functions are tested on the host only. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["a new scope application written in Rust.", "a new scope application written in Rust (Figure @mn_2_1_a@)."]]
+  },
+  {
+    "key": "mn_2_2_a",
+    "anchor": "312.5 MSa/s and 31.25 Mpts each.",
+    "image": "figures/flow/mn_2_2_a.png",
+    "caption": "The stock signal chain of the DHO800/DHO900 (Section 2.2): four RT1642 front ends, the RT8847IQ ADC with 8 cores at 1.25 GSa/s and 28 lanes, the XC7Z015 with ADC capture, trigger, sample memory, read path and generator DDS, and the PCIe Gen2 ×2 link with XDMA, the only data path to the RK3399. The LMX2582 makes the 1.25 GHz sample clock, from which the 156.25 MHz fabric and DDS clock derives; the AD9744 generator DAC is fitted on the S models only. One channel gets 1.25 GSa/s and 125 Mpts, two get 625 MSa/s and 62.5 Mpts each, and three or four get 312.5 MSa/s and 31.25 Mpts each. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["Knowing which block does what decides where a demodulator can live.", "Knowing which block does what (Figure @mn_2_2_a@) decides where a demodulator can live."]]
+  },
+  {
+    "key": "mn_2_3_a",
+    "anchor": "1. **Record, stop, then read.**",
+    "image": "figures/flow/mn_2_3_a.png",
+    "caption": "The stock acquisition path (Section 2.3, items 1 and 2): the FPGA fills its memory, stops, and only then plays the record to PCIe, so recording and reading never overlap. A deep read of 80 MB took 236–283 ms, i.e. 280–340 MB/s, at 2.5 and 5 GT/s alike; the authors attribute the limit to the XDMA driver pinning and mapping the pages of every read, and a persistent DMA mapping, the optional path, is an open improvement that could raise the rate. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["Recording and reading never overlap (`docs/hardware/overview.html`, section \"Acquisition\").", "Recording and reading never overlap (`docs/hardware/overview.html`, section \"Acquisition\"; Figure @mn_2_3_a@)."]]
+  },
+  {
+    "key": "mn_2_3_b",
+    "anchor": "3. **The sample-rate divider does not filter.**",
+    "image": "figures/flow/mn_2_3_b.png",
+    "caption": "The stock sample-rate divider (Section 2.3, item 3) keeps one sample in $N$ and filters nothing: a 20.3 MHz sine sampled at 31.25 MSa/s shows up as a full-amplitude 10.95 MHz sine, and none of the candidate filter bits (0x1004 bits 2 and 12, 0x10dc) changes that. Noise above half the reduced rate therefore folds into the band, by the factor of Eq. (8). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(dekajoule `docs/protocols/horizontal-config.md`, section 1.7)", "(dekajoule `docs/protocols/horizontal-config.md`, section 1.7; Figure @mn_2_3_b@)"]]
+  },
+  {
+    "key": "mn_2_3_c",
+    "anchor": "4. **High resolution is done in software.**",
+    "image": "figures/flow/mn_2_3_c.png",
+    "caption": "OOS's existing high resolution (Section 2.3, item 4) is a boxcar mean of the record behind each screen point, computed on the processor; the stock firmware writes no FPGA register for it either. Section 5.14 plans a hardware mode in front of the record writer. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(`horizontal-config.md`, line 329)", "(`horizontal-config.md`, line 329; Figure @mn_2_3_c@)"]]
+  },
+  {
+    "key": "mn_2_3_e",
+    "anchor": "6. **Roll mode streams, but only display data.**",
+    "image": "figures/flow/mn_2_3_e.png",
+    "caption": "The roll-mode stream (Section 2.3, item 6): at slow time bases the stock FPGA streams fixed 216-byte chunks without stopping, and the read path thins them for display, about 1000 chunks per second at 100 ms/div. It is therefore not a raw full-rate stream. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["not a raw full-rate stream (dekajoule `docs/protocols/roll-mode.md`).", "not a raw full-rate stream (dekajoule `docs/protocols/roll-mode.md`; Figure @mn_2_3_e@)."]]
+  },
+  {
+    "key": "mn_2_3_f",
+    "anchor": "7. **Hardware segmented memory with trigger timestamps**",
+    "image": "figures/flow/mn_2_3_f.png",
+    "caption": "Hardware segmented memory with trigger time stamps (Section 2.3, item 7): at each trigger the latch registers 0x40b0–0x40c4 capture a free-running counter, and the 48-bit time stamp lands in header words 5–7 of each frame, where the header of segment $k$ carries the latch of segment $k-1$. The counter's 0.8 ns step is taken from Sections 5.4 and 5.14; the time stamp is verified on the yottabyte unit. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(`docs/hardware/fpga.md`, section \"Data formats\")", "(`docs/hardware/fpga.md`, section \"Data formats\"; Figure @mn_2_3_f@)"]]
+  },
+  {
+    "key": "mn_3_1_a",
+    "anchor": "10 dB per decade of frequency, as a consequence of the window choice.",
+    "image": "figures/flow/mn_3_1_a.png",
+    "caption": "The OOS stepped Bode plot (Sections 3.1–3.3): for each frequency the sweep control sets the generator and a time base of about five periods on screen, skips two records, and fits every raw sample of the screen window of both channels with a least-squares sine fit over whole periods (Eqs. 1–2). That is a dual-phase lock-in with a boxcar filter of length $T \\approx 5/f$, so the noise floor rises by 10 dB per decade, 43 dB above a fixed 0.1 s at 1 MHz (Eq. 4). There is no averaging, no autoranging, no control of sample rate, memory depth or bandwidth limit, and no crosstalk correction (Section 3.3). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The Bode plot is a swept lock-in measurement in all but name.", "The Bode plot is a swept lock-in measurement in all but name (Figure @mn_3_1_a@)."]]
+  },
+  {
+    "key": "mn_3_3_a",
+    "anchor": "The idea is sound, but the window again sets a bandwidth proportional to frequency.",
+    "image": "figures/flow/mn_3_3_a.png",
+    "caption": "The OOS free-sweep mode (Section 3.3): an external generator sweeps on its own and marks the start with a sync pulse, OOS records the whole sweep in one deep record and fits windows of four local periods against the chirp's own phase $p(t)$, and phase is reported only where both fits explain at least 80 % of the signal power. The idea is sound, but the window again sets a bandwidth proportional to frequency. Which input takes the sync pulse is not stated. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(`sweep_response`, `bode.rs:301`)", "(`sweep_response`, `bode.rs:301`; Figure @mn_3_3_a@)"]]
+  },
+  {
+    "key": "mn_3_4_a",
+    "anchor": "5. Add a settling delay scaled to the device under test",
+    "image": "figures/flow/mn_3_4_a.png",
+    "caption": "What would make the OOS Bode plot a proper frequency-response analyser (Section 3.4), all software changes within OOS: a fit over a settable time $T$ and the whole record, coherent averaging of $M$ records on the complex ratio, per-point autoranging after a coarse pre-measurement, a rate $R \\geq 2B$ with the 20 MHz limit whenever the test frequency allows and its response corrected from a through measurement, and a crosstalk vector calibration. The settling delay scaled to the device under test is not drawn. No issue addresses integration time or dynamic range (Section 3.3). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["All of the following are software changes within OOS:", "All of the following are software changes within OOS (Figure @mn_3_4_a@):"]]
+  },
+  {
+    "key": "mn_3_5_a",
+    "anchor": "This is a plausible cause of the stock function's",
+    "image": "figures/flow/mn_3_5_a.png",
+    "caption": "The stock Rigol Bode function as read from the stock library (Section 3.5): it reads the FPGA's I/Q unit (Section 4) 99 times per frequency point, with a restart pulse and a 1 ms sleep between readings, and averages gain and phase, about 0.1 s per point plus generator settling. Each reading returns I and Q as signed 12-bit numbers, which would limit a single reading to about 66 dB of full scale; the note calls this a plausible cause of the function's poor reputation, but an inference from the register layout, not a measurement. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["the stock Bode function does not fit records.", "the stock Bode function does not fit records (Figure @mn_3_5_a@)."]]
+  },
+  {
+    "key": "mn_4_a",
+    "anchor": "The register map has no local-oscillator setting.",
+    "image": "figures/flow/mn_4_a.png",
+    "caption": "The stock FPGA's I/Q unit (Section 4), all from static analysis: 0x151c selects the input and output channels and holds the enable and restart bits, 0x1520 sets the integration length, 0x1524 latches the result, and 0x1528 and 0x152c return I and Q as signed 12-bit words, which the stock code polls at about 1 kHz. The register map has no local-oscillator setting, so the reference is most likely the generator's DDS, which OOS caps at 60 MHz for sines. Nobody has tested it under OOS yet; it is the cheapest route to FPGA-side demodulation, with its limits set by the 12-bit result and two channels (Sections 4.1 and 5.2). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(all from static analysis, none verified on hardware):", "(all from static analysis, none verified on hardware; Figure @mn_4_a@):"]]
+  },
+  {
+    "key": "mn_4_b",
+    "anchor": "3. If the I/Q vectors rotate at the frequency offset and their ratio is constant",
+    "image": "figures/flow/mn_4_b.png",
+    "caption": "The I/Q unit with an external reference on CH1 and the signal on CH2, with the DDS programmed to $f_d$ and the generator output off or absent (Section 4). Both readings carry the same factor of Eq. (5), so their ratio (Eq. 6) is exact while $|\\Delta| T \\lesssim 0.5$, and a slow software loop on the rotation of $Z_\\text{in}$ keeps the DDS within about $1/(2T)$ of the reference. It is untested; the note finds it worth testing, since the DHO800 and DHO900 use the identical FPGA file. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["makes the unit usable as a lock-in with external reference.", "makes the unit usable as a lock-in with external reference (Figure @mn_4_b@)."]]
+  },
+  {
+    "key": "mn_4_1_a",
+    "anchor": "route of Section 5.1 at high reference frequencies.",
+    "image": "figures/flow/mn_4_1_a.png",
+    "caption": "Chaining the I/Q unit's windows (Section 4.1): the phase-continuous DDS makes the readings of consecutive windows coherent, so $n$ windows of length $T_w$ give the noise of one window of length $nT_w$ (Eq. 10). The dead time of each cycle, a latch, two register reads and a restart pulse, costs 0.25–0.3 ms at today's 60–70 µs per register write, which leaves a duty cycle of about 70 % at 1 ms windows and about 97 % at 10 ms if the window can end just before the latch, better than the software route of Section 5.1 at high reference frequencies. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["are coherent and can be averaged in software.", "are coherent and can be averaged in software (Figure @mn_4_1_a@)."]]
+  },
+  {
+    "key": "mn_5_1_a",
+    "anchor": "This route works today with OOS as the platform.",
+    "image": "figures/flow/mn_5_1_a.png",
+    "caption": "The software lock-in on transferred records, with the stock FPGA and the reference on a second channel (Section 5.1): records of $N$ points at rate $R$ come over PCIe at $\\Gamma \\approx 300$ MB/s, and the RK3399 demodulates each one with an NCO (Eq. 2), forms the ratio of the channels (Eq. 6) and averages $X$, $Y$, $R$ and $\\theta$ over records. Dead time and the non-filtering divider set the time efficiency of Eqs. (7)–(9): $\\eta_\\text{max} = 0.65$ for $B$ = 20 MHz and $\\eta = 0.11$ for $B$ = 250 MHz (Figure 1), with a result every 0.1 s or more. It works today, as a measurement lock-in, not a feedback lock-in. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(Eq. 2 with a numerically controlled oscillator)", "(Eq. 2 with a numerically controlled oscillator; Figure @mn_5_1_a@)"]]
+  },
+  {
+    "key": "mn_5_1_b",
+    "anchor": "It can come from the internal generator on S models",
+    "image": "figures/flow/mn_5_1_b.png",
+    "caption": "The software lock-in of Section 5.1 with the reference from the internal generator of an S model: the DDS is clocked from the same PLL as the ADC, so its frequency is an exact rational multiple of the sample clock, and a trigger on the generator fixes its phase, which gives the NCO in software both. The note lists it as one of three sources of the reference phase. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["trigger on the generator fixes its phase.", "trigger on the generator fixes its phase (Figure @mn_5_1_b@)."]]
+  },
+  {
+    "key": "mn_5_1_c",
+    "anchor": "Or it can come from the trigger timestamps of segmented memory",
+    "image": "figures/flow/mn_5_1_c.png",
+    "caption": "The software lock-in of Section 5.1 with its phase carried across records by the trigger time stamps of segmented memory, which would allow phase-continuous stitching of short segments. Section 5.1 makes this conditional on the time stamps being verified, while Section 2.3 reports the 48-bit time stamp as verified on the yottabyte unit. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["phase-continuous stitching of short segments.", "phase-continuous stitching of short segments (Figure @mn_5_1_c@)."]]
+  },
+  {
+    "key": "mn_5_1_d",
+    "anchor": "The processor keeps up: the decode of a 4 MB batch",
+    "image": "figures/flow/mn_5_1_d.png",
+    "caption": "A gap-free software lock-in fed by an own image's continuous stream: the maintainer's test images stream up to 575 MiB/s on the stock two lanes and 752 MiB/s on four (Section 6.3), i.e. 301–394 MSa/s of 16-bit samples, which alone would make a gap-free software lock-in possible (Section 8). By the estimate of Section 5.1 the demodulator on the RK3399 handles more than $10^9$ samples/s. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["which alone would make a gap-free software lock-in possible (Section 5.1).", "which alone would make a gap-free software lock-in possible (Section 5.1; Figure @mn_5_1_d@)."]]
+  },
+  {
+    "key": "mn_5_3_a",
+    "anchor": "- **The resources suffice.**",
+    "image": "figures/flow/mn_5_3_a.png",
+    "caption": "Own gateware with a real DDC (Section 5.3): lanes deserialised with IDELAY and ISERDES at an estimated 625 Mb/s each, a polyphase NCO and mixer of 16 DSP48E1 slices at 8 samples per 156.25 MHz clock, an adder tree as the first decimation, CIC and compensation FIR at a low rate, and four channels of complex 32-bit samples at 1 MSa/s, 32 MB/s over PCIe, with the generator DAC as an optional analog feedback output. It is the only route to 100 % duty cycle at the full 1.25 GSa/s, and the resources suffice (Section 5.8); the hard parts are the undocumented pinout and the unknown ADC lane protocol. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["to analog feedback outputs through the generator DAC on S models.", "to analog feedback outputs through the generator DAC on S models (Figure @mn_5_3_a@)."]]
+  },
+  {
+    "key": "mn_5_3_b",
+    "anchor": "Still open: the ADC's start-up synchronisation",
+    "image": "figures/flow/mn_5_3_b.png",
+    "caption": "The maintainer's experimental test images on a DHO924S, loaded over JTAG into the FPGA only (Sections 5.3 and 6.3): all 28 ADC lanes captured error-free on the ADC's test patterns, two channels decoded with a per-core offset correction that brings the spread of the cores' means from about 20 to about 1.3 codes, writes at 2.5 GB/s into 512 MiB of DRAM that the stock image does not use, a first edge trigger with a ring buffer, and PCIe streams of 575 MiB/s on two lanes and 752 MiB/s on four. Still open are the ADC's start-up synchronisation and any integration with oos-ui; the images are experiments, not public, and far from a usable image. Which DRAM the 512 MiB are is not fully clear in the note (Sections 5.5 and 6.1). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["on a DHO924S (msg6412633) report the following:", "on a DHO924S (msg6412633; Figure @mn_5_3_b@) report the following:"]]
+  },
+  {
+    "key": "mn_5_3_j",
+    "anchor": "- **The FPGA pinout is undocumented.**",
+    "image": "figures/flow/mn_5_3_j.png",
+    "caption": "Five ways to the XC7Z015's pin map, with the note's verdicts (Sections 5.3, 5.6, 6.2 and 6.3): (a) reading the unencrypted stock bitstream with a Project X-Ray-type database, which does not exist for this part; (b) tracing the BGA board by hand, which is not realistic; (c) the yottabyte fork's private netlist, whose pin map is withheld (task 0071); (d) the maintainer's own test images, which solved the ADC interface for one unit by a route the post does not give; and (e) matching the Zynq's I/O banks to the board layout, which gives the bank level only. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["bitstream contains this information in its I/O configuration.", "bitstream contains this information in its I/O configuration (Figure @mn_5_3_j@)."]]
+  },
+  {
+    "key": "mn_5_3_k",
+    "anchor": "- **The ADC lane protocol is unknown.**",
+    "image": "figures/flow/mn_5_3_k.png",
+    "caption": "Finding the ADC lane protocol (Section 5.3): with no data sheet for the RT8847IQ, bit order, framing, the mapping of lanes to cores and the training patterns have to be worked out, and an integrated logic analyzer in an own design, after the stock initialisation, is the realistic way; LiteScope would take the place of Vivado's integrated logic analyzer in the open flow (Section 5.6). The note does not say how the stock initialisation would survive the switch to an own image, after which the cold boot runs again. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["after the stock initialisation, is the realistic way to find the", "after the stock initialisation (Figure @mn_5_3_k@), is the realistic way to find the"]]
+  },
+  {
+    "key": "mn_5_3_c",
+    "anchor": "- *What `BOOT` does.*",
+    "image": "figures/flow/mn_5_3_c.png",
+    "caption": "Switching FPGA images while the scope runs (Section 5.3): the RK3399 unmaps the register window, unloads `xdma` and the PCIe host driver and sends `BOOT` with a slot address to the Zynq's boot monitor, whose boot ROM and FSBL load that slot's bitstream from the 4 MiB flash slots; after waiting 3 s under OOS (10 s under the stock system) it reloads the drivers, checks register 0x4000 and runs the cold boot again. OOS has run this sequence on four cold starts of a DHO924S at about 4 s extra each; the note estimates 5–15 s per switch and calls the switch never seamless. A badly framed `PROG` with size 0x1000000 erases the whole chip, golden image included. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["but the switch is never seamless.", "but the switch is never seamless (Figure @mn_5_3_c@)."]]
+  },
+  {
+    "key": "mn_5_3_d",
+    "anchor": "1. *JTAG,* volatile and without any flash write",
+    "image": "figures/flow/mn_5_3_d.png",
+    "caption": "Own image route 1 (Section 5.3): JTAG loads a test image into the FPGA fabric only, volatile and without any flash write, as the maintainer does (Section 6.3). The PCIe drivers have to be unloaded and reloaded here as well; how the maintainer handled that is not stated. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["as the maintainer uses it (Section 6.3).", "as the maintainer uses it (Section 6.3; Figure @mn_5_3_d@)."]]
+  },
+  {
+    "key": "mn_5_3_e",
+    "anchor": "2. *One flash write of an own boot image*",
+    "image": "figures/flow/mn_5_3_e.png",
+    "caption": "Own image route 2 (Section 5.3): one flash write of an own boot image into a spare slot, whose monitor keeps the `BOOT` frame and adds a load-from-RAM command, so that bitstreams arrive over SPI, later over PCIe, without further flash writes; a 3.5 MB bitstream takes about 3 s over SPI at 10 MHz, about 1.2 MB/s, and a power cycle returns to the golden image. No slot is known to be free, and without Zynq-side DDR the monitor has to feed the bitstream in pieces through on-chip memory. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["into a spare slot. Its monitor keeps", "into a spare slot (Figure @mn_5_3_e@). Its monitor keeps"]]
+  },
+  {
+    "key": "mn_5_3_f",
+    "anchor": "3. *Partial reconfiguration,*",
+    "image": "figures/flow/mn_5_3_f.png",
+    "caption": "Own image route 3 (Section 5.3): partial reconfiguration, with PCIe, DMA and ADC capture in a fixed region and only the processing swapped. It is the only way to change functions without dropping the link or repeating the cold boot; it needs an own image first, and nobody has tried it on these scopes. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["and only the processing swapped.", "and only the processing swapped (Figure @mn_5_3_f@)."]]
+  },
+  {
+    "key": "mn_5_3_g",
+    "anchor": "**On the MHO900 the RK3399 loads the FPGA itself,**",
+    "image": "figures/flow/mn_5_3_g.png",
+    "caption": "On the MHO900 the RK3399 loads the FPGA itself at every start (Section 5.3): it reads the unit's image file from `/rigol/FPGA`, chosen by the hardware code, and streams it in slave-serial mode over SPI at 25 MHz, with PROGRAM_B, INIT_B and DONE on GPIO lines; on an MHO98 DONE rose after 3.0 s and PCIe trained on four lanes. An own image is only another file, and a power cycle brings back the stock one; the obstacle is the toolchain of the FMK230T boards (Section 7.2). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["at every start (`docs/mho.md`).", "at every start (`docs/mho.md`; Figure @mn_5_3_g@)."]]
+  },
+  {
+    "key": "mn_5_4_a",
+    "anchor": "There is no DMA, no FIFO, no marker or sync output, and no burst or sweep engine.",
+    "image": "figures/flow/mn_5_4_a.png",
+    "caption": "How the stock generator is driven (Section 5.4): the RK3399 writes 32-bit registers on BAR1 at 0x3000–0x3ffc, in banks selected through 0x3ff0, 0x3ff4 and 0x3ff8, to fill the 8192-sample carrier table through the port 0x3038, the 4096-entry modulation table, the 56-bit phase increment at 156.25 MHz and the amplitude and offset words; the FPGA plays the table into the AD9744, and RK3399 GPIOs switch the relays, attenuators and output-stage supply. With no DMA, FIFO, marker or sync output, burst or sweep engine, every new table causes a gap, and a full start of some 12,300 writes takes about 0.9 s. The XDMA host-to-card channel exists but is unused, and where it leads is not known. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The generator is a DDS inside the FPGA.", "The generator is a DDS inside the FPGA (Figure @mn_5_4_a@)."]]
+  },
+  {
+    "key": "mn_5_4_b",
+    "anchor": "with today's write pause. Without the pause, the limit is the raw MMIO write time",
+    "image": "figures/flow/mn_5_4_b.png",
+    "caption": "A slow analog output with the stock FPGA (Section 5.4, item 1): each update rewrites the offset word in three register writes, as OOS's `afg::retune` already does on a running output, which gives about 5 kHz with today's write pause (Eq. 12); in DC mode the output spans ±2 V on the offset-only gear or ±5 V on the high gear, and the gear must not change, because relay switching glitches and needs 3 ms. The note finds it enough for an $X$ output or a slow servo, but not for a fast lock such as Pound–Drever–Hall. Sections 5.9 and 5.11 put a 4 Hz pole in the analog offset path; the note does not say whether that limits this output, so the figure leaves it out. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["a slow servo (temperature, piezo drift)", "a slow servo (temperature, piezo drift; Figure @mn_5_4_b@)"]]
+  },
+  {
+    "key": "mn_5_4_c",
+    "anchor": "2. **A software-driven oscillator.**",
+    "image": "figures/flow/mn_5_4_c.png",
+    "caption": "A software-driven oscillator (Section 5.4, item 2): software tracks a resonance or a drifting beat note in the recorded signal and rewrites the phase increment in six 16-bit writes while the DDS accumulator keeps running, which closes a slow digital PLL through the device. Unless the FPGA takes the new value only when the bank is closed, which is unknown, the frequency is briefly wrong between the writes; the note gives no update rate. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["so the scope can run a slow digital PLL", "so the scope can run a slow digital PLL (Figure @mn_5_4_c@)"]]
+  },
+  {
+    "key": "mn_5_4_d",
+    "anchor": "3. **Arbitrary waveform streaming by refilling the table while it plays.**",
+    "image": "figures/flow/mn_5_4_d.png",
+    "caption": "Arbitrary waveform streaming by refilling the stock table while it plays (Section 5.4, item 3): the RAM must accept writes while the output is on, the writer must know the DDS read position, which the 0.8 ns counter latched at 0x40b8 could provide if the accumulator starts from a known moment, and the write rate must keep up. With the data port always starting at address 0, $r_\\text{play} \\le r_w/2$ (Eq. 13): about 7.5 kSa/s with today's write pause, and of order 1 MSa/s only if millions of posted writes per second are possible, which is unmeasured. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["work out:", "work out (Figure @mn_5_4_d@):"]]
+  },
+  {
+    "key": "mn_5_4_e",
+    "anchor": "**With own gateware (Section 5.3)**",
+    "image": "figures/flow/mn_5_4_e.png",
+    "caption": "The generator as a fast output with own gateware (Section 5.4): the FPGA drives the AD9744 directly from a demodulator or servo, with latency well below a microsecond, and the unused host-to-card DMA channel could stream waveforms from the RK3399 (Section 5.5). It needs an S model or a unit with the generator section fitted. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["the generator becomes the natural fast output.", "the generator becomes the natural fast output (Figure @mn_5_4_e@)."]]
+  },
+  {
+    "key": "mn_5_5_a",
+    "anchor": "Each link in the chain is checked below.",
+    "image": "figures/flow/mn_5_5_a.png",
+    "caption": "Streaming to the AD9744 at full rate with own gateware (Section 5.5): full rate needs 312.5 MB/s (Eq. 14) of a ×2 link with 1000 MB/s raw per direction (Eq. 15), about 800 MB/s by the note's estimate, and an own image has measured 752 MiB/s card-to-host on four lanes, 2.5 times the need. A FIFO for a refill latency of 1 ms needs 312.5 kB (Eq. 16), about all the block RAM, so longer Linux latencies need the FIFO in the FPGA-side DDR3, unless the driver keeps its transfers queued ahead; a PC can only upload sequences slowly in advance. The DAC's pins and clock routing are unknown and the host-to-card rate needs a test design; the note sizes the DDR3 FIFO from a 512 MiB measurement that Section 6.1 reports as a mirror, so the figure gives no size. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["through the generator DAC at its full clock.", "through the generator DAC at its full clock (Figure @mn_5_5_a@)."]]
+  },
+  {
+    "key": "mn_5_5_b",
+    "anchor": "could even be preloaded and played without streaming at all",
+    "image": "figures/flow/mn_5_5_b.png",
+    "caption": "A non-repeating sequence preloaded into the FPGA-side DDR3 and played at 156.25 MSa/s without streaming (Section 5.5), uploaded slowly in advance from a PC or the RK3399. The note gives up to about 1.7 s for 512 MiB, from the OOS 0.1.15 measurement whose upper half Section 6.1 reports as a mirror, so the figure gives no length. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["without streaming at all.", "without streaming at all (Figure @mn_5_5_b@)."]]
+  },
+  {
+    "key": "mn_5_5_c",
+    "anchor": "The 100 Mbit Ethernet carries about 12 MB/s, 26 times too little",
+    "image": "figures/flow/mn_5_5_c.png",
+    "caption": "Data from outside the scope cannot feed the DAC at full rate (Section 5.5): the 100 Mbit Ethernet carries about 12 MB/s, 26 times too little for the 312.5 MB/s of Eq. (14), and the SD card is also far too slow. Full-rate streaming therefore means streaming from the scope's own memory or from the processor's real-time synthesis. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["outside cannot arrive at that rate.", "outside cannot arrive at that rate (Figure @mn_5_5_c@)."]]
+  },
+  {
+    "key": "mn_5_6_ab",
+    "anchor": "| XC7Z015 (CLG485) | DHO800/DHO900 |",
+    "image": "figures/flow/mn_5_6_ab.png",
+    "caption": "Toolchains for the DHO's XC7Z015 (Section 5.6): Vivado's free edition supports the part to the note's knowledge, not checked for the version used, and the XDMA IP comes with it, while the open flow of Yosys, nextpnr-xilinx and the Project X-Ray database has no database for this part in openXC7 or F4PGA. Producing the part's tile grid and package pins means running Project X-Ray's part-specific fuzzers with Vivado, documented but a long compute job, so until then Vivado is the only route, both for building and, effectively, for reading the stock bitstream. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The open 7-series flow consists of Yosys for", "The open 7-series flow (Figure @mn_5_6_ab@) consists of Yosys for"]]
+  },
+  {
+    "key": "mn_5_6_d",
+    "anchor": "*Reading the stock image.* The `bit2fasm` tool of Project X-Ray",
+    "image": "figures/flow/mn_5_6_d.png",
+    "caption": "Reading the MHO900's stock image on boards with the XC7K160T (Section 5.6): Project X-Ray's `bit2fasm` with the openXC7 database for `xc7k160tffg676` turns `sparrow3_K160T.bit` into configuration features, whose I/O tiles give the pins in use with their I/O standard, termination and delay settings. That only works if the image is not encrypted, which has not been reported. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["into configuration features.", "into configuration features (Figure @mn_5_6_d@)."]]
+  },
+  {
+    "key": "mn_5_6_e",
+    "anchor": "*Building your own.* A design with LiteDRAM",
+    "image": "figures/flow/mn_5_6_e.png",
+    "caption": "A fully open build for the MHO900's XC7K160T (Section 5.6): a design with LiteDRAM for the DDR3, a ×1 PCIe endpoint from `pcie_7x` and LiteJESD204B on the GTX transceivers, through Yosys, nextpnr-xilinx and the openXC7 database, could in principle be built without any vendor tool. The JESD204 part and multi-lane PCIe are unproven, and LiteJESD204B has not been demonstrated under openXC7. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["could in principle be built without any vendor tool.", "could in principle be built without any vendor tool (Figure @mn_5_6_e@)."]]
+  },
+  {
+    "key": "mn_5_7_c",
+    "anchor": "the RTL8188EU stick: driver works, joining a network not yet verified",
+    "image": "figures/flow/mn_5_7_c.png",
+    "caption": "Wi-Fi through a USB stick on the front port (Section 5.7): with an RTL8188EU stick the driver works, but joining a network is not yet verified, at a few MB/s, while a Wi-Fi 6 stick (TP-Link Archer TX10UB Nano, Realtek RTL8851BU, driver `rtw89` from Linux 6.18) joined a 5 GHz network on a DHO924S and moved 80 MiB in 8 s, about 10.5 MB/s, at a 540 Mbit/s link rate. That is about the rate of the built-in Ethernet. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["| Wi-Fi with a USB stick on the front port |", "| Wi-Fi with a USB stick on the front port (Figure @mn_5_7_c@) |"]]
+  },
+  {
+    "key": "mn_5_7_e",
+    "anchor": "| works (USB sticks) |",
+    "image": "figures/flow/mn_5_7_e.png",
+    "caption": "USB storage on the front USB-A port (Section 5.7): USB sticks work, at about 35–40 MB/s if the port is USB 2, while an SSD would take about 300–400 MB/s only if the board routes the SuperSpeed pairs, which the MHO900's data sheet makes unlikely. Running `lsusb -t` with a USB 3 device would settle it: 5000M for SuperSpeed, 480M for USB 2. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["| Front USB-A to a USB storage device |", "| Front USB-A to a USB storage device (Figure @mn_5_7_e@) |"]]
+  },
+  {
+    "key": "mn_5_7_a",
+    "anchor": "The measured 11.7 MB/s over SSH is therefore already at the wire's limit.",
+    "image": "figures/flow/mn_5_7_a.png",
+    "caption": "The built-in Ethernet (Section 5.7): the RK3399's GMAC (driver `dwmac-rk` with `stmmac`) connects over RMII, two data bits each way at a 50 MHz reference clock, to a YT8512 10/100 PHY, so both cap the link at 100 Mbit/s; OOS restarts the autonegotiation once if the link comes up at 10 Mbit/s. The TCP payload ceiling is 11.8 MB/s by Eq. (19), and the 11.7 MB/s measured over SSH is already at the wire's limit. Gigabit over RGMII would need a different PHY and more signal lines, i.e. a hardware redesign. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["connects to a Motorcomm YT8512 PHY at MDIO address 0 over RMII.", "connects to a Motorcomm YT8512 PHY at MDIO address 0 over RMII (Figure @mn_5_7_a@)."]]
+  },
+  {
+    "key": "mn_5_7_b",
+    "anchor": "**How a stream would use the Ethernet.**",
+    "image": "figures/flow/mn_5_7_b.png",
+    "caption": "A stream over the Ethernet as the note proposes it (Section 5.7): the FPGA's stream formatter writes numbered packets through the PCIe DMA into a ring buffer in the RK3399's RAM, about 92 s per GiB at 11.7 MB/s, and a server thread sends them on a TCP connection of its own beside SCPI's port 5555, after checking that the link runs at 100 Mbit/s rather than 10 Mbit/s, which carries only 1.2 MB/s. TCP without time stamps, UDP, raw Ethernet frames and jumbo frames would give 11.9, 12.0, 12.2 and about 12.4 MB/s, at most 4–6 % more, so the implementation stays plain TCP. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The implementation is therefore plain.", "The implementation is therefore plain (Figure @mn_5_7_b@)."]]
+  },
+  {
+    "key": "mn_5_7_h",
+    "anchor": "**With Rigol's FPGA the stream is gapped.**",
+    "image": "figures/flow/mn_5_7_h.png",
+    "caption": "A gapped stream with Rigol's FPGA (Section 5.7): two channels recorded at $R = 2B = 40$ MSa/s with the 20 MHz limit on need 160 MB/s over PCIe at a duty cycle of about 65 % (Figure 1), and the processor filters and decimates them, for example to 5 MSa/s per channel, which sends 20 MB/s out over a 40 MB/s USB 2 link. The processor thereby provides the anti-alias filter that the FPGA's divider lacks; gapless output needs own gateware. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["A useful arrangement for a 40 MB/s port is to record", "A useful arrangement for a 40 MB/s port (Figure @mn_5_7_h@) is to record"]]
+  },
+  {
+    "key": "mn_5_7_i",
+    "anchor": "or Ethernet as the only limit.",
+    "image": "figures/flow/mn_5_7_i.png",
+    "caption": "Gapless output with own gateware (Section 5.7): an own image's continuous card-to-host stream, of order 800 MB/s by Eq. (15), would leave USB or Ethernet as the only limit. The maintainer's test images already stream 575–752 MiB/s to the RK3399 (Section 6.3). Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["needs own gateware (Section 5.3). Its continuous", "needs own gateware (Section 5.3; Figure @mn_5_7_i@). Its continuous"]]
+  },
+  {
+    "key": "mn_5_7_d",
+    "anchor": "1. Use the rear port's USB device function",
+    "image": "figures/flow/mn_5_7_d.png",
+    "caption": "The rear USB device port to a PC (Section 5.7), USB 2 High-Speed with a cap of 53.2 MB/s (Eq. 17), through the gadget functions that dekajoule/oos added on 2026-11-24, off by default: USBTMC moved a 3.75 MB RAW record at 14.4 MB/s in pyvisa's requests of 20 KiB, and requests of 1 MiB should give about 27–39 MB/s with no change on the scope. The rate of the USB network link (RNDIS or CDC ECM) is not reported, and a streaming bulk interface beside USBTMC, as SDR dongles use it, should give about 27–40 MB/s. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["added on 2026-11-24 (off by default).", "added on 2026-11-24 (off by default; Figure @mn_5_7_d@)."]]
+  },
+  {
+    "key": "mn_5_7_f",
+    "anchor": "2. Enable the `r8152` driver",
+    "image": "figures/flow/mn_5_7_f.png",
+    "caption": "A USB Ethernet adapter on the front port (Section 5.7) needs the `r8152` and `usbnet` drivers, which are off in the OOS kernel. A USB 2 gigabit adapter then gives about 30–35 MB/s to a PC, as the MHO900 shows; only a SuperSpeed port, which is unlikely, would allow about 110 MB/s with a gigabit adapter or about 280 MB/s with a 2.5 Gbit adapter. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["30–35 MB/s to a PC, as the MHO900 shows.", "30–35 MB/s to a PC, as the MHO900 shows (Figure @mn_5_7_f@)."]]
+  },
+  {
+    "key": "mn_5_7_j",
+    "anchor": "At 248 MB/s the port carries 124 MSa/s of 16-bit samples",
+    "image": "figures/flow/mn_5_7_j.png",
+    "caption": "The HDMI port as a data output (Section 5.7): the A72 cores repack the data into the frame buffer, which the RK3399's VOP-big and its `dw-hdmi` transmitter send at 1080p60, 124.4 Mpixel/s, to a capture device on the PC, in hsdaoh's format with status pixels at the end of every line. Data only in gray pixels carry 124 MB/s, a stick forced to 4:2:2 that reads G as Y and R as C 248 MB/s, and a lossless RGB 4:4:4 capture device 372 MB/s; the 16-bit variant carries 124 MSa/s of 16-bit samples, or two raw channels at 40 MSa/s each from the stock transfers. Nothing is built or tried yet: range compression, the passthrough of G and R, the non-standard pixel clock and error counting must be checked first. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["without new hardware may be the HDMI port.", "without new hardware may be the HDMI port (Figure @mn_5_7_j@)."]]
+  },
+  {
+    "key": "mn_5_7_k",
+    "anchor": "Other devices do not fit this use",
+    "image": "figures/flow/mn_5_7_k.png",
+    "caption": "Capture devices for the DHO's HDMI data, by class, at 1080p60 (Section 5.7): 4:2:2 needs 248.8 MB/s, a 3-byte RGB format 373.2 MB/s and a 4-byte one 497.7 MB/s, against at most 500 MB/s per direction on USB 3.0, of which an FX3 bridge moved 450.4 MB/s into a PC with an Intel host controller. The MS2130 or MS2131 stick gives the 16-bit path for about USD 20, the MS2130S and MS2131S may be the cheapest test of 24 bits, Magewell's USB Capture HDMI 4K Pro (USB 3.2 Gen 2×2) and Pro Capture HDMI 4K Plus (PCIe Gen2 ×4) carry RGB24 with room to spare, the Pro Capture HDMI (PCIe Gen2 ×1) at 93 % of its DMA, and Blackmagic's DeckLink Mini Recorder HD and 4K take broadcast timings only. Elgato's 4K60 Pro MK.2 and Cam Link 4K, AVerMedia's Live Gamer 4K, Epiphan's AV.io HD and HD+, Datapath's VisionSC-HD4+ and AJA's KONA HDMI do not fit this use; no vendor promises bit-exact output, and none of these devices has been tried with the DHO. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The 16-bit variant needs only the MS2130 stick that hsdaoh uses.", "The 16-bit variant needs only the MS2130 stick that hsdaoh uses (Figure @mn_5_7_k@)."]]
+  },
+  {
+    "key": "mn_5_7_l",
+    "anchor": "- *A receiver chip and a USB bridge on a board of one's own.*",
+    "image": "figures/flow/mn_5_7_l.png",
+    "caption": "Capture hardware that could be built instead of bought (Section 5.7): a single-board computer with the RK3588's HDMI receiver and its mainline driver, an FPGA board with HDMI input and PCIe such as the NeTV2 with LiteX's HDMI2PCIe, or a receiver chip and a USB bridge on a board of one's own, where the FX3's 394.0 MB/s would run at the edge and an FX20 would fit by inference; a Digilent Zybo Z7 is slower than the MS2130 stick. Building is not needed for the rate: it pays only if no bought device passes the counter test, or to save money. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["The options, from least to most work:", "The options, from least to most work (Figure @mn_5_7_l@):"]]
+  },
+  {
+    "key": "mn_5_7_m",
+    "anchor": "- *A 10GbE card in the M.2 slot.*",
+    "image": "figures/flow/mn_5_7_m.png",
+    "caption": "How data leave an RK3588 capture board, against the 373 MB/s of RGB24 at 1080p60 (Section 5.7): one 2.5GbE port carries 294 MB/s of TCP payload, 79 % of RGB24 and enough for the 16-bit variant; two ports together are not measured; a 10GbE card in the M.2 slot carried 1.22 GB/s on a ROCK 5B; the USB-C port as a device probably carries only the 16-bit variant, by the RK3399's 250–300 MB/s; PCIe endpoint mode wrote about 2.1 GB/s but needs a crossed cable that no source names for sale; and an NVMe drive records an hour as 1.34 TB. Boards with the receiver enabled in mainline include the ROCK 5B, ROCK 5 ITX, Orange Pi 5 Plus and NanoPC-T6, while the BPI-W3 needs a device-tree patch and RK3588S boards have no HDMI input. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(`scripts_archive/hdmi_data_link.py`):", "(`scripts_archive/hdmi_data_link.py`; Figure @mn_5_7_m@):"]]
+  },
+  {
+    "key": "mn_5_7_n",
+    "anchor": "Below that rate the computer sets the pace.",
+    "image": "figures/flow/mn_5_7_n.png",
+    "caption": "Why a 2.5GbE-class goal is enough (Section 5.7): the 16-bit variant's 248 MB/s is 84 % of the 294 MB/s that a 2.5GbE port carries, delivered either by the MS2130 stick in the processing computer's own USB 3 port or by an RK3588 board that captures BGR24 at 373.2 MB/s, drops the unused byte and sends 248.8 MB/s over one 2.5GbE port. Below that rate the computer sets the pace, since each line's status pixels carry its payload length, and an own image's DDC halves the payload to 124 MB/s, 31 MS/s of complex samples, a band of about 25 MHz. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["Two ways deliver it:", "Two ways deliver it (Figure @mn_5_7_n@):"]]
+  },
+  {
+    "key": "mn_5_7_o",
+    "anchor": "**Which operating systems hsdaoh runs on.**",
+    "image": "figures/flow/mn_5_7_o.png",
+    "caption": "Where hsdaoh's host side runs (Section 5.7): its README gives Linux first, with libusb, libuvc and udev rules; Windows needs a build under MSYS2 against `steve-m/libuvc` and probably a WinUSB driver bound to the stick, for example with Zadig, which is the note's inference; macOS should build but is untested. A small Linux machine with the stick in its USB 3 port can serve the stream with `hsdaoh_tcp` (port 1234) over 2.5GbE to a processing computer on any system; the other programs are `hsdaoh_file` and `hsdaoh_test`. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["gives Linux first.", "gives Linux first (Figure @mn_5_7_o@)."]]
+  },
+  {
+    "key": "mn_5_7_p",
+    "anchor": "Nothing of this has been measured on a DHO1000.",
+    "image": "figures/flow/mn_5_7_p.png",
+    "caption": "The DHO1000's faster ports, from its data sheet (Section 5.7): a rear USB 3.0 device port, 500 MB/s by Eq. (18), which at 300 MB/s would carry 75 MS/s of complex samples, a band of about 60 MHz; gigabit Ethernet with 117.7 MB/s of TCP payload by Eq. (19), 29 MS/s complex; and a 10 MHz reference input for the sample clock. That the rear port has its SuperSpeed lanes routed is an inference, and nothing of this has been measured on a DHO1000, whose port does not touch USB yet. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["(DSA32106-1110, Sept. 2023, page 18)", "(DSA32106-1110, Sept. 2023, page 18; Figure @mn_5_7_p@)"]]
+  },
+  {
+    "key": "mn_3_1_b",
+    "anchor": "**Bode.** The thread discusses the Bode plot only at the level of features.",
+    "image": "figures/flow/mn_3_1_b.png",
+    "caption": "The OOS Bode plot with an external generator stepped over USBTMC, added in 0.1.11 after nctnico's objection to the free sweep and confirmed with a UNI-T UTG900 (Section 6.1). The note does not describe the analysis in this mode, so the figure shows it only as the Bode analysis in OOS. Script: `scripts_archive/flow_main_a.py`.",
+    "cite": [["and 0.1.11 added stepped control of a USBTMC generator.", "and 0.1.11 added stepped control of a USBTMC generator (Figure @mn_3_1_b@)."]]
+  }
+]

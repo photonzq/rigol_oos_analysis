@@ -1,0 +1,45 @@
+[
+  {
+    "key": "hires_boxcar_mode",
+    "anchor": "of the record writer the two are independent, and every frame of a segmented recording can be a high-resolution",
+    "image": "figures/flow/hires_boxcar_mode.png",
+    "caption": "The boxcar mode inside an own scope image. The ADC capture feeds a boxcar of $R$ samples and a packer, which hands the scope part's record writer eight 16-bit words per write together with a word strobe. The trigger works on the raw samples or, as an option, on the filtered words; the writer stores the frames with $R$ and the trigger index $n_t$ in their headers, and OOS draws the time axis by Eq. (28). The mode fits, with 1,300 LUTs and no DSP slice, and the scope image then takes 66–74 % of the LUTs (design points H1–H3). Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["**Where the filter sits.** The filter goes between the ADC capture and the scope part's record writer, and it changes", "**Where the filter sits.** The filter goes between the ADC capture and the scope part's record writer (Figure @hires_boxcar_mode@), and it changes"],
+             ["  which is 3 dB down at $0.443 f_\\text{out}$ and 3.9 dB down at $f_\\text{out}/2$.", "  which is 3 dB down at $0.443 f_\\text{out}$ and 3.9 dB down at $f_\\text{out}/2$ (Figure 8)."]]
+  },
+  {
+    "key": "hires_three_boxcars",
+    "anchor": "3 in the half-band form of Section 6.3, against frequency in units of the output rate, for $R = 64$ (Eq. 24). Shaded:",
+    "image": "figures/flow/hires_three_boxcars.png",
+    "caption": "Three boxcars in cascade, the next step up from the minimal mode: three boxcars of $R$ samples at the ADC rate, after which one sample in $R$ is kept for the record writer. Each further boxcar adds the rejection of Eq. (25) once more in decibels, so that three reach 57 dB for a band edge at $0.1 f_\\text{out}$ against 19.1 dB for one (Figure 8). The cost of this variant is not counted here. Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["0.4. A cascade of $K$ boxcars multiplies these figures by $K$.", "0.4. A cascade of $K$ boxcars (Figure @hires_three_boxcars@) multiplies these figures by $K$."]]
+  },
+  {
+    "key": "hires_full_chain",
+    "anchor": "3 in the half-band form of Section 6.3, against frequency in units of the output rate, for $R = 64$ (Eq. 24). Shaded:",
+    "image": "figures/flow/hires_full_chain.png",
+    "caption": "The digitizer chain of Section 3 in front of the record writer instead of the boxcar: a polyphase five-stage CIC that brings each channel to one sample per clock, a five-stage CIC with rate change $R_\\text{CIC}$, and a 48-tap FIR or the 47-tap half-band of Section 6.3 that decimates by 2. It keeps the aliases 60 dB down up to a band edge of $0.4 f_\\text{out}$ (Figure 8). It fits beside the scope part at 75 % of the LUTs (H4); with the stock features added it is tight at 82 % (H5), and at 75 % again once its adders move into DSP slices. Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["  Section 6.3, keeps the aliases 60 dB down up to $\\beta = 0.4$ (Figure 8).", "  Section 6.3, keeps the aliases 60 dB down up to $\\beta = 0.4$ (Figures 8 and @hires_full_chain@)."]]
+  },
+  {
+    "key": "hires_fir_full_rate",
+    "anchor": "about 16 at most, and only if it sits before the decimator, which nobody has measured (yottabyte fork,",
+    "image": "figures/flow/hires_fir_full_rate.png",
+    "caption": "A one-stage multiplier FIR at the ADC rate, ruled out. To protect a band edge of $0.4 f_\\text{out}$ by 60 dB it needs $N = 13.6\\,R$ taps (Eq. 26) and, whatever $R$, about 55 DSP slices (Eq. 27). It must also hold $N$ samples of every channel, 6 BRAM36 per channel at $R = 1{,}024$, and a set of coefficients for each $R$. Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["with multipliers in front of it has to run at the ADC's rate. An equiripple low-pass that passes 0 to", "with multipliers in front of it has to run at the ADC's rate (Figure @hires_fir_full_rate@). An equiripple low-pass that passes 0 to"]]
+  },
+  {
+    "key": "hires_stock_fir",
+    "anchor": "about 16 at most, and only if it sits before the decimator, which nobody has measured (yottabyte fork,",
+    "image": "figures/flow/hires_stock_fir.png",
+    "caption": "The stock FPGA's dormant FIR as an anti-aliasing filter, untested. OOS could load the 16 coefficients of this polyphase filter, but nobody has measured where it sits in the stock data path. Only if it comes before the divider that keeps one sample in $N$ can it protect a decimation, and then one of about 16 at most (main note Section 2.3, item 5). Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["The stock FPGA's dormant 16-tap FIR (main note Section 2.3, item 5) is a filter", "The stock FPGA's dormant 16-tap FIR (main note Section 2.3, item 5; Figure @hires_stock_fir@) is a filter"]]
+  },
+  {
+    "key": "hires_stock_software",
+    "anchor": "  which keeps one sample in $N$ below the full rate.",
+    "image": "figures/flow/hires_stock_software.png",
+    "caption": "High resolution with the stock FPGA today, in software. The stock gateware records hardware frames at the full rate with 0.8 ns time stamps, OOS reads them over PCIe at 280–340 MB/s, and a boxcar of $R$ samples per output point runs in software. It works with the stock triggers and frames, but each frame must hold $R$ times more raw samples, for example 7,680 frames of 16,000 samples, and only the full rate avoids the stock divider, which drops samples. Script: `scripts_archive/flow_hires.py`.",
+    "cite": [["- **With the stock FPGA, the same boxcar can be computed in software** on frames recorded at the full rate, with the", "- **With the stock FPGA, the same boxcar can be computed in software** on frames recorded at the full rate (Figure @hires_stock_software@), with the"]]
+  }
+]
