@@ -3320,10 +3320,13 @@ What the records show:
   System > Self-cal, since its first public version and in every release. Its vertical item is the default and has
   been verified on a unit, with gains within −0.50 to +0.52 % of the factory table on input path 0 and +0.02 to
   +0.12 % on the others (`self-cal.md` §13). The front end's zero is an option, off by default, because two of its
-  trims scatter by ±15 codes between runs. The core item is an option too, off by default, tested on a host model
-  only and not yet on a unit; it sets the FPGA's fine gains to zero and corrects by the converter's core gains alone
-  (its §15). OOS writes its results to a folder of its own, since 6 December as one complete set that a small record
-  selects, and never to the stock files, which the stock firmware keeps using (its §7.3). Which items the user's run
+  trims scatter by ±15 codes between runs. The core item is an option too, off by default; it sets the FPGA's fine
+  gains to zero and corrects by the converter's core gains alone (its §15). Its first run on a unit, a DHO924S,
+  converged for CH1 alone and CH2 alone but not for CH3 alone: there one step of a core's offset register moved the
+  core by only 0.5 to 0.8 converter steps, against the full step the loop assumes, and a change of 16 register steps
+  in the trim of any of cores 3 to 7 moved other cores' outputs too, by up to 10 steps (dekajoule/oos issue #897).
+  OOS writes its results to a folder of its own, since 6 December as one complete set that a small record selects,
+  and never to the stock files, which the stock firmware keeps using (its §7.3). Which items the user's run
   included, and whether the scope restarted at its end, the records do not show.
 
   Whether the calibration made the change, rather than something else that differed between the records, needs the
@@ -3404,6 +3407,9 @@ What the records show:
   acquisition does, as the OOS notes suspect for a DHO804 with one core about 11 steps high (`core-offset.md`, round
   6). A trim that changes the sign and the place of a memory of 14 conversions suggests a correction loop inside the
   converter whose residue depends on the cores' mismatch; with no data sheet for the RT8847IQ this stays a reading.
+  That the trims reach across cores inside the converter is established on one unit, where a change of one core's
+  offset trim moved its neighbours' outputs (#897, above), so a change of trims can act on cores other than its own,
+  as the change of place of the memory here suggests.
   The control is one session with the input terminated: records on 50 mV/div and 1 V/div every 5 min for the first
   40 min after a cold start without calibrating, which covers the 38 to 40 min of the records after the calibration;
   then the self-calibration and records right after it; then a power cycle and records again, which shows whether the
@@ -5760,11 +5766,45 @@ State of 2026-12-06, read at 18:10 UTC (every comment since 16:10 UTC and the ne
 - #817: the DHO802's reporter finds the offset only with bandwidth limits other than full and 20 MHz, and from
   1 V/div up: +0.62 V at 1 V/div and +1.24 V at 2 V/div with the 5 MHz limit, a constant 0.62 div that doubles in
   volts with each range, against at most 0.04 div on the DHO924S of the morning's report (Section 5.13).
-- On an MHO98 (#491), `mho-dev-70` still reads frames that hold no square wave, with and without the opt-in ADC core
-  alignment; an MHO934 owner posted start-up reports with and without that alignment (#4), not yet answered.
+- On an MHO98 (#491), the start-up check of `mho-dev-70` still ends without a variant that holds the square wave,
+  with and without the opt-in ADC core alignment; an MHO934 owner posted start-up reports with and without that
+  alignment (#4), not yet answered.
 - Open issues and pull requests: 82. dekajoule/oos had 214 stars and 17 forks.
 - The forum: one new post in the OOS thread, by the maintainer (msg6420219, reply #238). The fork's work is mostly
   merged into `main` and the last pieces are in final review; each piece was checked again on the way in and made more
   robust (crashes and restarts, updates, storage, calibration), and everything that touches the hardware is tested on
   a scope before it goes in. Contributions and feature requests will be opened once this groundwork is done. No
   FPGA news. No new post in the hacking thread.
+
+State of 2026-12-07, read at 03:55 UTC (the commits listed with their pull requests; the comments on the issues and
+pull requests that concern the hardware read in full):
+- dekajoule `main` was at `9f30ee00` (03:28 UTC), 22 commits after `f6d9d4db`.
+  - *Self-calibration:* a run started from the menu measures against the calibration set it starts from, and a second
+    start while one runs is refused; on the bench DHO924S a second start was refused and a cancelled run published
+    nothing (#896). The run-time matching of the cores' offsets is split into learning and applying (#861).
+  - *Acquisition:* the first record of a batch is polled every 50 µs around its earliest completion, which on a
+    DHO924S with a triggered 100 kHz square gives 10 % more records a second at 5 ns/div, 28 % more at 200 ns/div and
+    9 % more with four channels at 1 µs/div, with the same pictures a second (#890). After a start by kexec the DMA
+    driver polls instead of waiting for interrupts, since on a DHO804 every read from the card timed out there, the
+    interrupt tables kept across kexec being the suspected cause (#889). Auto memory depth now chooses between the
+    extended record and the screen's (#907).
+  - *Other:* peak markers and the peak list of the spectrum (#901, #906); HiSLIP has a switch of its own, off by
+    default, and the remote-services rows show VXI-11 and HiSLIP as they listen (#900, #909); the update's
+    signatures, hashes and decompression come from vetted crates (#908); fixes to storage, USB, the safe start, the
+    drawing pipeline and tests (#747, #854, #855, #870 to #872, #891, #893 to #895, #899).
+- `oos-mho` moved to `5c3f20d1`, released as `mho-dev-71` (19:06 UTC). The alignment of the two ADCs is now measured
+  at every start, on by default: with `mho-dev-70` on an MHO98, two of three starts without it put about half of the
+  frames on the wrong slope's edge and the two starts with it none, and on an MHO934 single samples dropped to the
+  bottom of the screen without it. A new tool, `mho-test.py`, runs a build through ten time bases, two and four
+  channels and the trigger settings in one go. Its first full run on the MHO98 had no frame on the wrong slope from
+  5 ns to 1 µs/div in any start, with or without the alignment, but about half of the frames triggered on the falling
+  edge at 10 µs, 100 µs and 2 ms/div in every start, a fault of its own at the slow rates (#491).
+- New issues: OOS's core calibration fails for CH3 alone on a DHO924S, where the cores' offset trims act at 0.5 to
+  0.8 of a step and across cores 3 to 7 (#897; Section 5.13). CH3's DC level moves when the converter switches to the
+  four-channel mode, by about 0.23 div on a DHO824 after two OOS self-calibrations but not under the stock firmware,
+  and by +0.010 to +0.017 div on a DHO924S; each mode of the converter has its own record of core offsets in
+  `cal_adc.hex` (#898). In #817 the DHO802's reporter proposes a zero per bandwidth limit. Open pull requests join
+  WPA3-only wireless networks (#902) and attest the release builds (#904).
+- Open issues and pull requests: 84. dekajoule/oos had 216 stars and 17 forks; yottabytesolutions was unchanged at
+  `18d31638`.
+- The forum, read at about 03:55 UTC: no new post in either thread.
