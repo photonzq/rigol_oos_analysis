@@ -1,0 +1,32 @@
+[
+ {
+  "anchor": "| FPGA flash, on the board, not on the card |",
+  "key": "cardmap",
+  "image": "figures/flow/mn_5_16_card_map.png",
+  "caption": "What OOS and the stock system each own on the SD card (Section 5.16). OOS writes the first four bytes of `boot`, its switch, and owns `recovery` and the three parts of `backup`: the copy of the stock `boot` (32 MiB), the rollback slot (64 MiB) and `/oos` (16 MiB). It reads the calibration in `/rigol/data` and starts the stock image in the FPGA's flash, and writes neither; the loader and its tables, `resource`, `kernel`, the Android partitions and `userdata` stay as they were. The rescue set on the install stick keeps the stock `recovery` and `boot` as whole partitions, the first 36 MiB of the card and the calibration. Script: `scripts_archive/flow_card.py`."
+ },
+ {
+  "anchor": "which builds a boot counter with one try out of a loader that has none",
+  "key": "poweron",
+  "image": "figures/flow/mn_5_16_power_on.png",
+  "caption": "How a power-on chooses between the two systems (Section 5.16). The stock loader checks the magic and the SHA-1 of `boot`: with `KRNL` the stock system starts; with `OOSK`, the four bytes that OOS writes, it refuses `boot` and tries `recovery`, where the OOS image starts if the loader accepts it, and the copy of the stock `boot` in `backup` if it does not (a refusal there as well ends in Rockusb, not drawn). In one-shot mode the first program of OOS writes `KRNL` back; in persist mode the start-up watcher sets `OOSK` again after each confirmed start. The switch and the refusal into Rockusb were verified on a unit; the start of the stock copy after a refusal is still on the project's list of checks. Script: `scripts_archive/flow_card.py`."
+ },
+ {
+  "anchor": "so a version number can follow the stem.",
+  "key": "onepkg",
+  "image": "figures/flow/mn_5_16_one_package.png",
+  "caption": "The `.GEL` as the only release file, as proposed for our fork (Section 5.16). The stock update unpacks it and runs its script as root, which saves the calibration to the stick and makes the first install (model check, rescue set, fallback copy, image, switch). The fork's updater, behind the web page, the shell and the stick, unwraps only the signed package `oos/oos.oosupd`, under a size bound and without running the script, and updates as today (signature first, kexec trial, rollback slot); a card tool on a computer unwraps it the same way to write a second card. Only the image inside reaches the card, so the card's writes do not depend on the envelope (Eq. 69); on the wire the `.GEL` of v0.2.3 is 34 % smaller than its `.oosupd`, 30.8 against 47.0 MB. Script: `scripts_archive/flow_card.py`."
+ },
+ {
+  "anchor": "so the stick and the shell are its routes.",
+  "key": "stockgel",
+  "image": "figures/flow/mn_5_16_stock_gel_in_oos.png",
+  "caption": "Running a Rigol firmware `.GEL` inside OOS, rejected (Section 5.16). Rigol's script installs its apps with Android's package manager, which does not run under OOS, and its other steps write the FPGA flash and files under `/rigol`, which OOS never writes; run under OOS, it could stop halfway and leave the stock firmware half updated. The fork recognises such a file instead and hands it to the stock system (Figure @waysback@). Script: `scripts_archive/flow_card.py`."
+ },
+ {
+  "anchor": "the fork's part is to hand over to it, as above.",
+  "key": "waysback",
+  "image": "figures/flow/mn_5_16_ways_back.png",
+  "caption": "The ways back to the stock system, as proposed for our fork (Section 5.16). Starting the stock system once exists today: one-shot mode starts it after every OOS start, and persist mode needs System > Boot mode > One-shot first. Removing OOS for good writes the stock `recovery` back from the rescue set after a warning and, optionally, clears `backup` (the stock copy, the rollback slot and `/oos`); today this needs the card in a reader, and issue #612 proposes it as `oos-update uninstall`. A Rigol firmware `.GEL` that OOS recognises is installed by the stock system's Storage > Upgrade after OOS has selected the stock system; what the update does to OOS afterwards has not been tried. Script: `scripts_archive/flow_card.py`."
+ }
+]

@@ -396,7 +396,7 @@ such a generator leaks for the same reason, because its period is not a whole nu
 
 ![Figure 12](figures/flow/mn_3_6_a.png)
 
-*Figure 12. An external generator with long fits (Section 3.6): OOS steps the generator over SCPI on the front USB-A port, the device's input and output go to CH1 and CH2, and the records are fitted as a ratio. Neither instrument can take the other's reference, so the stimulus frequency in the scope's time base is off by the unknown ratio of the two clocks, and a fit of length $T$ at frequency $f$ needs it to within $0.1/(fT)$ for a loss below 0.14 dB, $10^{-6}$ at 1 MHz with $T$ = 0.1 s; the analysis has to estimate it from CH1, and a multisine from such a generator leaks. The stepped sweep itself is Figure 150. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 12. An external generator with long fits (Section 3.6): OOS steps the generator over SCPI on the front USB-A port, the device's input and output go to CH1 and CH2, and the records are fitted as a ratio. Neither instrument can take the other's reference, so the stimulus frequency in the scope's time base is off by the unknown ratio of the two clocks, and a fit of length $T$ at frequency $f$ needs it to within $0.1/(fT)$ for a loss below 0.14 dB, $10^{-6}$ at 1 MHz with $T$ = 0.1 s; the analysis has to estimate it from CH1, and a multisine from such a generator leaks. The stepped sweep itself is Figure 155. Script: `scripts_archive/flow_main_a.py`.*
 
 **The built-in generator is exact by construction.** The stock DDS runs on the 156.25 MHz clock that the LMX2582
 derives from the ADC's 1.25 GHz sample clock (Section 2.2), and its frequency is a phase increment with $2^{52}$
@@ -1328,6 +1328,32 @@ of the FPGA, which is not documented (`docs/protocols/fpga-image.md`, section 6)
 endpoint with the stock BAR layout, or OOS loses its data path, and must never write below flash address 0x400000
 (the same section). One x86-64 Linux machine thus covers both stages: OOS through its x86-64 route, Vivado natively,
 the USB serial and JTAG adapters attached directly, and the long builds kept off the computer used for calls.
+
+**Getting a build onto the scope needs the card only once.** The `.GEL` file is the stock system's own update format:
+the stock Storage > Upgrade installs OOS from a USB stick onto the card already in the scope, beside the stock system,
+without opening it (OOS `docs/install-usb.md` §1, read 7 December); the build makes the file too, in `boot/out/`. The
+other first install puts `oos-<version>.img` on a second card, which means opening the scope but leaves the original
+card untouched (wiki "Installation"). Once OOS runs, new builds come over the network, in two ways. A change to the
+programs alone (the user interface, the acquisition, the measurements) runs from RAM: `tools/device-deploy.sh IP`
+copies the tree's build to `/tmp` over SSH and restarts `oos-ui` with it, and `--restore` brings back the installed
+one, with nothing written to the card (`docs/device-testing.md`). A change to what runs once at a start (the kernel
+and its device tree, the initramfs scripts, `oos-fpgad cold-boot` and `fpga-boot`) needs the whole image:
+`boot/build-dev-image.sh` writes `boot/out/oos-dev.oosupd`, signed with an own key if one exists (`OOS_UPDATE_KEY`, or
+`~/.config/oos/update-signing.key`) and otherwise with the community key, whose secret half the repository carries on
+purpose as `keys/community-signing.key` and whose public half every build trusts, so that a self-built package
+installs on any OOS scope (`boot/build-dev-image.sh` and `keys/update.pub`, read 7 December). It goes in through the
+web page (`http://<scope>:8080/update`, or `curl --data-binary @boot/out/oos-dev.oosupd http://<scope>:8080/update`)
+or with `oos-update install FILE --execute` over SSH. The scope restarts by kexec into the new build, which installs
+itself in about a minute while the previous image stays as the rollback, and the next power cycle starts it on trial:
+a crash loop writes the previous image back, and System > Roll back update does the same by hand (`docs/update.md`,
+"Keys" and "Use"). An older build than the installed one needs `--downgrade`, and with `OOS_POWER=mcu`
+`tools/bench-power.sh` power-cycles the scope through its own restart, so the trial start needs nobody at the bench.
+The card has to come out only when a build's kernel hangs before the first script of its image runs: the stock loader
+has no start counter, so every power-on then hangs the same way, and the card must go into a reader for
+`boot/switch.py stock`, or be swapped on the second-card route (wiki "Updates and Going Back", table "When OOS cannot
+be reached"). For work on the start itself, such as a PCIe link at Gen2, a second card is therefore the safer set-up.
+Neither way loads gateware: OOS never writes the FPGA flash. How the two systems share the card, what each release
+file is for, and what our fork would change about them are set out in Section 5.16.
 
 ### 5.7 Getting data off the scope: USB and the other ports
 
@@ -4169,6 +4195,299 @@ Its times are wall-clock seconds, so with spectra slower than about one a second
 background thread, a line seen once is listed by the clock alone and a line missed once is dropped before the next
 spectrum can confirm it.
 
+### 5.16 Sharing the card with the stock system
+
+Everything our fork installs lands on the SD card that carries the stock system, and the stock system has to keep
+working beside it: it holds the scope's calibration and licences, it is the only system that installs Rigol's firmware
+updates, and it is where the scope goes whenever OOS cannot start. Which bytes of the card belong to which system
+therefore decides what an installer, an updater and a way back may do. It is also the frame for two changes that we
+consider for our fork: one release file for every route onto the scope, and a way back to the stock system from within
+OOS.
+
+**OOS borrows three places on the card and leaves the rest as it was.** The RK3399 of the DHO800/900 boots from the SD
+card, laid out by Rockchip's legacy "parameter" partition table, which the OOS developer verified on a unit against a
+card image (OOS `docs/boot.md`, "Card layout"). OOS writes the first four bytes of `boot`, the whole of `recovery` and
+the 112 MiB partition `backup`, which is all zero on an original card. It reads the calibration in `/rigol/data` and
+starts the FPGA image that the stock system keeps in the FPGA's flash, and it writes neither of them (the maintainer's
+answer in discussion #588, 26 November; `docs/install-usb.md` §2; wiki "Updates and Going Back", "Going back to
+stock"). The table lists the whole card with the absolute start sector (LBA, 512 bytes each) of every region, and
+Figure 146 shows which system owns which part.
+
+| Region (start LBA) | Size | Stock contents | What OOS does with it |
+|---|---|---|---|
+| Loader and tables: IDB, vendor storage, `parameter`, `uboot`, `trust`, `misc` (64 to 32768) | about 20 MiB | Rockchip's loader stages, the MAC addresses, the partition table, U-Boot 2014.10, TF-A, Android's boot request | Never writes them; the partition table stays as it is, and `misc` is never written |
+| `resource` (40960) and `kernel` (73728) | 16 MiB and 24 MiB | The stock device tree and logos, the stock Linux 4.4.126 | Never writes them; OOS brings its own kernel and device tree in `recovery` |
+| `boot` (122880) | 32 MiB | The magic `KRNL` and the stock ramdisk | Writes the first four bytes only: `OOSK` selects OOS, `KRNL` the stock system |
+| `recovery` (188416) | 64 MiB | The stock recovery ramdisk | Replaced by the OOS image (Linux 6.12, its device tree and the initramfs); the stock one is saved in the rescue set |
+| `backup`, first 32 MiB (319488) | 32 MiB | All zero | A copy of the stock `boot`, the loader's last fallback; written at the first install, never by an update |
+| `backup`, next 64 MiB (385024) | 64 MiB | All zero | The rollback slot: the previous OOS image |
+| `backup`, last 16 MiB (516096) | 16 MiB | All zero | `/oos`, an ext2 file system that OOS makes at its first start: settings, saved setups, OOS's own calibration, SSH keys, the update state |
+| `cache` to `frp` (548864 to 5046336) | about 2.1 GiB | Android's cache, system and small partitions | Never writes them |
+| `rigol` (5047360) | 500 MiB | Rigol's apps, FPGA images, and the calibration and licences in `/rigol/data` | Reads the calibration, never writes |
+| `userdata` (6299648) | the rest, about 26.8 GiB of a 32 GB card | Android's data | Never writes it |
+| FPGA flash, on the board, not on the card | | The stock FPGA image | Starts it and checks its version, never writes |
+
+![Figure 146](figures/flow/mn_5_16_card_map.png)
+
+*Figure 146. What OOS and the stock system each own on the SD card (Section 5.16). OOS writes the first four bytes of `boot`, its switch, and owns `recovery` and the three parts of `backup`: the copy of the stock `boot` (32 MiB), the rollback slot (64 MiB) and `/oos` (16 MiB). It reads the calibration in `/rigol/data` and starts the stock image in the FPGA's flash, and writes neither; the loader and its tables, `resource`, `kernel`, the Android partitions and `userdata` stay as they were. The rescue set on the install stick keeps the stock `recovery` and `boot` as whole partitions, the first 36 MiB of the card and the calibration. Script: `scripts_archive/flow_card.py`.*
+
+The stick install saves what it is about to change before it writes anything. Its folder `OOS-rescue` on the stick
+holds a copy of `/rigol/data`, the first 36 MiB of the card (the loader, the vendor storage, `parameter`, `uboot`,
+`trust`, `misc` and `resource`), `boot.bin` and `recovery.bin` as whole partitions, the scope's serial number in
+`unit.txt` and the hashes in `SHA256SUMS`; without the calibration that is $36 + 32 + 64 = 132$ MiB
+(`docs/install-usb.md` §1 and §3). The stock `recovery` survives only there. Losing it costs nothing in daily use: the
+stock loader starts `recovery` only when `boot` fails its check, on a reboot flag or on a boot key, and the flag of
+Android's `reboot recovery` does not survive the stock system's restart, which goes through the front-panel MCU as a
+power cycle (`docs/boot.md`, "How the stock loader chooses"). Whatever the stock system would start in `recovery` no
+longer works (`docs/install-usb.md` §3).
+
+**Four bytes at the start of `boot` choose the system at every power-on.** The stock loader, Rockchip's U-Boot
+2014.10, checks the magic and the SHA-1 of the image in `boot`; when it refuses that image it tries `recovery`, then
+`backup`, and only then falls into Rockusb, where the scope shows up on USB as 2207:330c (`docs/boot.md`, "How the
+stock loader chooses" and "Image refusal"). OOS writes `OOSK` over the magic `KRNL` at LBA 122880, so the loader
+refuses the stock image on purpose and starts the OOS image in `recovery`, and if it refuses that too, the copy of the
+stock `boot` in `backup` (Figure 147). The switch was verified on a unit, and so were the refusal into Rockusb
+when `backup` holds no copy and the fact that Android's boot request in `misc` plays no part at power-on; the start of
+the stock copy after a refused OOS image follows from the loader's order and is still on the project's list of checks
+on a unit (`docs/install-usb.md` §6, item 5). In the default one-shot mode the first program of the OOS image writes
+`KRNL` back, with an independent shell fallback when the updater fails, so the next power-on starts the stock system.
+In persist mode the start-up watcher sets `OOSK` again after each confirmed start, and a start that is never confirmed
+leaves `KRNL`, which builds a boot counter with one try out of a loader that has none (`docs/update.md`, "Boot mode").
+The one failure that leaves neither system reachable is an OOS kernel that the loader accepts but that hangs before
+the first program of its image: every power-on then starts it again, and the card has to come out of the scope
+(`docs/install-usb.md`, the table at the top). This is why the stick install goes ahead on its own only on a model
+whose hardware variant has already run OOS (§4).
+
+![Figure 147](figures/flow/mn_5_16_power_on.png)
+
+*Figure 147. How a power-on chooses between the two systems (Section 5.16). The stock loader checks the magic and the SHA-1 of `boot`: with `KRNL` the stock system starts; with `OOSK`, the four bytes that OOS writes, it refuses `boot` and tries `recovery`, where the OOS image starts if the loader accepts it, and the copy of the stock `boot` in `backup` if it does not (a refusal there as well ends in Rockusb, not drawn). In one-shot mode the first program of OOS writes `KRNL` back; in persist mode the start-up watcher sets `OOSK` again after each confirmed start. The switch and the refusal into Rockusb were verified on a unit; the start of the stock copy after a refusal is still on the project's list of checks. Script: `scripts_archive/flow_card.py`.*
+
+**A Rigol firmware update runs inside the stock system, and none has yet been run over an installed OOS.** Rigol's own
+`.GEL` is a gzip tar as well. The stock system's `/rigol/shell/do_update.sh` unpacks it to `/mnt/tmp` and starts its
+`shell/do_extract.sh`, which installs the apps `Webcontrol.apk`, `Launcher.apk` and `Sparrow.apk` with Android's
+package manager (`pm install -r`), logs to `/data/logs/tools_log/gel_update_logs.txt`, and restores the previous apps
+when a step fails (hacking thread msg5311558 and msg5311612, zelea2, 1 February 2024, from a run by hand as root that
+failed at `pm install`). The other steps of a stock update write the FPGA flash and files under `/rigol`, the steps
+that OOS's own `.GEL` leaves out (`docs/install-usb.md` §2). The maintainer expects the update to work with OOS
+installed, since it needs neither the stock `recovery` nor anything else that OOS changed, and expects the outcome to
+depend on what it rewrites (discussion #588, 26 November; not tried on a unit). If it rewrites `boot`, the stock
+system is selected and the OOS image stays in `recovery`, but the stick install then stops with "`backup` holds
+something else than a stock copy: nothing written", because it compares the copy in `backup` with the current `boot`.
+Issue #611 proposes to replace an older stock copy with the current one, which also keeps the loader's last fallback
+in step with the `kernel` that the update brings (read from the code, not seen on a unit). If it rewrites `recovery`,
+the OOS image is gone and OOS's `.GEL` puts it back, while `/oos` keeps the settings. If it brings a new FPGA image,
+OOS's start-up stops at "FPGA image" without writing to the FPGA, and the screen comes up without traces until OOS
+supports that image. `/rigol/data` stays where it is in every case.
+
+**A release carries one build in three envelopes.** Release v0.2.3 (27 November) ships `DHO800_DHO900_OOS_Install.GEL`
+(30,844,673 bytes) for the first install from a stick, `oos-0.2.3.img` (47,009,792 bytes) for a second card, and
+`oos-0.2.3.oosupd` (47,010,137 bytes) for updates of a running OOS, with one line for each in `SHA256SUMS`; the
+release's other files are the sources of its open-source parts (release page; wiki "Installation"). The `.oosupd` is
+the `.img` behind a signed header of text lines, 345 bytes in v0.2.3: the format, the target, the build, the kernel,
+the image's size and SHA-256, the key and an Ed25519 signature over every byte above it (`docs/update.md`, "Package
+`.oosupd`"), together with lines that later builds add, such as `trial kexec` (the documented lines, at the widths of
+the documented example, and the signed line `trial kexec` come to exactly 345 bytes;
+`scripts_archive/card_sharing_numbers.py`). `boot/build-gel.py` puts the same `.oosupd`, unchanged, as
+`oos/oos.oosupd` into a gzip tar beside the script `shell/do_extract.sh` and the static tool `oos/oos-update`. The
+stock update takes any gzip tar whose name ends in `.GEL` and contains `DHO800_DHO900`, unpacks it and runs that
+script as root; it checks no signature, which is what lets OOS's `.GEL` in. The script copies `/rigol/data` to the
+stick and calls `oos-update gel-install` on the package, which does what only a first install needs: the model check,
+the rescue set, the copy of the stock `boot` in `backup`, the image in `recovery` and, last, the switch, so that a cut
+before the last step leaves a card that starts the stock system as before (`boot/build-gel.py`,
+`boot/gel/do_extract.sh`, `docs/install-usb.md` §2; ADR 0011).
+
+A running OOS has no stock update to unpack an envelope, so its updater takes the `.oosupd` itself and does what only
+an update between OOS builds needs: it starts the new image by kexec with `recovery` untouched, writes only an image
+that came up, and confirms its first start from the card or writes the previous image back (ADR 0012). The stick could
+carry every build, since it writes a build newer than the card's, but each round means starting the stock system,
+pressing Storage > Upgrade at the scope and starting OOS again, and such an install neither makes nor replaces a
+rollback image (wiki "Updates and Going Back"). Where the stock system answers as root over ADB on port 55555, as a
+modified stock system and an unmodified DHO802 do (issue #19), `oos-update gel-install` installs the plain `.oosupd`
+without any `.GEL`, so the stock update is not the only way in, only the one that needs no network
+(`docs/install-usb.md` §1, "Over ADB").
+
+**For our fork, the `.GEL` can be the only release file.** Every route can take it: the stock update as it does today,
+and, once the fork's tools unwrap it, the fork's `oos-update install` behind the web page, the shell and the stick,
+and the card tool on a computer, which takes the `.img` today (Figure 148). The unwrap has to stay small and
+strict: it checks the gzip magic, walks the tar headers, takes exactly one member, named `oos/oos.oosupd`, as a
+regular file whose size the tar header gives and which is no larger than the 64 MiB of `recovery` plus a header, skips
+everything else unread, and never runs the script or the bundled tool. The package then goes through the checks that
+exist today, signature first, so the trust stays with the inner signature and the outer layer adds none. Nothing after
+the unwrap changes, because the bytes that reach the card are the same: the kexec handoff, the rollback slot, the
+trial and `oos-update status` see the `.oosupd` as they do now. A release is then one `.GEL`, its line in
+`SHA256SUMS`, and the source archives that every release carries for its open-source parts. The name has to end in
+`.GEL` and contain `DHO800_DHO900` for the stock update, and OOS's script finds its stick by the stem
+`DHO800_DHO900_OOS` (`boot/gel/do_extract.sh`), so a version number can follow the stem.
+
+![Figure 148](figures/flow/mn_5_16_one_package.png)
+
+*Figure 148. The `.GEL` as the only release file, as proposed for our fork (Section 5.16). The stock update unpacks it and runs its script as root, which saves the calibration to the stick and makes the first install (model check, rescue set, fallback copy, image, switch). The fork's updater, behind the web page, the shell and the stick, unwraps only the signed package `oos/oos.oosupd`, under a size bound and without running the script, and updates as today (signature first, kexec trial, rollback slot); a card tool on a computer unwraps it the same way to write a second card. Only the image inside reaches the card, so the card's writes do not depend on the envelope (Eq. 69); on the wire the `.GEL` of v0.2.3 is 34 % smaller than its `.oosupd`, 30.8 against 47.0 MB. Script: `scripts_archive/flow_card.py`.*
+
+**The naked `.oosupd` saves neither card writes nor temporary files.** The card sees the same writes whatever the
+envelope, because only the image inside reaches it. An update writes the image $k$ times: in the whole-package handoff
+the previous image goes to the rollback slot and the new one to `recovery`, so $k = 2$; in the staged handoff,
+host-tested only, the candidate goes to the slot first and is read back, then the previous image over it and the
+candidate into `recovery`, so $k = 3$ (`docs/update.md`, "Card layout used", "Trial start by kexec" and "Staged
+handoff"). With $S_\mathrm{img}$ the size of the image, one update writes
+
+$$
+W = k\,S_\mathrm{img} , \tag{69}
+$$
+
+which for the 47.0 MB image of v0.2.3 is $W = 2 \times 47.0\ \text{MB} = 94.0\ \text{MB}$ or
+$W = 3 \times 47.0\ \text{MB} = 141.0\ \text{MB}$, plus small writes of the state file. A development run of $N = 100$
+image updates writes $N W$ = 9.4 to 14.1 GB, that is $N W / C$ = 0.29 to 0.44 of one full write of the stock card,
+whose capacity is $C$ = 32 GB (`scripts_archive/card_sharing_numbers.py`). The first install from the stick writes the
+first 32 MiB of `backup` and the image once, with no rollback image (`docs/install-usb.md` §2). None of these numbers
+depends on the envelope.
+
+Nor does either envelope leave a temporary file on the card: OOS runs from RAM (issue #612), so the web page's upload
+of up to 70 MiB and a package copied over SSH to `/tmp` stay in RAM (`docs/update.md`, "Use" and "Web upload limits").
+Unwrapping a `.GEL` there holds its body and the inflated package at once, $30.8 + 47.0 = 77.9$ MB at most, of the
+same order as the 68 MB initramfs that the whole-package handoff already builds around a 48 MB package
+(`docs/update.md`, "Trial start by kexec", step 3). On the stock route the stock update unpacks the `.GEL` to
+`/mnt/tmp`, whose medium the documents do not name, once per stick install. On the wire the `.GEL` is the smaller
+file, 30,844,673 against 47,010,137 bytes or 34 % less. The ramdisk inside the image is gzip-compressed already, so
+the saving comes from the kernel, which the image carries uncompressed for the stock loader (`docs/boot.md`, "Image
+format the stock loader accepts in `recovery`"). At a link rate of $R$ = 100 Mbit/s a file of $S$ bytes takes
+$t = 8S/R$, which is $t = 8 \times 47.0\ \text{MB} / 100\ \text{Mbit/s} = 3.8\ \text{s}$ for the `.oosupd` and 2.5 s
+for the `.GEL`, both short beside the minute that an install takes.
+
+**The `.oosupd` format keeps its real advantages inside the `.GEL`.** They are structural. First, its signed header
+comes first: the updater checks the signature over the first 345 bytes before it believes any size or hash, and it
+refuses a damaged or foreign file before it reads more (`docs/update.md`, "Package `.oosupd`" and "What it protects
+against"). A `.GEL` puts an unsigned gzip and tar in front, so the root process that writes the card must inflate and
+parse unauthenticated input first, the kind of code that ADR 0105 keeps to vetted crates (`miniz_oxide` already
+inflates in OOS's updater). The strict unwrap bounds this exposure, with one name, one member and a size checked from
+the tar header before the inflater writes anything; it does not remove it. Second, the header's SHA-256 names exactly
+the bytes that are written to `recovery`, read back, kept in the rollback slot and compared by `oos-update status`, by
+`rollback` and by the staged receiver. That needs the `.oosupd` as the inner format, not as the transport, and the
+`.GEL` carries it unchanged. Third, every existing tool takes the `.oosupd`: the web page and `curl --data-binary`,
+`oos-update verify` and `kexec-check`, `head` for reading the header, and `gel-install` over ADB; with the unwrap
+placed in front of `install` and in the card tool, they all stay as they are. The naked file keeps one practical use,
+the development loop, in which `boot/build-dev-image.sh` makes the `.oosupd` directly and wrapping it is one step
+more. The single file adds no cost on the stock side either. A `.GEL` is a root script for the stock update of any
+DHO800/900, which checks nothing, and only the published `SHA256SUMS` stands between a swapped file and that script
+(an open pull request would add attestations of the release builds, #904); that is already so for today's stick
+install, and OOS's updater never runs the script and refuses a file whose inner package fails the signature.
+
+As shipped, the signature keeps nobody out, and the project says so. Every build trusts the two keys listed in
+`keys/update.pub`: the maintainer's, whose secret half is not published, and the community key, whose secret half the
+repository publishes on purpose as `keys/community-signing.key`. Anyone can therefore sign a package that every OOS
+scope takes, and the signature stops damaged and mistaken packages, not an attacker (ADR 0012; `docs/update.md`, "What
+it protects against" and "Keys"). For that job alone, in our reading, a checksum over the header together with its own
+lines (`OOS-UPDATE 1`, `target dho900-recovery`) would do. What the signature adds is a switch that the owner holds.
+Whoever adds the public half of a key of their own (`oos-update keygen`) to `keys/update.pub`, removes the community
+line and any other line they do not want, and installs that build gets a scope that takes only the packages they
+trust, in either envelope. That matters because the web page's `POST /update` asks for no password: only the network
+list `net.allow`, which answers 403 to any other address, and the trusted key stand between the network and the card,
+while the root shell over SSH takes the password or a trusted key (`docs/update.md`, "Keys" and "Web upload limits").
+One signed format for both cases means that a move to an own key, or to a key of the release builds, needs no other
+package or code path, and signing costs a developer nothing, since `boot/build-dev-image.sh` signs with the community
+key when there is no own key. On a shared laboratory network an own key is the setting that keeps other people's
+images off the scope; the price is that a lost key needs an image installed by hand, with `card-install.py` on a
+computer or `dd` over an authenticated SSH session (`docs/update.md`, "Keys"); the stick install from the stock
+system, with a `.GEL` whose tool trusts a new key, should serve as well (our reading of `docs/install-usb.md` §1
+and §2, not tried). A package carries one signature, so a build signed with an own key alone is refused over the
+network by a scope that still runs upstream OOS, whose builds trust only the two keys above. The first step onto such
+a fork goes either through the stick install, because `gel-install` checks the signature with the keys compiled into
+the tool that the `.GEL` carries, which `boot/build-gel.py` takes from the same tree (`docs/update.md`, "Keys"), or
+through one bridge build signed with the community key whose list already holds the own key.
+
+**A Rigol firmware `.GEL` cannot run inside OOS, so the fork should recognise it and hand it over.** Its script is
+written for the running stock system: it stops Rigol's services and installs apps with Android's package manager
+(hacking thread msg5311558), and neither Android nor its package manager runs under OOS (Figure 149). Run under
+OOS, some of its steps would fail while others, such as writing the FPGA flash or the files under `/rigol`, might
+succeed and leave the stock firmware half updated, and OOS would have written the two stock parts that it otherwise
+never writes. An OOS that ran `.GEL` scripts would also run any root script from any file of the right name, because
+the format carries no signature. The fork can instead recognise the file, a gzip tar with `shell/do_extract.sh` and
+`app/*.apk` but without `oos/oos.oosupd`, refuse to run it, and answer with the way to install it: select the stock
+system for the next power-on, leave the file on the stick, and say that Storage > Upgrade installs it there
+(Figure 150, third row). On the web page this works only for a Rigol `.GEL` within the 70 MiB that the page
+takes; a larger one is answered with 413 before its body is read (`docs/update.md`, "Web upload limits"),
+so the stick and the shell are its routes.
+
+![Figure 149](figures/flow/mn_5_16_stock_gel_in_oos.png)
+
+*Figure 149. Running a Rigol firmware `.GEL` inside OOS, rejected (Section 5.16). Rigol's script installs its apps with Android's package manager, which does not run under OOS, and its other steps write the FPGA flash and files under `/rigol`, which OOS never writes; run under OOS, it could stop halfway and leave the stock firmware half updated. The fork recognises such a file instead and hands it to the stock system (Figure 150). Script: `scripts_archive/flow_card.py`.*
+
+**Going back to stock needs nothing on most days, and going back for good can move into OOS.** Three ways back cover
+what an owner can mean (Figure 150). Starting the stock system exists: one-shot mode starts it at the power-on
+after every OOS start, System > Back to stock says so, and persist mode needs System > Boot mode > One-shot first; OOS
+stays in `recovery` and does nothing there (wiki "Updates and Going Back", "Going back to stock"). Going back for good
+means writing the stock `recovery` back from `OOS-rescue/recovery.bin`, which today only
+`boot/card-install.py restore` does, on a computer with the card in a reader, so that after a stick install the scope
+has to be opened (`docs/install-usb.md` §5). Issue #612 proposes `oos-update uninstall OOS-rescue` instead: a dry run
+without `--execute`; checks of `SHA256SUMS`, of `unit.txt` against this scope, of `recovery.bin` as a stock image
+(`KRNL`) and of the partition table; then `KRNL` in `boot`, read back, and `recovery.bin` in `recovery`, read back,
+with `backup` left as it is, because the stock system does not use it and `/oos` is mounted there while OOS runs. It
+would start from OOS over SSH with the rescue set on a stick, from the stock system with an `oos-uninstall.txt` beside
+the `.GEL`, or over ADB. Our fork can take this over together with the option that the issue leaves for later,
+clearing `backup` once `/oos` is unmounted, which OOS can do because it runs from RAM. With `KRNL`, the saved
+`recovery` and a zeroed `backup`, every region that OOS wrote is again what it was before the install. The third way,
+a Rigol firmware update, belongs to the stock system; the fork's part is to hand over to it, as above.
+
+![Figure 150](figures/flow/mn_5_16_ways_back.png)
+
+*Figure 150. The ways back to the stock system, as proposed for our fork (Section 5.16). Starting the stock system once exists today: one-shot mode starts it after every OOS start, and persist mode needs System > Boot mode > One-shot first. Removing OOS for good writes the stock `recovery` back from the rescue set after a warning and, optionally, clears `backup` (the stock copy, the rollback slot and `/oos`); today this needs the card in a reader, and issue #612 proposes it as `oos-update uninstall`. A Rigol firmware `.GEL` that OOS recognises is installed by the stock system's Storage > Upgrade after OOS has selected the stock system; what the update does to OOS afterwards has not been tried. Script: `scripts_archive/flow_card.py`.*
+
+The warning before the removal can name exactly what goes, since the card map is known: "OOS will be removed from this
+card. The OOS image, its rollback image and `/oos`, with OOS's settings, saved setups, its own calibration and its SSH
+keys, will be gone. The stock system, its calibration in `/rigol/data` and the FPGA flash stay as they are. To install
+OOS again, give its `.GEL` to the stock system's Storage > Upgrade."
+
+The removal needs the rescue set, which today lives on the stick or a computer, but a copy on the card is possible.
+The card is large, 32 GB on the documented unit, but almost all of it belongs to the stock system. OOS keeps to
+`recovery` and the 112 MiB of `backup`, whose three parts are taken, and `recovery.bin`, a copy of the whole 64 MiB
+partition, is four times the 16 MiB of `/oos`. The stock `/data` (`userdata`), on the other hand, holds about 1.4 GB
+of its 26.8 GiB on a stock card (`docs/sdcard-backup.md`, "A smaller second card"; `docs/boot.md`, "Card layout"), and
+the stick install already runs as root inside the stock system that owns it. The fork's install script could therefore
+leave a second copy of the rescue set in a folder of `/data`, as the ADB route already does with
+`/data/local/tmp/OOS-rescue`, 132 MiB (`docs/install-usb.md` §1, "Over ADB"). The removal would read it there: from
+the stock system directly, and from OOS through a read-only mount of `userdata`, just as OOS mounts the stock `rigol`
+partition at every start and only reads it (`docs/boot.md`, rcS step 5, `oos-mount-rigol`), so that OOS still writes
+nothing of the stock system's. That `userdata` is not encrypted as a whole partition follows from
+`tools/sdcard-clone.sh fit`, which checks and shrinks it on a computer as an ordinary ext4 file system
+(`docs/sdcard-backup.md`).
+
+Such a copy has three limits. It shares the card's fate, so the copy on the stick or a computer stays the one to keep.
+A reset of the stock system that wipes `/data` would take it along; whether Rigol's reset does so is not documented.
+And it adds a folder of the stock system's `/data` to what the install writes, which `docs/install-usb.md` §2 keeps to
+four bytes of `boot`, `recovery` and the first 32 MiB of `backup` today. A compressed copy in `/oos` is the other way:
+the stock image inside `recovery.bin` is `KRNL`, a 32-bit length and the gzip ramdisk, and that length, which has not
+been read, decides whether the copy fits beside the rest of `/oos`.
+
+**The sizes on the card are Rigol's partition table, which OOS keeps by choice.** The 64 MiB of `recovery` and the
+112 MiB of `backup` are partitions of the stock table, not limits of the card. OOS stays inside them because it never
+writes the table: the table stays as it is, no update changes it, and every OOS tool that writes the card first checks
+the table's entries for `parm`, `misc`, `boot`, `recovery` and `backup` (`docs/boot.md`, "Consequences for OOS";
+`docs/update.md`, "Not covered"; issues #288 and #324). The developer assumes, without a test on hardware, that U-Boot
+checks a CRC over the first 942 bytes of the table's copy and drops into Rockusb when the table has changed
+(`docs/boot.md`). Growing `recovery` or `backup` would shift every partition behind it, among them `system`, `rigol`
+with the calibration and `userdata`, so it would move the stock system's data, the opposite of what the coexistence is
+for. Room taken from the end of the card moves nothing. `userdata` runs to the end and holds about 1.4 GB, the
+project's `tools/sdcard-clone.sh fit` already shrinks its ext4 file system on a computer for smaller cards
+(`docs/sdcard-backup.md`), and a new partition behind it would leave every entry that OOS checks unchanged. That still
+rewrites the table, all its copies and the CRC if the loader checks one; it belongs on a computer, after a backup of
+the whole card, and should be tried once on a spare card.
+
+For a larger OOS image, `recovery` is not the only bound. The stock loader places the kernel at 0x00280000 in a window
+that ends at 0x00200000 + 0x3800000 = 0x3A00000, which leaves at most 0x3A00000 − 0x280000 = 0x3780000 bytes,
+55.5 MiB, for the kernel, and it takes the ramdisk and the device tree only when together they stay below
+0x3000000 bytes, 48 MiB (`docs/boot.md`, "Image format the stock loader accepts in `recovery`"); OOS never replaces
+the loader (`docs/update.md`, "Not covered"). The rollback slot holds 64 MiB as well, the web page takes at most
+70 MiB per upload, and the staged kexec handoff refuses payloads above 90 MiB, a guard set by the watchdog's margin
+(`docs/update.md`, "Web upload limits" and "Kexec payload and watchdog margin"). The v0.2.3 image fills 70 % of
+`recovery`, 47.0 of 67.1 MB, which leaves 19.2 MiB (`scripts_archive/card_sharing_numbers.py`). Past the loader's
+windows the usual way out is a small first stage that the loader takes and that mounts a larger root file system from
+the card after the start, for instance from a partition at the end of the card.
+
+The choices this leaves open for our fork are whether the updater keeps taking the naked `.oosupd` beside the `.GEL`,
+for the development loop, the ADB route and upstream packages; whether the install leaves a second copy of the rescue
+set in the stock `/data`; whether the removal also clears `backup`; whether the fork takes room at the end of the card
+by shrinking `userdata`; whether the removal is offered on the screen or only in the shell, and whether a `.GEL` route
+for it should exist at all, the two questions that issue #612 leaves open; and the stem of the release file's name.
+
 ## 6. What the forum says
 
 The forum shows who is working on the FPGA and what they intend, which the code does not. Links have the form
@@ -4192,10 +4511,10 @@ Section 6.3), no post reports a custom bitstream, a decoded or modified stock bi
 X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for "JTAG pads".
 - fumingcaps's "interoperability analysis" (msg6404027, 13 November) reports these findings:
   - ADC lane alignment works only through IDELAY taps; the bit-slip register has no effect.
-  - Hardware peak detect takes min/max over $2N$ samples across all eight cores (Figure 146).
-  - Hardware averaging appears to be a read-modify-write in DDR3, which they say is not yet verified (Figure 147).
+  - Hardware peak detect takes min/max over $2N$ samples across all eight cores (Figure 151).
+  - Hardware averaging appears to be a read-modify-write in DDR3, which they say is not yet verified (Figure 152).
   - The PL-side DDR3 runs at 600 MHz with timings for 533 MHz.
-- fumingcaps's long-term plan is an open Zynq design (Figure 148) that speaks OOS's register and DMA interface. They say the stock
+- fumingcaps's long-term plan is an open Zynq design (Figure 153) that speaks OOS's register and DMA interface. They say the stock
   image is nearly full, so new FPGA features need a replacement image. The design would use the two Cortex-A9 cores,
   which today run only the SPI boot monitor, and possibly two unpopulated DDR3 footprints. They call it a large
   project with a good chance it never gets done, and offered to share register-level notes.
@@ -4204,7 +4523,7 @@ X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for 
   with no owner or timeline.
 - The same announcement reports that the FPGA-side memory is 512 MiB, of which the stock software uses only the
   lower half. OOS 0.1.15 can use the upper half after a memory probe, which would double the hardware segment
-  count. fumingcaps showed on a DHO804 that this upper half is a mirror (msg6410313, 22 November; Figure 149):
+  count. fumingcaps showed on a DHO804 that this upper half is a mirror (msg6410313, 22 November; Figure 154):
   - every segment recorded above 256 MiB reads back with the same minimum, maximum and mean as the segment 256 MiB
     below it: 79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M;
   - none of 7140 unrelated segment pairs match;
@@ -4225,21 +4544,21 @@ X-Ray, or pinout extraction. The only other JTAG mention is a plan to check for 
   controller addresses (DS190 v1.11.1, p. 8); whether an own boot image can reach more than the stock 512 MiB has
   not been tried.
 
-![Figure 146](figures/flow/mn_6_1_a.png)
+![Figure 151](figures/flow/mn_6_1_a.png)
 
-*Figure 146. The stock hardware peak detect as fumingcaps's interoperability analysis reports it: minimum and maximum over $2N$ samples across all eight ADC cores, into the record that OOS reads (Section 6.1). It exists in the stock image. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 151. The stock hardware peak detect as fumingcaps's interoperability analysis reports it: minimum and maximum over $2N$ samples across all eight ADC cores, into the record that OOS reads (Section 6.1). It exists in the stock image. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 147](figures/flow/mn_6_1_b.png)
+![Figure 152](figures/flow/mn_6_1_b.png)
 
-*Figure 147. The stock hardware averaging, which fumingcaps's analysis reads as a read-modify-write in the DDR3, not yet verified (Section 6.1). Its hardware test (`01-hw-averaging.md`) is among the items to watch in Section 8. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 152. The stock hardware averaging, which fumingcaps's analysis reads as a read-modify-write in the DDR3, not yet verified (Section 6.1). Its hardware test (`01-hw-averaging.md`) is among the items to watch in Section 8. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 148](figures/flow/mn_6_1_d.png)
+![Figure 153](figures/flow/mn_6_1_d.png)
 
-*Figure 148. fumingcaps's long-term plan: an open Zynq design that replaces the stock image, which they say is nearly full, speaks OOS's register and DMA interface and uses the two Cortex-A9 cores that today run only the SPI boot monitor, and possibly the two unpopulated DDR3 footprints. They call it a large project with a good chance it never gets done, and on 23 November they parked the new firmware until the acquisition pipeline is optimised (Sections 6.1 and 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 153. fumingcaps's long-term plan: an open Zynq design that replaces the stock image, which they say is nearly full, speaks OOS's register and DMA interface and uses the two Cortex-A9 cores that today run only the SPI boot monitor, and possibly the two unpopulated DDR3 footprints. They call it a large project with a good chance it never gets done, and on 23 November they parked the new firmware until the acquisition pipeline is optimised (Sections 6.1 and 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 149](figures/flow/mn_6_1_e.png)
+![Figure 154](figures/flow/mn_6_1_e.png)
 
-*Figure 149. OOS 0.1.15's use of the upper 256 MiB, rejected: on a DHO804 every segment recorded above 256 MiB read back like the one 256 MiB below it (79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M, none of 7140 unrelated pairs), because the stock image's memory interface has 22 address and control pins, i.e. 14 row bits and 256 MiB. The maintainer removed the upper half again on 2026-11-22 (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 154. OOS 0.1.15's use of the upper 256 MiB, rejected: on a DHO804 every segment recorded above 256 MiB read back like the one 256 MiB below it (79 of 80 at 1 M points, 5 of 5 at 10 M, 3 of 3 at 25 M, none of 7140 unrelated pairs), because the stock image's memory interface has 22 address and control pins, i.e. 14 row bits and 256 MiB. The maintainer removed the upper half again on 2026-11-22 (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **PCIe link.** fumingcaps describes the link as a single lane at Gen 1 (msg6409419, 20 November) and gives no
 bandwidth figure. This conflicts with the stock device tree (four lanes configured, two trained) and with the yottabyte
@@ -4251,25 +4570,25 @@ rules out Gen 1 ×1. Section 5.1 uses the measured rate in any case.
 free-running sweep with an external generator, which arrived in 0.1.9. nctnico objected (msg6403325) that a Bode
 measurement needs the generator to dwell at each frequency, so that the scope can correlate, adjust the vertical
 scale for dynamic range and reject out-of-band content. That is the point of Section 3.3. The maintainer agreed,
-and 0.1.11 added stepped control of a USBTMC generator (Figure 150). emoned confirmed it works with a UNI-T UTG900. The open
+and 0.1.11 added stepped control of a USBTMC generator (Figure 155). emoned confirmed it works with a UNI-T UTG900. The open
 requests (issues #50–#53, #387) concern entry, cursor, scale and CSV export. Nobody asks how gain and phase are
 estimated, nobody raises integration time or dynamic range, and lock-in, I/Q, DDC and demodulation are never
 mentioned.
 
-![Figure 150](figures/flow/mn_3_1_b.png)
+![Figure 155](figures/flow/mn_3_1_b.png)
 
-*Figure 150. The OOS Bode plot with an external generator stepped over USBTMC, added in 0.1.11 after nctnico's objection to the free sweep and confirmed with a UNI-T UTG900 (Section 6.1). The note does not describe the analysis in this mode, so the figure shows it only as the Bode analysis in OOS. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 155. The OOS Bode plot with an external generator stepped over USBTMC, added in 0.1.11 after nctnico's objection to the free sweep and confirmed with a UNI-T UTG900 (Section 6.1). The note does not describe the analysis in this mode, so the figure shows it only as the Bode analysis in OOS. Script: `scripts_archive/flow_main_a.py`.*
 
 **Raw data.** SCPI `:WAV:MODE RAW` reads every sample, and W4R added paging with `:WAVeform:STARt/STOP`. No SCPI
 download rate for raw records is reported. The only network figure is SSH at about 11.7 MB/s out of the scope over
 its 100 Mbit Ethernet. Above 1 Mpts the live data path delivers min/max pairs. OOS reads the screen window raw about
-once a second for mean and RMS, at a cost of about 5 % of the records (msg6405699; Figure 151). That raw read happens
+once a second for mean and RMS, at a cost of about 5 % of the records (msg6405699; Figure 156). That raw read happens
 only when a measurement on the screen wants it, so after a STOP with no measurement shown, `:WAV:MODE RAW` answers the
 screen's min/max pairs instead of raw samples (issue #563; Section 2.3, item 8).
 
-![Figure 151](figures/flow/mn_6_1_g.png)
+![Figure 156](figures/flow/mn_6_1_g.png)
 
-*Figure 151. The raw-data paths in OOS: the live display gets min/max pairs above 1 Mpts, OOS reads the screen window raw about once a second for mean and RMS at a cost of about 5 % of the records, and SCPI `:WAV:MODE RAW` reads every sample, with paging added by W4R. No SCPI download rate for raw records is reported; the only network figure is 11.7 MB/s over SSH (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 156. The raw-data paths in OOS: the live display gets min/max pairs above 1 Mpts, OOS reads the screen window raw about once a second for mean and RMS at a cost of about 5 % of the records, and SCPI `:WAV:MODE RAW` reads every sample, with paging added by W4R. No SCPI download rate for raw records is reported; the only network figure is 11.7 MB/s over SSH (Section 6.1). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 6.2 The hacking thread and the related threads
 
@@ -4294,7 +4613,7 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   DHO1000 and two in the DHO4000 (TurboTom, msg6045513). The PCIe link to the RK3399 was recognised in September 2023 (tom66, msg5046658). AceyTech
   reports that two of the four lanes are used, and that a console UART next to the FPGA prints the boot messages of
   its first-stage loader (FSBL) (hacking thread msg5481889, 3 May 2024).
-- **FSBL boot log.** EEVblog's Dave posted the FPGA's UART boot log (teardown thread msg5045203, 5 September 2023; Figure 152).
+- **FSBL boot log.** EEVblog's Dave posted the FPGA's UART boot log (teardown thread msg5045203, 5 September 2023; Figure 157).
   It shows a Xilinx FSBL of release 2020.2, booting from QSPI, loading the bitstream through PCAP and starting an
   application in on-chip memory. That application then receives a boot command for 0x400000 and resets. The log
   shows no encryption or authentication lines.
@@ -4330,7 +4649,7 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   boot slot and reported "works the same", with spikes and only partial self-calibration (msg5389763, msg5390288,
   msg5390360, March 2024). Others objected that an Artix bitstream cannot configure a Zynq and that a pin turned into
   an output could damage the board (AndyBig, msg5390312 and msg5390378). An Artix bitstream lacks the Zynq boot
-  header, and its IDCODE would be refused (Figure 153). Most likely the boot fell back to another slot and the Artix design never
+  header, and its IDCODE would be refused (Figure 158). Most likely the boot fell back to another slot and the Artix design never
   ran.
 - **The generator board traced.** Aleksandr traced a DHO914S generator board into a circuit diagram, with the parts
   taken off and measured (msg5642995, 15 September 2024), and posted a corrected second version (msg5654749,
@@ -4409,19 +4728,19 @@ on the boot chain and the flash. The proposals for own gateware all come from th
   TurboTom found the offset linear only within about ±50 divisions at 10 mV/div, with distortion visible at a 500 mV
   shift on 50 mV/div (DHO804 Test and Compare thread msg5114523 and msg5114547).
 - **Overclocking attempts** in March 2024 and February 2025 gave no result. Under OOS, the PLL locks up to 2 GHz, but
-  full-rate records lose about 5 % of their samples (`docs/models.md`; Figure 154).
+  full-rate records lose about 5 % of their samples (`docs/models.md`; Figure 159).
 
-![Figure 152](figures/flow/mn_6_2_a.png)
+![Figure 157](figures/flow/mn_6_2_a.png)
 
-*Figure 152. The stock FPGA boot chain of the DHO800/900: the Xilinx FSBL of release 2020.2 boots from QSPI, loads the bitstream `SPU_H12S1.bit` through PCAP and starts `update.elf`, the SPI boot monitor, in on-chip memory; the RK3399 sends it `PROG` and `BOOT`, and a `BOOT` resets into that slot. The flash holds a per-unit image at 0x000000, `BOOT.bin` at 0x400000 and `BOOT_SelfTest.bin` at 0x800000, and the boot log shows no encryption or authentication lines (Sections 5.3 and 6.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 157. The stock FPGA boot chain of the DHO800/900: the Xilinx FSBL of release 2020.2 boots from QSPI, loads the bitstream `SPU_H12S1.bit` through PCAP and starts `update.elf`, the SPI boot monitor, in on-chip memory; the RK3399 sends it `PROG` and `BOOT`, and a `BOOT` resets into that slot. The flash holds a per-unit image at 0x000000, `BOOT.bin` at 0x400000 and `BOOT_SelfTest.bin` at 0x800000, and the boot log shows no encryption or authentication lines (Sections 5.3 and 6.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 153](figures/flow/mn_6_2_d.png)
+![Figure 158](figures/flow/mn_6_2_d.png)
 
-*Figure 153. DHO1000/4000 images, built for an Artix-7, written to the Zynq's boot slot, reported to work the same, with spikes and only partial self-calibration. The note rejects that reading: an Artix bitstream lacks the Zynq boot header and its IDCODE would be refused, so most likely the boot fell back to another slot and the Artix design never ran (Section 6.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 158. DHO1000/4000 images, built for an Artix-7, written to the Zynq's boot slot, reported to work the same, with spikes and only partial self-calibration. The note rejects that reading: an Artix bitstream lacks the Zynq boot header and its IDCODE would be refused, so most likely the boot fell back to another slot and the Artix design never ran (Section 6.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 154](figures/flow/mn_6_2_e.png)
+![Figure 159](figures/flow/mn_6_2_e.png)
 
-*Figure 154. Overclocking the sample clock: attempts in March 2024 and February 2025 gave no result, and under OOS the PLL locks up to 2 GHz, but full-rate records lose about 5 % of their samples (Section 6.2). Where the samples are lost is not stated. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 159. Overclocking the sample clock: attempts in March 2024 and February 2025 gave no result, and under OOS the PLL locks up to 2 GHz, but full-rate records lose about 5 % of their samples (Section 6.2). Where the samples are lost is not stated. Script: `scripts_archive/flow_main_b.py`.*
 
 **Not found in any post:** a JTAG header location or connection on the DHO800/900, a test of bitstream encryption
 (the evidence for "not encrypted" is the OOS document `fpga-image.md` and the clean FSBL log), Project X-Ray,
@@ -4592,7 +4911,7 @@ filed fumingcaps's earlier register analysis, see above) opened most of upstream
   maintainer.
 - *The yottabyte fork's FPGA plan.* Discussion
   [#2](https://github.com/yottabytesolutions/oos/discussions/2), "An open FPGA design for the DHO800/900" (2026-11-17,
-  no replies), sets out a clean-room design (Figure 155) "built from documented behaviour, never from the vendor's bitstream". Its
+  no replies), sets out a clean-room design (Figure 160) "built from documented behaviour, never from the vendor's bitstream". Its
   rules exclude vendor bitstreams, decompiled code, netlists and copied tables from pull requests and the thread. It
   lists what an open design could change: a persistence histogram in the FPGA, hardware min/max decimation, triggers
   evaluated on every sample, hardware averaging and high-resolution modes, measurements per acquisition without a
@@ -4608,15 +4927,15 @@ filed fumingcaps's earlier register analysis, see above) opened most of upstream
   The maintainer's JTAG test images are not published. The only new repositories are dekajoule's `oos-desktop`, a PC
   program that controls an OOS scope, and a `pid.codes` site fork, both from 24 November.
 
-![Figure 155](figures/flow/mn_6_3_c.png)
+![Figure 160](figures/flow/mn_6_3_c.png)
 
-*Figure 155. The yottabyte fork's clean-room FPGA plan, built from documented behaviour and never from the vendor's bitstream: its project board lists the interface model, the memory timing and bandwidth budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a documented way back, and then four features: a persistence histogram, hardware min/max decimation, triggers on every sample, and hardware averaging and high-resolution modes. The discussion's further goal of measurements without a round trip has no item on the board; all ten items are Todo and no HDL is public (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 160. The yottabyte fork's clean-room FPGA plan, built from documented behaviour and never from the vendor's bitstream: its project board lists the interface model, the memory timing and bandwidth budget, a capture-path simulation harness, the toolchain choice, a reproducible bitstream build in CI and safe test loading with a documented way back, and then four features: a persistence histogram, hardware min/max decimation, triggers on every sample, and hardware averaging and high-resolution modes. The discussion's further goal of measurements without a round trip has no item on the board; all ten items are Todo and no HDL is public (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
 Neither plan mentions a down-converter, I/Q demodulation or a lock-in. Their FPGA goals are display rate, deep memory
 and triggering.
 
 **A third port works from the stock library: the DHO1000.** Martino Ferrari's fork (`Mandarancio/oos`, branch `dho1000`,
-16–25 November) ports OOS towards the DHO1000 series (Figure 156). Its `docs/protocols/dho1000.md` was measured on a DHO1204:
+16–25 November) ports OOS towards the DHO1000 series (Figure 161). Its `docs/protocols/dho1000.md` was measured on a DHO1204:
 - a from-scratch acquisition without the stock software, 1 M samples at 10 MSa/s with no gaps;
 - roll-mode stream rates;
 - record-page export at 12–20 MB/s.
@@ -4632,9 +4951,9 @@ bandwidth unlocked from 70 to 200 MHz). They attached the archive of OOS's platf
 found no MHO900 image on the scope. The issue text does not say what the probe found, so it does not yet settle the
 FPGA question, and there is no answer yet.
 
-![Figure 156](figures/flow/mn_6_3_d.png)
+![Figure 161](figures/flow/mn_6_3_d.png)
 
-*Figure 156. The DHO1000 port in a fork's `dho1000` branch: it reconstructs the trigger engine, averaging, serial receivers and other blocks from the stock library, and on a DHO1204 it measured a from-scratch acquisition of 1 M samples at 10 MSa/s with no gaps and record-page export at 12–20 MB/s. The SoC loads the FPGA over SPI (a K7 GPIO handshake plus 49 MHz SPI), but which FPGA the DHO1000 carries is not settled, nothing has run as OOS code, and the FPGA start, front panel and calibration are open (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 161. The DHO1000 port in a fork's `dho1000` branch: it reconstructs the trigger engine, averaging, serial receivers and other blocks from the stock library, and on a DHO1204 it measured a from-scratch acquisition of 1 M samples at 10 MSa/s with no gaps and record-page export at 12–20 MB/s. The SoC loads the FPGA over SPI (a K7 GPIO handshake plus 49 MHz SPI), but which FPGA the DHO1000 carries is not settled, nothing has run as OOS code, and the FPGA start, front panel and calibration are open (Section 6.3). Script: `scripts_archive/flow_main_b.py`.*
 
 **The other forks.** dekajoule/oos has 14 forks. Only these carry commits of their own:
 - `wasimlhr/oos-plus`, W4R's "OOS Plus": 224 commits up to 23 November, on measurements, protocol decoding
@@ -4655,15 +4974,15 @@ fpga", "rigol zynq" and Project X-Ray with the 7Z015 found nothing about these s
 
 **The MHO900 port uses no FPGA reversing at all, and now measures.** Its method is to record the stock system's
 cold start of the acquisition board and its register settings on each owner's unit (`mho-check.py --capture-all`,
-`--snapshot`), then replay them under OOS (Figure 157). The JESD204 and ADC set-up is copied rather than understood. On
+`--snapshot`), then replay them under OOS (Figure 162). The JESD204 and ADC set-up is copied rather than understood. On
 2026-11-22 this gave the first measurement under OOS on an MHO900: hp197's MHO98 showed the probe compensation
 square at 0 to 0.312 V with a mean of 0.156 V, the stock reading of the same unit (issue #4). A second MHO98 (issue
 #491) and an MHO934 (#248) followed the same evening. With `mho-dev-29` on 2026-11-23, an MHO98 measures one channel
 at a time, at every scale and time base the owner recorded, with the hardware trigger working.
 
-![Figure 157](figures/flow/mn_6_3_e.png)
+![Figure 162](figures/flow/mn_6_3_e.png)
 
-*Figure 157. The MHO900 bring-up by record and replay: the stock system's cold start of the acquisition board and its register settings are recorded on each owner's unit (`mho-check.py --capture-all`, `--snapshot`) and replayed under OOS, so the JESD204 and ADC set-up is copied rather than understood. It works: it gave the first measurement under OOS on an MHO98 on 2026-11-22, and with `mho-dev-29` one channel at a time at every recorded scale and time base, with the hardware trigger (Sections 6.3 and 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 162. The MHO900 bring-up by record and replay: the stock system's cold start of the acquisition board and its register settings are recorded on each owner's unit (`mho-check.py --capture-all`, `--snapshot`) and replayed under OOS, so the JESD204 and ADC set-up is copied rather than understood. It works: it gave the first measurement under OOS on an MHO98 on 2026-11-22, and with `mho-dev-29` one channel at a time at every recorded scale and time base, with the hardware trigger (Sections 6.3 and 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **Update of 2026-11-24.**
 - *The yottabyte fork is active again.* It tagged its first own releases, v0.2.0 and v0.2.1, on 24 November, built
@@ -4683,7 +5002,7 @@ at a time, at every scale and time base the owner recorded, with the hardware tr
 
 The MHO900 (MHO934, MHO954, MHO984, MHO98) shares the DHO's main board and most of its register interface. Its
 acquisition board is different: a larger FPGA loaded from a file, two ADCs interleaved to 4 GSa/s, and a four-lane
-PCIe link (Figure 158). On paper that makes it the better platform for a DDC. The facts below come from the MHO port in
+PCIe link (Figure 163). On paper that makes it the better platform for a DDC. The facts below come from the MHO port in
 dekajoule/oos: tag `mho-dev-7`, its files `docs/mho.md` and `docs/protocols/mho-acquisition.md`, and the probe reports
 of owners in GitHub issues #4 (MHO954 and MHO98), #248 (MHO934) and #491 (MHO98). Section 7.3 adds the official
 specifications and the forum.
@@ -4702,26 +5021,26 @@ specifications and the forum.
 | PCIe | Gen2 ×2, XDMA `10ee:7022`, 32 KiB register window | Gen2 **×4**, trained at 5.0 GT/s on an MHO98; XDMA `10ee:7024`; 16 MiB register window |
 | Register map, read-out | — | 169 of the 235 register offsets OOS uses on the DHO have the same function. The read-out format is identical: 16-bit words, 7500 codes per division around 32768 |
 | Bode in the FPGA | I/Q unit 0x151c–0x152c (Section 4) | a "Bode analysis" block 0x5000–0x5040 and a "Bode source" selection 0x6058–0x6064, used by the stock system and not yet analysed |
-| Filters | dormant 16-tap FIR 0x1098–0x10a0; 0x10dc without effect | the same FIR block, used by the stock system, and an anti-alias setting 0x10dc (Figure 159) |
-| Generator | DDS in the FPGA, AD9744 on the main board (S models) | two **DDS in the acquisition FPGA**. Each has a waveform memory in the FPGA's register window (generator 1 at 0x100000–0x107ffc, generator 2 at 0x200000) of 16384 signed 16-bit samples, and a phase step referenced to 250 MHz ($f / 250\ \text{MHz} \times (2^{51}-1)$), with AM, FM and PM words. The option board (AFG50/AFG100; standard on the MHO98) carries the DAC, a **TI DAC38J82** (dual 16-bit, JESD204B input) per the forum, and a THS3491 amplifier. Its microcontroller on UART `ttyS4` handles only relays and DAC configuration. Verified under OOS on an MHO98 (`mho-acquisition.md` 12.5, from `mho-dev-37`; Figure 160) |
+| Filters | dormant 16-tap FIR 0x1098–0x10a0; 0x10dc without effect | the same FIR block, used by the stock system, and an anti-alias setting 0x10dc (Figure 164) |
+| Generator | DDS in the FPGA, AD9744 on the main board (S models) | two **DDS in the acquisition FPGA**. Each has a waveform memory in the FPGA's register window (generator 1 at 0x100000–0x107ffc, generator 2 at 0x200000) of 16384 signed 16-bit samples, and a phase step referenced to 250 MHz ($f / 250\ \text{MHz} \times (2^{51}-1)$), with AM, FM and PM words. The option board (AFG50/AFG100; standard on the MHO98) carries the DAC, a **TI DAC38J82** (dual 16-bit, JESD204B input) per the forum, and a THS3491 amplifier. Its microcontroller on UART `ttyS4` handles only relays and DAC configuration. Verified under OOS on an MHO98 (`mho-acquisition.md` 12.5, from `mho-dev-37`; Figure 165) |
 | Front end | four RT1642, 1 MΩ | one **RIGOL RT1642IQ** per channel on the teardown photo, the DHO's part, plus relays. A relay-switched **50 Ω** path. OOS records registers 0x06–0x36 being written; three ranges at 1 MΩ (switching at 10 mV/div and 0.1 V/div) plus 50 Ω; a 20 MHz limit per ADC lane |
 | Sample rates seen | 1.25 GSa/s / 625 / 312.5 MSa/s by channel count | one channel at 4 GSa/s from 2 to 100 ns/div, 1 GSa/s at 1 µs/div; below that the divider counts down from 250 MSa/s |
 
-![Figure 158](figures/flow/mn_7_1_a.png)
+![Figure 163](figures/flow/mn_7_1_a.png)
 
-*Figure 158. The stock MHO900 acquisition chain as the OOS port found it: an RT1642IQ front end per channel with a relay-switched 50 Ω path, two RT8847IQ ADCs interleaved to 4 GSa/s on an LMK04821 clock, an acquisition FPGA (XC7K160T or FMK230T) with four DDR3L of about 2 GiB, PCIe Gen2 ×4 to the DHO's RK3399 main board, and the generator's DDS in the FPGA. The RK3399 loads the unit's image file from `/rigol/FPGA`, chosen by the hardware code, at every start in slave-serial mode at 25 MHz, in about 3 s (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 163. The stock MHO900 acquisition chain as the OOS port found it: an RT1642IQ front end per channel with a relay-switched 50 Ω path, two RT8847IQ ADCs interleaved to 4 GSa/s on an LMK04821 clock, an acquisition FPGA (XC7K160T or FMK230T) with four DDR3L of about 2 GiB, PCIe Gen2 ×4 to the DHO's RK3399 main board, and the generator's DDS in the FPGA. The RK3399 loads the unit's image file from `/rigol/FPGA`, chosen by the hardware code, at every start in slave-serial mode at 25 MHz, in about 3 s (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 159](figures/flow/mn_7_1_c.png)
+![Figure 164](figures/flow/mn_7_1_c.png)
 
-*Figure 159. The MHO900's filters: the stock system uses the FIR block, which by the forum sets the model bandwidth and has a 1.6 GHz coefficient set, and the anti-alias setting 0x10dc. Whether the FPGA filters before decimating at lower sample rates is not known (Sections 7.1 and 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 164. The MHO900's filters: the stock system uses the FIR block, which by the forum sets the model bandwidth and has a 1.6 GHz coefficient set, and the anti-alias setting 0x10dc. Whether the FPGA filters before decimating at lower sample rates is not known (Sections 7.1 and 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 160](figures/flow/mn_7_1_d.png)
+![Figure 165](figures/flow/mn_7_1_d.png)
 
-*Figure 160. The MHO900 generator as verified under OOS on an MHO98: two DDS in the acquisition FPGA, each with a 16384-sample waveform memory in the register window and a phase step referenced to 250 MHz, with AM, FM and PM words, feeding the option board's DAC38J82 (JESD204B per the forum) and THS3491. The board's microcontroller on `ttyS4` handles only relays and the DAC's configuration (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 165. The MHO900 generator as verified under OOS on an MHO98: two DDS in the acquisition FPGA, each with a 16384-sample waveform memory in the register window and a phase step referenced to 250 MHz, with AM, FM and PM words, feeding the option board's DAC38J82 (JESD204B per the forum) and THS3491. The board's microcontroller on `ttyS4` handles only relays and the DAC's configuration (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 **State of the port.** The development builds `mho-dev-1` to `mho-dev-7` (21–22 November) run the OOS platform with a
 demo signal on all three units: screen, touch, Ethernet (100 Mbit/s on the MHO934), SSH, web remote, front-panel keys
-and LEDs. A manual bring-up (`oos-fpgad bringup`; Figure 161) is verified on an MHO98, and its ADC step also on an MHO934. It
+and LEDs. A manual bring-up (`oos-fpgad bringup`; Figure 166) is verified on an MHO98, and its ADC step also on an MHO934. It
 reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA
 version 0x20260110, and reads all 32 ADC registers of both ADCs through the bridge. From `mho-dev-14` on, the board is
 started by replaying each unit's own recording of the stock system's cold start and settings, and it measures:
@@ -4729,9 +5048,9 @@ first on 2026-11-22, and by `mho-dev-29` (2026-11-23) one channel at a time at e
 with the hardware trigger (Section 6.3). Not yet understood: the JESD204 link and the ADC set-up (the stock system
 XORs each write with a mask that is still unknown), which are replayed rather than reproduced.
 
-![Figure 161](figures/flow/mn_7_1_e.png)
+![Figure 166](figures/flow/mn_7_1_e.png)
 
-*Figure 161. OOS's manual MHO900 bring-up (`oos-fpgad bringup`), verified on an MHO98: it reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA version 0x20260110 and all 32 ADC registers of both ADCs, and from `mho-dev-14` on it starts the board by replaying the unit's own recording, after which the board measures. The JESD204 link and the ADC set-up are replayed rather than understood, because the stock system XORs each write with a mask that is still unknown (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 166. OOS's manual MHO900 bring-up (`oos-fpgad bringup`), verified on an MHO98: it reads the clock chip's TI vendor ID, loads the unit's FPGA image with DONE going high, trains PCIe ×4, reads FPGA version 0x20260110 and all 32 ADC registers of both ADCs, and from `mho-dev-14` on it starts the board by replaying the unit's own recording, after which the board measures. The JESD204 link and the ADC set-up are replayed rather than understood, because the stock system XORs each write with a mask that is still unknown (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 By `mho-dev-53` (2026-11-24) the port had the following verified on owners' MHO98 and MHO934 units (maintainer's
 summary of 26 November, msg6413267):
@@ -4765,7 +5084,7 @@ The first map of an MHO954 under the stock system (issue #4, 26 November) matche
 0x20260110 and hardware code 3.
 
 Pull request #575 proposes the acquisition for dekajoule `main` as a preview built on each unit's own recordings
-(ADR 0082). For 4 GSa/s use, the interleaving of the two ADCs is solved in part (Figure 162). Under OOS the two ADCs
+(ADR 0082). For 4 GSa/s use, the interleaving of the two ADCs is solved in part (Figure 167). Under OOS the two ADCs
 sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges are not right there yet (`mho-dev-50`
 release notes; msg6413267). hp197 found that the alignment word 0x1020 is written per ADC (selected by bits 19:12 of
 0x1014) and that the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every
@@ -4878,9 +5197,9 @@ maintainer decides. The open points listed there are the logic analyser, 50 Ω a
 not verified; the two ADCs 12 to 14 ns apart at 4 GSa/s; CH3 and CH4 a few per cent low on an MHO934 started without
 a recording of the stock cold start; and the extra counter edges on that MHO934.
 
-![Figure 162](figures/flow/mn_7_1_f.png)
+![Figure 167](figures/flow/mn_7_1_f.png)
 
-*Figure 162. Aligning the two ADCs for 4 GSa/s: the alignment word 0x1020 is written per ADC, selected by bits 19:12 of 0x1014, and the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every setting, which ended the frames triggered on the wrong slope (50 of 50 right at 100 Hz and 1 kHz). The two ADCs still sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges there are not right yet; the best value differs from start to start, and measuring it at each start, as the stock system does, is still to come (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 167. Aligning the two ADCs for 4 GSa/s: the alignment word 0x1020 is written per ADC, selected by bits 19:12 of 0x1014, and the replay had written it only to ADC 1. Since `mho-dev-51` it goes to both ADCs after every setting, which ended the frames triggered on the wrong slope (50 of 50 right at 100 Hz and 1 kHz). The two ADCs still sit 12 to 14 ns apart at 4 GSa/s, differently after every start, so fast edges there are not right yet; the best value differs from start to start, and measuring it at each start, as the stock system does, is still to come (Section 7.1). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 7.2 What it means for a DDC and a lock-in
 
@@ -4896,40 +5215,40 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
 3. **A much larger fabric**, at least on the Xilinx boards. The XC7K160T has 101,400 LUTs, 600 DSP48E1 slices, 325
    block RAMs of 36 kb (11.7 Mb) and eight GTX transceivers (Kintex-7 data sheet DS180). That compares with 160 DSP
    slices and 3.3 Mb on the XC7Z015. A polyphase DDC at 4 GSa/s needs two real products per sample. At a fabric clock
-   of 250 MHz that is 16 samples per clock and 32 DSP slices per mixer: easily accommodated (Figure 163).
+   of 250 MHz that is 16 samples per clock and 32 DSP slices per mixer: easily accommodated (Figure 168).
 4. **Possibly a standard ADC link, but this is uncertain.** OOS's notes assume the ADCs arrive over JESD204, whose
    link layer is standard. Open-source JESD204B link layers exist (for example LiteJESD204B), while Xilinx's own core
    needs a paid licence. The teardown argues against it. The ADCs are the DHO's RT8847IQ, which on the DHO uses LVDS
    lanes with a per-lane eye scan, and the MHO's register set has ADC bit-slip words (0x101c, 0x102c), a feature of
    parallel lanes. The JESD204-like block at 0x20000 could just as well serve the generator's DAC38J82, which is a
-   JESD204B DAC (point 6). The LMK04821, a JESD204B clock chip, and its SYSREF line serve either case (Figure 164). This is my
+   JESD204B DAC (point 6). The LMK04821, a JESD204B clock chip, and its SYSREF line serve either case (Figure 169). This is my
    reading of the evidence, not a finding.
 5. **A 50 Ω input** and up to about 1 GHz of bandwidth. The MHO98 is rated 1 GHz with one channel. An unlocked MHO954
-   measured about 1080 MHz at −3 dB (forum, Section 7.3). Together with a DDC (Figure 165) that would make an RF lock-in up to
+   measured about 1080 MHz at −3 dB (forum, Section 7.3). Together with a DDC (Figure 170) that would make an RF lock-in up to
    hundreds of MHz.
 6. **An FPGA-driven DAC.** The OOS port has shown that both generators are DDS blocks in the acquisition FPGA. Their
    waveform memories and phase steps sit in its register window, referenced to 250 MHz, and the board's
    microcontroller handles only relays and the DAC's configuration. This was verified on an MHO98: sine, square,
    ramp, pulse, noise and DC from OOS-loaded tables, and both generators together. The FPGA therefore streams the
    generator's samples at 250 MSa/s into the DAC38J82, over JESD204B per the forum's part identification. A custom
-   image could drive a two-channel 16-bit output directly, with sub-microsecond latency (Figure 166): a better servo output than
+   image could drive a two-channel 16-bit output directly, with sub-microsecond latency (Figure 171): a better servo output than
    the DHO's AD9744 path. It needs the generator option, which is standard on the MHO98.
 
-![Figure 163](figures/flow/mn_7_2_a.png)
+![Figure 168](figures/flow/mn_7_2_a.png)
 
-*Figure 163. An own DDC or lock-in on an XC7K160T board: at 4 GSa/s and a 250 MHz fabric clock a polyphase DDC sees 16 samples per clock and needs 32 DSP slices per mixer, easily accommodated among 600, while 8 GB/s of samples against 2 GB/s of raw ×4 link (about 1.6 GB/s after overhead) still need decimation in the fabric. An own image is only a file, loaded in about 3 s without a flash write, and a power cycle restores the stock system; the FMK230T boards, every unit reported so far, need Fudan's tools (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 168. An own DDC or lock-in on an XC7K160T board: at 4 GSa/s and a 250 MHz fabric clock a polyphase DDC sees 16 samples per clock and needs 32 DSP slices per mixer, easily accommodated among 600, while 8 GB/s of samples against 2 GB/s of raw ×4 link (about 1.6 GB/s after overhead) still need decimation in the fabric. An own image is only a file, loaded in about 3 s without a flash write, and a power cycle restores the stock system; the FMK230T boards, every unit reported so far, need Fudan's tools (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 164](figures/flow/mn_7_2_d.png)
+![Figure 169](figures/flow/mn_7_2_d.png)
 
-*Figure 164. The two readings of the MHO900's ADC link: OOS's notes assume JESD204, from the `sysref_reset` line and a block at 0x20004–0x20818, which would allow an open link layer such as LiteJESD204B, while the teardown shows the DHO's RT8847IQ, which uses LVDS lanes with a per-lane eye scan, and the register set has the ADC bit-slip words 0x101c and 0x102c, a feature of parallel lanes. The JESD204-like block could serve the DAC38J82 instead, and the LMK04821 with its SYSREF line serves either case; the note calls this its reading of the evidence, not a finding (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 169. The two readings of the MHO900's ADC link: OOS's notes assume JESD204, from the `sysref_reset` line and a block at 0x20004–0x20818, which would allow an open link layer such as LiteJESD204B, while the teardown shows the DHO's RT8847IQ, which uses LVDS lanes with a per-lane eye scan, and the register set has the ADC bit-slip words 0x101c and 0x102c, a feature of parallel lanes. The JESD204-like block could serve the DAC38J82 instead, and the LMK04821 with its SYSREF line serves either case; the note calls this its reading of the evidence, not a finding (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 165](figures/flow/mn_7_2_b.png)
+![Figure 170](figures/flow/mn_7_2_b.png)
 
-*Figure 165. An RF lock-in on the MHO900: the 50 Ω input, rated to 1 GHz with one channel on the MHO98 and measured at about 1080 MHz on an unlocked MHO954, would with a DDC in an own image make a lock-in up to hundreds of MHz. With no reference input, the reference comes in on a second channel, which halves the rate to 2 GSa/s, or from the scope's own generator (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 170. An RF lock-in on the MHO900: the 50 Ω input, rated to 1 GHz with one channel on the MHO98 and measured at about 1080 MHz on an unlocked MHO954, would with a DDC in an own image make a lock-in up to hundreds of MHz. With no reference input, the reference comes in on a second channel, which halves the rate to 2 GSa/s, or from the scope's own generator (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 166](figures/flow/mn_7_2_c.png)
+![Figure 171](figures/flow/mn_7_2_c.png)
 
-*Figure 166. A servo through the MHO900's DAC38J82: an own image could drive the two-channel 16-bit output directly with sub-microsecond latency, a better servo output than the DHO's AD9744 path. It needs the generator option, standard on the MHO98, and a JESD204B transmitter in the image (Sections 5.9 and 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 171. A servo through the MHO900's DAC38J82: an own image could drive the two-channel 16-bit output directly with sub-microsecond latency, a better servo output than the DHO's AD9744 path. It needs the generator option, standard on the MHO98, and a JESD204B transmitter in the image (Sections 5.9 and 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
 **Worse than, or no better than, the DHO:**
 
@@ -4942,7 +5261,7 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
    vendor's tools. Boards with codes 1
    and 8–11 load images for the Xilinx XC7K160T. The free Vivado edition supports that part (UG973, 2024.2), and so
    does the open openXC7 flow (Section 5.6), which can also decode the stock image if it is unencrypted. Anyone buying
-   an MHO900 for gateware work would first want the unit's hardware code (Figure 167); `tools/mho-check.py` reports it under the
+   an MHO900 for gateware work would first want the unit's hardware code (Figure 172); `tools/mho-check.py` reports it under the
    stock system.
 2. **The same unknowns as on the DHO:** the FPGA pinout and I/O standards, the ADC configuration, and here also the
    JESD204 parameters. Whether these Kintex-class images are encrypted has not been reported. That matters only for
@@ -4954,15 +5273,15 @@ a recording of the stock cold start; and the extra counter edges on that MHO934.
    so does the processor's computing budget. At 4 GSa/s $\times$ 2 B = 8 GB/s, against 2 GB/s of raw link, continuous
    operation still needs decimation in the fabric.
 5. **Unmeasured read rate.** How fast the MHO900 reads records over its ×4 link under OOS is not yet measured. If the
-   driver limits it as on the DHO, a software lock-in (Section 5.1; Figure 168) gains little from the wider link.
+   driver limits it as on the DHO, a software lock-in (Section 5.1; Figure 173) gains little from the wider link.
 
-![Figure 167](figures/flow/mn_7_2_e.png)
+![Figure 172](figures/flow/mn_7_2_e.png)
 
-*Figure 167. The toolchain by board code: `tools/mho-check.py` reports the hardware code under the stock system; codes 1 and 8–11 carry the XC7K160T, which the free Vivado edition and openXC7 support (openXC7 can also decode the stock image if it is unencrypted), while codes 2–7, every unit reported so far, carry the FMK230T, which needs Fudan's own tools, Procise, whose availability is unknown (Sections 5.6 and 7.2). The design is therefore conditional on the unit's hardware code. Script: `scripts_archive/flow_main_b.py`.*
+*Figure 172. The toolchain by board code: `tools/mho-check.py` reports the hardware code under the stock system; codes 1 and 8–11 carry the XC7K160T, which the free Vivado edition and openXC7 support (openXC7 can also decode the stock image if it is unencrypted), while codes 2–7, every unit reported so far, carry the FMK230T, which needs Fudan's own tools, Procise, whose availability is unknown (Sections 5.6 and 7.2). The design is therefore conditional on the unit's hardware code. Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 168](figures/flow/mn_7_2_f.png)
+![Figure 173](figures/flow/mn_7_2_f.png)
 
-*Figure 168. A software lock-in over the MHO900's ×4 link: the stock FPGA still records, stops and then reads, over PCIe Gen2 ×4 with 2000 MB/s raw, but the read rate under OOS has not been measured. If the XDMA driver limits it as on the DHO, to about 280–340 MB/s, the software lock-in of Section 5.1 gains little from the wider link (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 173. A software lock-in over the MHO900's ×4 link: the stock FPGA still records, stops and then reads, over PCIe Gen2 ×4 with 2000 MB/s raw, but the read rate under OOS has not been measured. If the XDMA driver limits it as on the DHO, to about 280–340 MB/s, the software lock-in of Section 5.1 gains little from the wider link (Section 7.2). Script: `scripts_archive/flow_main_b.py`.*
 
 ### 7.3 Official specifications and the forum
 
@@ -5004,11 +5323,11 @@ parts stayed unreadable.
   thread msg6109421, 22 November 2025). The image's header names the design `little_sparrowIII_top`, version 2022.1,
   built on 2025-09-17. Nothing posted says whether any of the images is encrypted, or how large the K160T images are.
 - **Raw data access.** ADB over Ethernet on port 55555 gives a root shell without authentication.
-  - Harvs's [mho-speed-patch](https://github.com/harvie256/mho-speed-patch) uses Frida hooks in RAM (Figure 169) to make the
+  - Harvs's [mho-speed-patch](https://github.com/harvie256/mho-speed-patch) uses Frida hooks in RAM (Figure 174) to make the
     stock SCPI waveform read use memcpy, which was building its reply byte by byte. It reaches about 10.8 MB/s on the
     built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (msg6347740, msg6347830).
   - His [mho-spectrum](https://github.com/harvie256/mho-spectrum) tap goes further. It hooks the arm and capture-done
-    functions and copies records straight out (Figure 170): 35.2 MB/s over the same adapter, i.e. 17.5 records per second at
+    functions and copies records straight out (Figure 175): 35.2 MB/s over the same adapter, i.e. 17.5 records per second at
     1 Mpts on one channel and 8.8 on two (msg6357886).
   - The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of
     the time is observed.
@@ -5026,22 +5345,22 @@ parts stayed unreadable.
 - **Custom gateware.** None has been reported for the MHO900. Nobody discusses lock-in, I/Q demodulation, DDC or a
   frequency-response analyser on it.
 
-![Figure 169](figures/flow/mn_7_3_a.png)
+![Figure 174](figures/flow/mn_7_3_a.png)
 
-*Figure 169. Harvs's mho-speed-patch on the stock MHO900 firmware: Frida hooks in RAM make the stock SCPI waveform read use memcpy instead of building its reply byte by byte. It works, reaching about 10.8 MB/s on the built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 174. Harvs's mho-speed-patch on the stock MHO900 firmware: Frida hooks in RAM make the stock SCPI waveform read use memcpy instead of building its reply byte by byte. It works, reaching about 10.8 MB/s on the built-in 100 Mbit LAN and 28.5 MB/s through a USB 2 gigabit Ethernet adapter (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-![Figure 170](figures/flow/mn_7_3_b.png)
+![Figure 175](figures/flow/mn_7_3_b.png)
 
-*Figure 170. Harvs's mho-spectrum tap: it hooks the stock arm and capture-done functions and copies records straight out, 35.2 MB/s over a USB 2 gigabit adapter, i.e. 17.5 records per second at 1 Mpts on one channel and 8.8 on two. The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of the time is observed (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 175. Harvs's mho-spectrum tap: it hooks the stock arm and capture-done functions and copies records straight out, 35.2 MB/s over a USB 2 gigabit adapter, i.e. 17.5 records per second at 1 Mpts on one channel and 8.8 on two. The stream has gaps: a 1 Mpts record at 50 MSa/s covers 20 ms and arrives about every 62 ms, so about a third of the time is observed (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
-**What this means.** A software lock-in on the MHO900 is possible today, without OOS, through Harvs's tap (Figure 171): records
+**What this means.** A software lock-in on the MHO900 is possible today, without OOS, through Harvs's tap (Figure 176): records
 of at most 1 Mpts, about a third of the time observed, the reference on a second channel at 2 GSa/s. Gap-free
 demodulation needs a custom image. That in turn needs a K160T board for Vivado or the open flow, or Fudan's tools for
 the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on the DHO.
 
-![Figure 171](figures/flow/mn_7_3_c.png)
+![Figure 176](figures/flow/mn_7_3_c.png)
 
-*Figure 171. A software lock-in on the MHO900 through Harvs's tap, possible today without OOS: signal and reference on two channels at 2 GSa/s each, records of at most 1 Mpts with about a third of the time observed, demodulated on a computer. Gap-free demodulation needs a custom image (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
+*Figure 176. A software lock-in on the MHO900 through Harvs's tap, possible today without OOS: signal and reference on two channels at 2 GSa/s each, records of at most 1 Mpts with about a third of the time observed, demodulated on a computer. Gap-free demodulation needs a custom image (Section 7.3). Script: `scripts_archive/flow_main_b.py`.*
 
 ## 8. What to watch for
 
@@ -5067,7 +5386,7 @@ the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on
 - **The maintainer's own FPGA test images** (msg6412633, msg6413267): whether the sources are published, whether the
   lane alignment holds across power cycles, when the images reach OOS beyond a local build, and whether a streaming
   or DDC path appears. A continuous stream at 575–752 MiB/s is 301–394 MSa/s of 16-bit samples, which alone would
-  make a gap-free software lock-in possible (Section 5.1; Figure 172).
+  make a gap-free software lock-in possible (Section 5.1; Figure 177).
 - **The DHO1000 port** in `Mandarancio/oos` (branch `dho1000`): the FPGA start, which chip it is, and the first run as
   OOS code.
 - **The generator path:** whether the table RAM can be written while the output runs, whether the BAR write pause is
@@ -5085,9 +5404,9 @@ the FMK230T, plus the same reverse engineering of the ADC and clock set-up as on
   dekajoule/oos pushes daily. On 28 November its author sent a fix to dekajoule/oos from a fork of it (pull request
   #659, merged).
 
-![Figure 172](figures/flow/mn_5_1_d.png)
+![Figure 177](figures/flow/mn_5_1_d.png)
 
-*Figure 172. A gap-free software lock-in fed by an own image's continuous stream: the maintainer's test images stream up to 575 MiB/s on the stock two lanes and 752 MiB/s on four (Section 6.3), i.e. 301–394 MSa/s of 16-bit samples, which alone would make a gap-free software lock-in possible (Section 8). By the estimate of Section 5.1 the demodulator on the RK3399 handles more than $10^9$ samples/s. Script: `scripts_archive/flow_main_a.py`.*
+*Figure 177. A gap-free software lock-in fed by an own image's continuous stream: the maintainer's test images stream up to 575 MiB/s on the stock two lanes and 752 MiB/s on four (Section 6.3), i.e. 301–394 MSa/s of 16-bit samples, which alone would make a gap-free software lock-in possible (Section 8). By the estimate of Section 5.1 the demodulator on the RK3399 handles more than $10^9$ samples/s. Script: `scripts_archive/flow_main_a.py`.*
 
 ## 9. Baseline for change tracking
 
