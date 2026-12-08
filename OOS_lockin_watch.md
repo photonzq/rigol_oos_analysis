@@ -4618,7 +4618,9 @@ screen's min/max pairs instead of raw samples (issue #563; Section 2.3, item 8).
 sample rate when the logic analyser is on. fumingcaps answered that the FPGA image is the most likely place, since it
 also carries the logic analyser's code in a limited number of logic blocks, so that the halving would be a trade-off
 there, and that an own image takes up the normal acquisition first and the generator and the logic analyser later (OOS
-thread msg6420767 to msg6420847, 7 December).
+thread msg6420767 to msg6420847, 7 December). rdtsc added that the data sheet's footnote on the digital channels' skew
+gives their sample rate as 625 MSa/s, a period of 1.6 ns, while one analog channel samples at up to 1.25 GSa/s
+(msg6421241; DHO900 data sheet DSA37101-1110, 2023-07, p. 23, note [6]).
 
 ### 6.2 The hacking thread and the related threads
 
@@ -5133,14 +5135,27 @@ gave every frame right at every duty from 10 to 90 % (issues #491 and #248, 7 De
 a smooth step, OOS shows a burst of samples jumping between the two levels for about 10 ns, also with an external
 generator. Records of samples at 4 GSa/s showed why: taken modulo 16, groups of one to eight neighbouring sample
 positions cross the step 17 to 29 samples away from the rest, i.e. $17/(4\ \text{GSa/s}) = 4.3$ ns to
-$29/(4\ \text{GSa/s}) = 7.3$ ns, with the same pattern in every record of a start and another one after every start,
-with or without the alignment, although the calibration of the data lines found a passing window on every line. The
-two ADCs have eight cores each, sixteen in all, as many as those positions. A search of each ADC's sync delay, which
-the stock start is assumed to run while it watches an ADC status register (0x07) that reads 2 under the stock system
-and 0 or 1 under OOS, found no clean step and changed nothing (`mho-dev-77`), and a capture of the ADCs' parallel
-samples in the FPGA read only zeros (`mho-dev-78`). `mho-dev-79` (`214e0cf5`) lets every ADC core run its own
-calibration after the alignment, which the stock start is assumed to do and OOS never did, opt-in through
-`/oos/mho-adc-core-cal`; it has not been reported on yet.
+$29/(4\ \text{GSa/s}) = 7.3$ ns, with the same pattern in every record of one setting and another one at the next
+start, with or without the alignment, although the calibration of the data lines found a passing window on every line.
+The two ADCs have eight cores each, sixteen in all, as many as those positions. A search of each ADC's sync delay,
+which the stock start is assumed to run while it watches an ADC status register (0x07) that reads 2 under the stock
+system and 0 or 1 under OOS, found no clean step and changed nothing (`mho-dev-77`), and a capture of the ADCs'
+parallel samples in the FPGA read only zeros (`mho-dev-78`). Letting every ADC core run its own calibration after the
+alignment, opt-in in `mho-dev-79` (`214e0cf5`), changed nothing. Known patterns then located the fault (`mho-dev-80`,
+7 December). The FPGA's own ramp, which takes the samples' place inside the FPGA, came out in step, all sixteen
+positions within half a sample of one straight line, while the ADCs' test pattern 9 came out shifted by whole samples
+of a core: groups of neighbouring cores of one ADC sat one to three of their samples apart, and since one core's
+sample spans 16 samples of the record, that is 16 to 48 samples, $16/(4\ \text{GSa/s}) = 4$ ns to
+$48/(4\ \text{GSa/s}) = 12$ ns; the even and the odd positions are the two ADCs. The positions therefore go out of
+step between the ADCs' cores and the FPGA's lanes, before the point where the ramp enters. Within a start, too, every
+new setting drew the lanes anew, with or without the ADC sync pulse that OOS gave after each setting. Leaving out
+parts of applying a setting (`mho-dev-81`) showed on an MHO934 that the lanes stayed only when the ADC registers were
+not written again; some registers always read back otherwise than the plan holds, so every setting rewrote them, and
+the cores came up at a new phase. `mho-dev-83` (8 December) writes an ADC register only when its value changes, by
+default (`/oos/mho-adc-always` restores the old way). On an MHO954 the lanes then stayed the same over six settings
+and came out nearly the same at every start, which would let one correction hold for every start. They are still not
+in step, since the two ADCs agree but their eight cores do not, and measuring where each of the sixteen positions sits
+in time with a real signal is the next step (issues #491, #248 and #4).
 
 The MHO934 owner then found single samples far off the signal at 100 µs/div and in peak detect, worst where the
 signal sat on the centre line of the screen, the middle of the ADC's range, where many bits of the code change at once
@@ -6208,3 +6223,32 @@ read in full):
   ebastler asked why the logic analyser halves a DHO900's analog sample rate, and fumingcaps answered that it is most
   likely a trade-off inside the FPGA image, which an own image takes up after the normal acquisition (Section 6.1). No
   new post in the hacking thread.
+
+State of 2026-12-08, read at 02:21 UTC (the commits listed with their pull requests; the comments on the MHO issues
+read in full):
+- dekajoule `main` was at `6e9e600f` (02:21 UTC), 17 commits after `92f5fdb0`.
+  - *Averaging and statistics:* Average now point-samples a dense record on every route instead of folding it into
+    min/max pairs (#930); the newest record a batch drew is counted once in the statistics (#948); a new trigger
+    source chosen in the menu starts the statistics over, as over SCPI (#944); the rows that restart the statistics
+    are pinned by a test (#936).
+  - *Display and pipeline:* the batch record and the delivery of a batch (#924 to #927), a scan-out buffer kept
+    charged until its flip retires it (#932), a stopped capture redrawn in the mode it was taken in (#943), and a math
+    job that shares the frame instead of copying it (#933).
+  - *Measurements, DSP and tools:* the Bandwidth page measures on a worker and checks for cancellation in batches
+    (#940, #941); the fixed-point Lanczos dot products of the interpolation table become kernels, with a portable
+    version for the DHO (#957); a portable packed-band difference fold (#856); a flicker meter compares the delivery
+    of pictures between builds without a camera (#938); the boot card report compares modes by capability (#939).
+  - Open pull requests load the DMA driver with MSI completion at a cold start (#958) and put threads and the DMA
+    interrupts on fixed cores by default (#954), switch on Dots Auto and live compression as in the fork's release
+    (#950), check the kexec install words before the start-up is skipped (#951), and continue the pipeline (#952,
+    #959, #961, #962).
+- `oos-mho` moved to `7af87c9c`, released as `mho-dev-80` to `mho-dev-83` (18:12 to 01:00 UTC). The MHO900's samples
+  out of step at 4 GSa/s come from the ADC registers written again at every setting, which draws the lanes between the
+  ADCs' cores and the FPGA anew; `mho-dev-83` writes a register only when its value changes, and on an MHO954 the
+  lanes then stay over settings and nearly the same at each start, though the cores are not yet in step (Section 7.1).
+  OOS now runs on that MHO954, installed through the stock update with `MHO900_OOS_Install.GEL` and
+  `oos-any-model.txt` (#4), and a new MHO934 owner reported `mho-dev-76` working (#248).
+- Open issues and pull requests: 95. dekajoule/oos had 218 stars and 19 forks; yottabytesolutions was unchanged at
+  `18d31638`.
+- The forum, read at about 02:25 UTC: one new post in the OOS thread, reply #244 by rdtsc (msg6421241), on the data
+  sheet's digital sample rate (Section 6.1). No new post in the hacking thread.
