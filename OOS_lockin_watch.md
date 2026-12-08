@@ -4927,11 +4927,14 @@ promises a fuller answer later (Section 9).
 
 **The yottabyte fork's author is merging back.** On 30 November fumingcaps wrote that the focus is now on the basics
 of the scope, "re-integrating my fork and the FPGA firmware", so that visible updates may be fewer for a week or so
-while work continues in the background. A plugin or module system and a better Bode plot come later, after the
-basics; targeted fixes are welcome, but capacity for larger work is "mostly saturated" (msg6416031). The post does
-not say into which tree the FPGA firmware is being re-integrated, nor whether it is the parked FPGA work of their
-fork or the maintainer's own test images. It fits the change of 28 to 30 November, when ichnograph's account (which
-filed fumingcaps's earlier register analysis, see above) opened most of upstream's new pull requests.
+while work continues in the background. A plugin or module system and a better Bode plot come later, after the basics;
+targeted fixes are welcome, but capacity for larger work is "mostly saturated" (msg6416031). The post does not say
+into which tree the FPGA firmware is being re-integrated, nor whether it is the parked FPGA work of their fork or the
+maintainer's own test images. It fits the change of 28 to 30 November, when ichnograph's account (which filed
+fumingcaps's earlier register analysis, see above) opened most of upstream's new pull requests. On 8 December the
+maintainer announced fumingcaps, ichnograph on GitHub, as a core maintainer of OOS, who can review, triage and merge
+pull requests directly and helps decide the CI, the gates and how the project works (OOS thread msg6421967); the
+repository's gate learnt co-maintainers the same evening (#1021).
 
 **What GitHub shows of the FPGA plans** (read on 2026-11-25).
 - *Upstream's roadmap discussion.* dekajoule/oos discussion
@@ -5145,31 +5148,39 @@ with or without the alignment, although the calibration of the data lines found 
 two ADCs have eight cores each, sixteen in all, as many as those positions. A search of each ADC's sync delay, which
 the stock start is assumed to run while it watches an ADC status register (0x07) that reads 2 under the stock system
 and 0 or 1 under OOS, found no clean step and changed nothing (`mho-dev-77`), and a capture of the ADCs' parallel
-samples in the FPGA read only zeros (`mho-dev-78`). Letting every ADC core run its own calibration after the
-alignment, opt-in in `mho-dev-79` (`214e0cf5`), changed nothing. Known patterns then located the fault (`mho-dev-80`,
-7 December). The FPGA's own ramp, which takes the samples' place inside the FPGA, came out in step, all sixteen
-positions within half a sample of one straight line, while the ADCs' test pattern 9 came out shifted by whole samples
-of a core: groups of neighbouring cores of one ADC sat one to three of their samples apart, and since one core's
-sample spans 16 samples of the record, that is 16 to 48 samples, $16/(4\ \text{GSa/s}) = 4$ ns to
-$48/(4\ \text{GSa/s}) = 12$ ns; the even and the odd positions are the two ADCs. The positions therefore go out of
-step between the ADCs' cores and the FPGA's lanes, before the point where the ramp enters. Within a start the
-pattern's lanes also changed with every new setting, until `mho-dev-83` (8 December) wrote an ADC register only when
-its value changes, by default (`/oos/mho-adc-always` restores the old way). Writing an ADC's mode register, however,
-only restarts the pattern's counters, and on a real edge no register write, reset or sync pulse moved the samples:
-their shift is set when the board starts and stays until the next start (issue #4, an MHO954). Choosing every data
-line's delay at one reference line's window (`mho-dev-85`) did not end it, and neither did a second alignment after
-the cores' own calibrations (`mho-dev-86`), which a recording of the stock start on an MHO934 showed the stock system
-to make. Restarting only parts of the start (`mho-dev-87`) gave the first clean edges under OOS, after restarts of
-OOS's user-interface program and warm restarts, where the alignment read codes of 0x64 to 0x66 as under the stock
-system, against 0xa1 and 0xa2 after every full start; equal codes did not always give a clean edge, though. A sweep of
-the alignment word 0x1020 then showed its structure: each ADC's word has two fields, and each of the four fields moves
-one class of the sixteen positions, every fourth one, by whole samples, one value from 0 to 3 lining its four
-positions up. With the words the sweep found, every record showed one clean edge after a full start, a restart of the
-program and a warm restart, 60 of 60 records on an MHO934 and on an MHO98. The right words differ from start to start:
-0x1010 and 0x1110, 0x1110 and 0x1010, and 0x1411 and 0x1010 in three starts of the MHO98, and in a full start where
-OOS had written the measured 0x1414 and 0x1111, 0x1110 and 0x1011 would have been right. The codes that OOS reads at
-the start do not predict them, so the stock system must find them another way (issues #491, #248 and #4, 8 December);
-whether the scope can find them by itself, from the ADCs' test patterns, is the next step.
+samples in the FPGA read only zeros (`mho-dev-78`).
+
+Letting every ADC core run its own calibration after the alignment, opt-in in `mho-dev-79` (`214e0cf5`), changed
+nothing. Known patterns then located the fault (`mho-dev-80`, 7 December). The FPGA's own ramp, which takes the
+samples' place inside the FPGA, came out in step, all sixteen positions within half a sample of one straight line,
+while the ADCs' test pattern 9 came out shifted by whole samples of a core: groups of neighbouring cores of one ADC
+sat one to three of their samples apart, and since one core's sample spans 16 samples of the record, that is 16 to 48
+samples, $16/(4\ \text{GSa/s}) = 4$ ns to $48/(4\ \text{GSa/s}) = 12$ ns; the even and the odd positions are the two
+ADCs. The positions therefore go out of step between the ADCs' cores and the FPGA's lanes, before the point where the
+ramp enters. Within a start the pattern's lanes also changed with every new setting, until `mho-dev-83` (8 December)
+wrote an ADC register only when its value changes, by default (`/oos/mho-adc-always` restores the old way). Writing an
+ADC's mode register, however, only restarts the pattern's counters, and on a real edge no register write, reset or
+sync pulse moved the samples: their shift is set when the board starts and stays until the next start (issue #4, an
+MHO954). Choosing every data line's delay at one reference line's window (`mho-dev-85`) did not end it, and neither
+did a second alignment after the cores' own calibrations (`mho-dev-86`), which a recording of the stock start on an
+MHO934 showed the stock system to make. Restarting only parts of the start (`mho-dev-87`) gave the first clean edges
+under OOS, after restarts of OOS's user-interface program and warm restarts, where the alignment read codes of 0x64 to
+0x66 as under the stock system, against 0xa1 and 0xa2 after every full start; equal codes did not always give a clean
+edge, though. A sweep of the alignment word 0x1020 then showed its structure: each ADC's word has two fields, and each
+of the four fields moves one class of the sixteen positions, every fourth one, by whole samples, one value from 0 to 3
+lining its four positions up. With the words the sweep found, every record showed one clean edge after a full start, a
+restart of the program and a warm restart, 60 of 60 records on an MHO934 and on an MHO98. The right words differ from
+start to start: 0x1010 and 0x1110, 0x1110 and 0x1010, and 0x1411 and 0x1010 in three starts of the MHO98, and in a
+full start where OOS had written the measured 0x1414 and 0x1111, 0x1110 and 0x1011 would have been right. The codes
+that OOS reads at the start do not predict them, so the stock system must find them another way. The ADCs' test
+pattern 9 tells them apart: with the right words it showed the same lanes after every kind of restart, with every
+measured word other lanes, so a tool on a computer found the words from the pattern alone and got the clean edge in
+all 60 records, on an MHO98 and on an MHO934. Inside the scope the search first failed, because the pattern's counters
+start anew at every switch; it works when the scope waits after a setting, switches the pattern on and then pulses the
+ADC sync, which starts both ADCs' pattern counters in step. `mho-dev-95` (8 December, `02140c69`) searches the
+alignment words this way at every start of the acquisition, about two seconds before the first frame, by default. On
+two MHO934s and an MHO954 the step was one clean edge in all 40 records of two starts each, against 7 to 11 crossings
+without the search, and an owner's screenshot shows a clean edge at 4 GSa/s (issues #491, #248 and #4).
 
 The MHO934 owner then found single samples far off the signal at 100 µs/div and in peak detect, worst where the
 signal sat on the centre line of the screen, the middle of the ADC's range, where many bits of the code change at once
@@ -6298,3 +6309,34 @@ read in full):
   msg6421617), on the logic analyser: W4R is about to look at it in his own fork, ebastler adds that the digital
   channels also halve the analog rate, and rdtsc suggests sending the digital channels as changes only (Section 6.1).
   No new post in the hacking thread.
+
+State of 2026-12-08, read at 23:54 UTC (the commits listed with their pull requests; the comments on the MHO issues
+read in full):
+- dekajoule `main` was at `76420a9e` (23:50 UTC), 30 commits after `db5622cb`.
+  - *Drawing and measuring from the codes:* the workers draw every channel of a frame in one walk over its codes, Dots
+    and dense zoom pictures too, a batch into one picture in bands, and a frame drawn from its codes is measured from
+    them (#952, #959, #961, #965, #970, #971, #973, #980, #981, #1010); measured on a unit, #973 and #980 cost 3 to
+    6 % at one channel and 3 to 4 % at four channels, at 1 µs/div (#1018). The software Average folds a deep frame
+    from its read-out words (#962), a stopped replay is tied to its view (#968), the statistics count in the epoch
+    their batch was fed in (#964, #966, #1014), and an edge trigger read at the full rate searches near the hardware's
+    point only (#963, #990).
+  - *Acquisition:* a record with large raw frames uses the FPGA's compression from k = 7 instead of 12; on a DHO924S
+    at four channels and 10 µs/div the fork's release reached 887 records a second that way, against 478 raw in this
+    tree (#1024; not run on a unit). The ADC core correction can work in place on one lane of an interleaved record, a
+    mechanism that no caller uses yet (#976, ichnograph). A batch's readings carry its stamp (#969).
+  - *Other:* restarts restore the earlier minimum clocks of the CPU and the GPU (#877); `:MEASure:ITEM?` answers from
+    a capture of the current settings (#1026); a trace's lines are rounded once a column (#1031); tests of the card's
+    write and identity limits (#1028) and of hostile HiSLIP input (#1029); the gate lets a co-maintainer pass the
+    owner's check for their own pull requests and with their approval (#1021).
+  - Open: the boot selection after a kexec reconciliation documented (#1034), an opt-in `acq.play_window` that plays a
+    compressed batch's screen instead of its whole record (#1030), and more pipeline steps (#1016, #1022, #1027). New
+    issue: the modulation of the MHO900's generator does nothing under OOS (#1019).
+- `oos-mho` moved to `bf3b05c4`, released as `mho-dev-88` to `mho-dev-95` (the last at 19:32 UTC). The burst of
+  samples on fast edges at 4 GSa/s is fixed: `mho-dev-95` finds the ADCs' alignment words from their test pattern at
+  every start, by default, and gave one clean edge in every record on two MHO934s and an MHO954 (Section 7.1).
+- Open issues and pull requests: 99. dekajoule/oos had 218 stars and 19 forks; yottabytesolutions was unchanged at
+  `18d31638`.
+- The forum, read at about 23:55 UTC: two new posts in the OOS thread. The maintainer announced fumingcaps (ichnograph
+  on GitHub) as a core maintainer of OOS (reply #248, msg6421967; Section 6.3), and Forever Candle bought a DHO804 and
+  an MHO934 for 1200 US dollars, delivered to the UK, to try OOS on them (reply #249, msg6422017). No new post in the
+  hacking thread.
