@@ -4620,7 +4620,12 @@ also carries the logic analyser's code in a limited number of logic blocks, so t
 there, and that an own image takes up the normal acquisition first and the generator and the logic analyser later (OOS
 thread msg6420767 to msg6420847, 7 December). rdtsc added that the data sheet's footnote on the digital channels' skew
 gives their sample rate as 625 MSa/s, a period of 1.6 ns, while one analog channel samples at up to 1.25 GSa/s
-(msg6421241; DHO900 data sheet DSA37101-1110, 2023-07, p. 23, note [6]).
+(msg6421241; DHO900 data sheet DSA37101-1110, 2023-07, p. 23, note [6]). ebastler then pointed out what the data sheet
+does not say: with the digital channels on, the total analog sample rate also drops from 1.25 GSa/s to 625 MSa/s, so
+that with three or four analog channels a channel gets $625\ \text{MSa/s}/4 = 156$ MSa/s, as Howard Long reported
+three years earlier (msg6421509, citing msg5119131 and msg5120976 of the DHO800 teardown thread). rdtsc suggested
+sending the digital channels as changes only, which would cut their bandwidth for all but the busiest captures
+(msg6421617), and W4R wrote that he is about to look at the logic analyser in his own fork (msg6421463).
 
 ### 6.2 The hacking thread and the related threads
 
@@ -5135,27 +5140,36 @@ gave every frame right at every duty from 10 to 90 % (issues #491 and #248, 7 De
 a smooth step, OOS shows a burst of samples jumping between the two levels for about 10 ns, also with an external
 generator. Records of samples at 4 GSa/s showed why: taken modulo 16, groups of one to eight neighbouring sample
 positions cross the step 17 to 29 samples away from the rest, i.e. $17/(4\ \text{GSa/s}) = 4.3$ ns to
-$29/(4\ \text{GSa/s}) = 7.3$ ns, with the same pattern in every record of one setting and another one at the next
-start, with or without the alignment, although the calibration of the data lines found a passing window on every line.
-The two ADCs have eight cores each, sixteen in all, as many as those positions. A search of each ADC's sync delay,
-which the stock start is assumed to run while it watches an ADC status register (0x07) that reads 2 under the stock
-system and 0 or 1 under OOS, found no clean step and changed nothing (`mho-dev-77`), and a capture of the ADCs'
-parallel samples in the FPGA read only zeros (`mho-dev-78`). Letting every ADC core run its own calibration after the
+$29/(4\ \text{GSa/s}) = 7.3$ ns, with the same pattern in every record of a start and another one after every start,
+with or without the alignment, although the calibration of the data lines found a passing window on every line. The
+two ADCs have eight cores each, sixteen in all, as many as those positions. A search of each ADC's sync delay, which
+the stock start is assumed to run while it watches an ADC status register (0x07) that reads 2 under the stock system
+and 0 or 1 under OOS, found no clean step and changed nothing (`mho-dev-77`), and a capture of the ADCs' parallel
+samples in the FPGA read only zeros (`mho-dev-78`). Letting every ADC core run its own calibration after the
 alignment, opt-in in `mho-dev-79` (`214e0cf5`), changed nothing. Known patterns then located the fault (`mho-dev-80`,
 7 December). The FPGA's own ramp, which takes the samples' place inside the FPGA, came out in step, all sixteen
 positions within half a sample of one straight line, while the ADCs' test pattern 9 came out shifted by whole samples
 of a core: groups of neighbouring cores of one ADC sat one to three of their samples apart, and since one core's
 sample spans 16 samples of the record, that is 16 to 48 samples, $16/(4\ \text{GSa/s}) = 4$ ns to
 $48/(4\ \text{GSa/s}) = 12$ ns; the even and the odd positions are the two ADCs. The positions therefore go out of
-step between the ADCs' cores and the FPGA's lanes, before the point where the ramp enters. Within a start, too, every
-new setting drew the lanes anew, with or without the ADC sync pulse that OOS gave after each setting. Leaving out
-parts of applying a setting (`mho-dev-81`) showed on an MHO934 that the lanes stayed only when the ADC registers were
-not written again; some registers always read back otherwise than the plan holds, so every setting rewrote them, and
-the cores came up at a new phase. `mho-dev-83` (8 December) writes an ADC register only when its value changes, by
-default (`/oos/mho-adc-always` restores the old way). On an MHO954 the lanes then stayed the same over six settings
-and came out nearly the same at every start, which would let one correction hold for every start. They are still not
-in step, since the two ADCs agree but their eight cores do not, and measuring where each of the sixteen positions sits
-in time with a real signal is the next step (issues #491, #248 and #4).
+step between the ADCs' cores and the FPGA's lanes, before the point where the ramp enters. Within a start the
+pattern's lanes also changed with every new setting, until `mho-dev-83` (8 December) wrote an ADC register only when
+its value changes, by default (`/oos/mho-adc-always` restores the old way). Writing an ADC's mode register, however,
+only restarts the pattern's counters, and on a real edge no register write, reset or sync pulse moved the samples:
+their shift is set when the board starts and stays until the next start (issue #4, an MHO954). Choosing every data
+line's delay at one reference line's window (`mho-dev-85`) did not end it, and neither did a second alignment after
+the cores' own calibrations (`mho-dev-86`), which a recording of the stock start on an MHO934 showed the stock system
+to make. Restarting only parts of the start (`mho-dev-87`) gave the first clean edges under OOS, after restarts of
+OOS's user-interface program and warm restarts, where the alignment read codes of 0x64 to 0x66 as under the stock
+system, against 0xa1 and 0xa2 after every full start; equal codes did not always give a clean edge, though. A sweep of
+the alignment word 0x1020 then showed its structure: each ADC's word has two fields, and each of the four fields moves
+one class of the sixteen positions, every fourth one, by whole samples, one value from 0 to 3 lining its four
+positions up. With the words the sweep found, every record showed one clean edge after a full start, a restart of the
+program and a warm restart, 60 of 60 records on an MHO934 and on an MHO98. The right words differ from start to start:
+0x1010 and 0x1110, 0x1110 and 0x1010, and 0x1411 and 0x1010 in three starts of the MHO98, and in a full start where
+OOS had written the measured 0x1414 and 0x1111, 0x1110 and 0x1011 would have been right. The codes that OOS reads at
+the start do not predict them, so the stock system must find them another way (issues #491, #248 and #4, 8 December);
+whether the scope can find them by itself, from the ADCs' test patterns, is the next step.
 
 The MHO934 owner then found single samples far off the signal at 100 µs/div and in peak detect, worst where the
 signal sat on the centre line of the screen, the middle of the ADC's range, where many bits of the code change at once
@@ -6252,3 +6266,35 @@ read in full):
   `18d31638`.
 - The forum, read at about 02:25 UTC: one new post in the OOS thread, reply #244 by rdtsc (msg6421241), on the data
   sheet's digital sample rate (Section 6.1). No new post in the hacking thread.
+
+State of 2026-12-08, read at 16:13 UTC (the commits listed with their pull requests; the comments on the MHO issues
+read in full):
+- dekajoule `main` was at `db5622cb` (14:54 UTC), 34 commits after `6e9e600f`.
+  - *Defaults and start:* Dots Auto and live compression are on by default, as in the fork's release (#950); threads
+    and the DMA interrupts sit on fixed cores by default (#954); a cold start can load the DMA driver with MSI
+    completion, opt-in through `xdma.msi = on`, with polling as the default and after a start by kexec (#958; the MSI
+    start not yet tested on a unit); the kexec install words are checked before the start-up is skipped (#951).
+  - *Card and update safety:* the host tools require complete writes of the boot selector (#837), an incomplete read
+    of the data area writes nothing (#975), and a test covers the raw-write protection at the data boundary (#888);
+    the host scripts hash with whatever tool a computer has (#903).
+  - *Other:* WPA3-only wireless networks (#902); the eye diagram keeps its results when an input is missing (#946); a
+    Bandwidth fact of a long record waits for its fold, and page source changes keep pending folds (#942, #989); tests
+    pin the stock batch's link budget (#985), retained DMA reads (#842), the drawing of Dots, lines and zoom from
+    native codes (#935, #945, #947, #953, #956, #977 to #979, #992, #994, #997), roll snapshots (#995), identity
+    across RUN and SINGLE (#996) and hostile HiSLIP input (#885); a document quantifies the drawing's costs (#886).
+  - Open pull requests continue the pipeline that draws and measures from a frame's codes (#952, #959, #961 to #965,
+    #968, #970, #971, #973, #980, #981) and give the trigger one near rule (#963, #990); follow-up issues #1003 to
+    #1009 hold their review points.
+- `oos-mho` moved to `a2cd3ba5`, released as `mho-dev-84` to `mho-dev-87` (03:07 to 14:42 UTC). The lanes of the ADCs'
+  test pattern that changed with every setting were the pattern's own counters, restarted by the ADC's mode register;
+  the samples' shift at 4 GSa/s is set at every start and moved by no register write. A sweep of the ADCs' alignment
+  word found words that give one clean edge in every record after full, program and warm restarts on an MHO934 and an
+  MHO98, but the right words change from start to start and the codes OOS reads do not predict them (Section 7.1). On
+  the MHO954, OOS's 0 V for generator 1 lies 2.1 V low, because that unit's generator takes its offset word on another
+  scale: the stock system leaves 0x3fff3fff, where the MHO98 used 0x047e1000 (#4).
+- Open issues and pull requests: 105. dekajoule/oos had 218 stars and 19 forks; yottabytesolutions was unchanged at
+  `18d31638`.
+- The forum, read at about 16:15 UTC: three new posts in the OOS thread, replies #245 to #247 (msg6421463 to
+  msg6421617), on the logic analyser: W4R is about to look at it in his own fork, ebastler adds that the digital
+  channels also halve the analog rate, and rdtsc suggests sending the digital channels as changes only (Section 6.1).
+  No new post in the hacking thread.
