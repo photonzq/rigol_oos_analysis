@@ -6340,3 +6340,42 @@ read in full):
   on GitHub) as a core maintainer of OOS (reply #248, msg6421967; Section 6.3), and Forever Candle bought a DHO804 and
   an MHO934 for 1200 US dollars, delivered to the UK, to try OOS on them (reply #249, msg6422017). No new post in the
   hacking thread.
+
+State of 2026-12-09, read at 06:49 UTC (the commits listed with their pull requests):
+- dekajoule `main` was at `89c89e64` (06:44 UTC), 11 commits after `76420a9e`.
+  - *Acquisition and drawing:* an opt-in `acq.play_window` lets a window under the FPGA's compression play its own
+    points (#1030); the drawers fold and clear only the rows that a batch, a sparse frame or a record frame drew
+    (#1027, #1045); the `PICTures?` query answers the records per picture at minimum persistence (#1036);
+    `:MEASure:ITEM?` releases a held pair record only with a value of the current settings (#1037).
+  - *Update:* the documentation now says how the boot selection ends after a kexec install that stopped before arming:
+    an ordinary start's reconciliation keeps the one-shot disarm, a confirmed start selects OOS again only in persist
+    mode, and the rollback of an incomplete write selects stock before it writes and OOS after the verified read-back
+    (#1034; documentation and host tests only).
+  - *Other:* the gate's wording for co-maintainers (#1039, #1041) and test fixes (#1035, #1042, #1047).
+  - Open pull requests finish on the next start a first format of `/oos` that a power loss cut (#1048), make the
+    played window the default (#1043), and let a batch that plays only its crop compress where the raw read keeps pace
+    (#1044).
+- `oos-mho` stayed at `bf3b05c4` (`mho-dev-95`), with no new comment on the MHO issues.
+- Open issues and pull requests: 98. dekajoule/oos had 218 stars and 19 forks; yottabytesolutions was unchanged at
+  `18d31638`.
+- The forum, read at about 06:50 UTC: no new post in either thread.
+
+State of 2026-12-09, read at 17:40 UTC (the commits listed with their pull requests; the comments on the MHO issues
+read in full):
+- dekajoule `main` was at `e7d15ef6` (16:19 UTC), 7 commits after `89c89e64`: the Bus view counts each observed
+  capture once (#821), MCP screenshots follow the submitted panel frame, with the sender waiting at most 5 s for its
+  pixels (#852, #1056), `PICTures?` counts the pictures on time apart from the late ones (#1052), and corrections and
+  tests (#1046, #1049, #1050).
+  - Open pull requests: a failed late save of the update state keeps the verified `recovery`, to be settled by the
+    reconciliation (#1063, replacing #1053); host logic for a trial of the card's SDR104 mode, not yet wired (#1061);
+    Peak batches capped at 48 records (#1055); device-bench records the pipeline's counters, the link payload and the
+    blind time (#1058); the sparse Lanczos grid's inner points as a NEON kernel on the DHO (#1064); and tests (#1060,
+    #1062, #1065 to #1067).
+- `oos-mho` stayed at `bf3b05c4` (`mho-dev-95`). On the MHO954 (#4) the maintainer explained that OOS caps both
+  generators at 10 MHz only as a placeholder, where the stock options reach 50 MHz for generator 1 and 100 MHz for
+  generator 2: the DDS steps through its 16384-sample table at 250 MHz and clamps every value at 125 MHz, and
+  `/oos/limits.conf` raises the caps by hand; measurements of each shape up to 100 MHz are to set the limits per shape
+  and generator.
+- Open issues and pull requests: 107. dekajoule/oos had 218 stars and 19 forks; yottabytesolutions was unchanged at
+  `18d31638`, where pull request #210 (lint and review rules for idiomatic Rust) was updated.
+- The forum, read at about 17:40 UTC: no new post in either thread.
